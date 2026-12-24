@@ -1,0 +1,2 @@
+Koi extra font install karne ki zaroorat nahi hai.
+Ye module ab aapke app ka apna font (inherit) use karta hai, isliye baaki app jaisa hi dikhega.
