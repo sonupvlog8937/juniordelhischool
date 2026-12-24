@@ -9,6 +9,7 @@ import ShieldIcon from '@mui/icons-material/Shield';
 import {
   BRAND_TOKENS,
   CAMPUS_FACILITIES,
+  CELEBRATION_HIGHLIGHTS,
   SCHOOL_INFO,
 } from '../data/schoolData';
 import { PageBanner, RainbowBar, SectionHeader } from '../components/shared/PublicUi';
@@ -87,15 +88,15 @@ export default function AboutPage() {
               <Typography sx={{ mt: 2, fontSize: '0.95rem', lineHeight: 1.78, color: COLORS.body }}>
                 Located conveniently at <strong>{SCHOOL_INFO.address}</strong>,{' '}
                 <strong>Junior Delhi School, Paibigha (Gaya)</strong> is proud to be part of the
-                respected Junior Delhi School network dedicated to joyful, innovative early
-                childhood education.
+                respected Junior Delhi School network (<strong>{SCHOOL_INFO.networkBadge}</strong>)
+                dedicated to joyful, CBSE-aligned English medium early childhood education.
               </Typography>
               <Typography sx={{ mt: 1.5, fontSize: '0.93rem', lineHeight: 1.75, color: COLORS.body }}>
                 With our <strong>{SCHOOL_INFO.established}</strong>, families in Paibigha and
                 surrounding areas now have access to modern smart TV classrooms, bilingual
                 Hindi–English learning murals, Montessori puzzles, a dedicated student computer lab,
-                and an experienced teaching team — all from <strong>Pre-Nursery to Std. Vth</strong>{' '}
-                alongside Day Care support.
+                and <strong>Navodaya & Sainik School foundation preparation</strong> — all from{' '}
+                <strong>Pre-Nursery to Std. Vth</strong> alongside Day Care support.
               </Typography>
 
               <Grid2 container spacing={1.5} sx={{ mt: 3 }}>
@@ -212,30 +213,93 @@ export default function AboutPage() {
                 join us in nurturing the bright future of Gaya’s youngest learners.
               </Typography>
               <Box sx={{ mt: 2.5 }}>
-                <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: '1rem', color: COLORS.ink }}>
-                  School Management & Academic Leadership
+                <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: '1.06rem', color: COLORS.ink }}>
+                  {SCHOOL_INFO.principalName}
                 </Typography>
-                <Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: COLORS.green }}>
-                  {SCHOOL_INFO.fullName}
+                <Typography sx={{ fontSize: '0.84rem', fontWeight: 700, color: COLORS.green }}>
+                  Principal · {SCHOOL_INFO.fullName}
                 </Typography>
               </Box>
             </Grid2>
             <Grid2 size={{ xs: 12, md: 5 }} sx={{ order: { xs: 1, md: 2 } }}>
-              <Box
-                sx={{
-                  border: `2px solid ${COLORS.dark}`,
-                  boxShadow: `6px 6px 0px ${COLORS.yellow}`,
-                  overflow: 'hidden',
-                }}
-              >
+              <Box sx={{ position: 'relative', pb: { xs: 4, sm: 5 }, pr: { xs: 2, sm: 3 } }}>
                 <Box
-                  component="img"
-                  src="/images/jds/principal-office.jpg"
-                  alt="Principal Office at Junior Delhi School Paibigha"
-                  sx={{ width: '100%', height: { xs: 280, md: 360 }, objectFit: 'cover', display: 'block' }}
-                />
+                  sx={{
+                    border: `2px solid ${COLORS.dark}`,
+                    boxShadow: `6px 6px 0px ${COLORS.yellow}`,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <Box
+                    component="img"
+                    src="/images/jds/principal-smiling.jpg"
+                    alt={`Principal ${SCHOOL_INFO.principalName} with student`}
+                    sx={{
+                      width: '100%',
+                      height: { xs: 300, md: 375 },
+                      objectFit: 'cover',
+                      objectPosition: 'center 15%',
+                      display: 'block',
+                    }}
+                  />
+                </Box>
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    right: 0,
+                    bottom: 0,
+                    width: '44%',
+                    bgcolor: '#FFFFFF',
+                    p: 0.7,
+                    border: `2px solid ${COLORS.dark}`,
+                    boxShadow: `4px 4px 0px ${COLORS.green}`,
+                  }}
+                >
+                  <Box
+                    component="img"
+                    src="/images/jds/birthday-celebration.jpg"
+                    alt="Student birthday greeting celebration"
+                    sx={{
+                      width: '100%',
+                      height: { xs: 115, sm: 135 },
+                      objectFit: 'cover',
+                      objectPosition: 'center 15%',
+                      display: 'block',
+                    }}
+                  />
+                </Box>
               </Box>
             </Grid2>
+          </Grid2>
+        </Container>
+      </Box>
+
+      {/* Festivals & School Family */}
+      <Box sx={{ py: { xs: 6, md: 8.5 }, bgcolor: COLORS.cream, borderTop: `1px solid ${COLORS.border}` }}>
+        <Container maxWidth="lg">
+          <SectionHeader
+            badge="Festivals & School Family"
+            color={COLORS.red}
+            title="Moments That Make JDS Paibigha Special"
+            subtitle="Real photographs of our students, teachers, Janmashtami festivities, Teachers’ Day, and birthday celebrations."
+            action={{ label: 'Full Photo Gallery', to: '/gallery' }}
+          />
+          <Grid2 container spacing={2.5} sx={{ mt: 3.5 }}>
+            {[
+              { src: '/images/jds/students-teacher-group.jpg', title: 'Happy Classmates & Educator', pos: 'center 18%', color: COLORS.green },
+              { src: '/images/jds/teachers-day-group-1.jpg', title: 'Teachers’ Day Celebration', pos: 'center 18%', color: COLORS.blue },
+              CELEBRATION_HIGHLIGHTS[0] && { src: CELEBRATION_HIGHLIGHTS[0].src, title: CELEBRATION_HIGHLIGHTS[0].title, pos: CELEBRATION_HIGHLIGHTS[0].objectPosition, color: CELEBRATION_HIGHLIGHTS[0].color },
+              CELEBRATION_HIGHLIGHTS[1] && { src: CELEBRATION_HIGHLIGHTS[1].src, title: CELEBRATION_HIGHLIGHTS[1].title, pos: CELEBRATION_HIGHLIGHTS[1].objectPosition, color: CELEBRATION_HIGHLIGHTS[1].color },
+            ].filter(Boolean).map((p) => (
+              <Grid2 size={{ xs: 6, md: 3 }} key={p.src}>
+                <Box sx={{ border: `1px solid ${COLORS.border}`, borderTop: `4px solid ${p.color}`, bgcolor: '#FFFFFF', borderRadius: R, overflow: 'hidden', height: '100%' }}>
+                  <Box component="img" src={p.src} alt={p.title} loading="lazy" sx={{ width: '100%', height: { xs: 175, md: 235 }, objectFit: 'cover', objectPosition: p.pos, display: 'block' }} />
+                  <Typography sx={{ p: 1.5, fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: '0.9rem', color: COLORS.ink }}>
+                    {p.title}
+                  </Typography>
+                </Box>
+              </Grid2>
+            ))}
           </Grid2>
         </Container>
       </Box>

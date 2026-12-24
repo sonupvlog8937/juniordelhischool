@@ -37,6 +37,7 @@ import {
   AGE_CRITERIA,
   BRAND_TOKENS,
   CAMPUS_FACILITIES,
+  CELEBRATION_HIGHLIGHTS,
   CURRICULUM_PILLARS,
   GALLERY_IMAGES,
   HERO_SLIDES,
@@ -45,6 +46,8 @@ import {
   TESTIMONIALS,
   WHY_JDS,
 } from '../../data/schoolData';
+
+const HOME_GALLERY = GALLERY_IMAGES.slice(0, 8);
 import { AdmissionFormCard, RainbowBar, SectionHeader } from '../shared/PublicUi';
 
 const { R, COLORS, DISPLAY_FONT } = BRAND_TOKENS;
@@ -724,7 +727,7 @@ export default function Home() {
                           width: '100%',
                           height: '100%',
                           objectFit: 'cover',
-                          objectPosition: 'center 25%',
+                          objectPosition: prog.objectPosition || 'center 20%',
                           display: 'block',
                         }}
                       />
@@ -1094,6 +1097,157 @@ export default function Home() {
         </Container>
       </Box>
 
+      {/* ── 7B. FROM THE PRINCIPAL'S DESK & REAL CELEBRATIONS ── */}
+      <Box sx={{ py: { xs: 6.5, md: 9.5 }, bgcolor: '#FFFFFF', borderBottom: `1px solid ${COLORS.border}` }}>
+        <Container maxWidth="lg">
+          <Grid2 container spacing={{ xs: 4, md: 5 }} alignItems="center" sx={{ mb: 6 }}>
+            <Grid2 size={{ xs: 12, md: 4.5 }}>
+              <Box sx={{ position: 'relative', pr: 2, pb: 2 }}>
+                <Box
+                  component="img"
+                  src="/images/jds/principal-smiling.jpg"
+                  alt={`Principal ${SCHOOL_INFO.principalName}`}
+                  loading="lazy"
+                  sx={{
+                    width: '100%',
+                    height: { xs: 320, md: 370 },
+                    objectFit: 'cover',
+                    objectPosition: 'center 15%',
+                    display: 'block',
+                    borderRadius: R,
+                    border: `2px solid ${COLORS.dark}`,
+                    boxShadow: `8px 8px 0px ${COLORS.yellow}`,
+                  }}
+                />
+                <Box
+                  sx={{
+                    position: 'absolute',
+                    left: 14,
+                    bottom: 28,
+                    bgcolor: COLORS.dark,
+                    color: '#FFFFFF',
+                    px: 1.75,
+                    py: 0.9,
+                    borderLeft: `4px solid ${COLORS.yellow}`,
+                    borderRadius: R,
+                  }}
+                >
+                  <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: '0.96rem', lineHeight: 1.2 }}>
+                    {SCHOOL_INFO.principalName}
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.68rem', color: COLORS.yellow, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                    Principal · JDS Paibigha
+                  </Typography>
+                </Box>
+              </Box>
+            </Grid2>
+            <Grid2 size={{ xs: 12, md: 7.5 }}>
+              <SectionHeader
+                badge={`From the Principal’s Desk · ${SCHOOL_INFO.networkBadge}`}
+                color={COLORS.green}
+                title="Personal Care, Cultural Values & Strong Foundations"
+              />
+              <Typography
+                sx={{
+                  mt: 2.25,
+                  pl: 2.5,
+                  borderLeft: `4px solid ${COLORS.yellow}`,
+                  fontSize: '0.98rem',
+                  lineHeight: 1.75,
+                  fontStyle: 'italic',
+                  color: COLORS.ink,
+                  fontWeight: 500,
+                }}
+              >
+                “At Junior Delhi School, Paibigha, every student is known by name, nurtured with
+                affection, and guided toward strong English–Hindi fluency, computer literacy, and
+                Navodaya & Sainik School foundation excellence.”
+              </Typography>
+              <Typography sx={{ mt: 1.75, fontSize: '0.9rem', lineHeight: 1.7, color: COLORS.body }}>
+                From celebrating Janmashtami and Teachers’ Day together to gifting personalized
+                birthday cards to every child, we build a school family where learning truly feels
+                like home.
+              </Typography>
+              <Button
+                component={RouterLink}
+                to="/about"
+                variant="contained"
+                disableElevation
+                endIcon={<ArrowForwardIcon sx={{ fontSize: 16 }} />}
+                sx={{
+                  mt: 2.75,
+                  borderRadius: R,
+                  bgcolor: COLORS.dark,
+                  color: COLORS.yellow,
+                  fontWeight: 700,
+                  textTransform: 'none',
+                  px: 2.5,
+                  py: 1.05,
+                  '&:hover': { bgcolor: COLORS.green, color: '#FFFFFF' },
+                }}
+              >
+                Meet Our School Family
+              </Button>
+            </Grid2>
+          </Grid2>
+
+          <SectionHeader
+            badge="Real Campus Celebrations"
+            color={COLORS.red}
+            title="Festivals, Teachers’ Day & Birthday Joy"
+            subtitle="Captured straight from our Paibigha campus events and everyday classroom bonding."
+          />
+
+          <Grid2 container spacing={2.5} sx={{ mt: 3.5 }}>
+            {CELEBRATION_HIGHLIGHTS.map((item) => (
+              <Grid2 size={{ xs: 12, sm: 6, md: 3 }} key={item.title}>
+                <Box
+                  sx={{
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    bgcolor: COLORS.cream,
+                    border: `1px solid ${COLORS.border}`,
+                    borderTop: `4px solid ${item.color}`,
+                    borderRadius: R,
+                    overflow: 'hidden',
+                  }}
+                >
+                  <Box sx={{ height: 245, overflow: 'hidden', bgcolor: COLORS.dark }}>
+                    <Box
+                      component="img"
+                      src={item.src}
+                      alt={item.title}
+                      loading="lazy"
+                      sx={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                        objectPosition: item.objectPosition || 'center 15%',
+                        display: 'block',
+                        transition: 'transform 0.35s ease',
+                        '&:hover': { transform: 'scale(1.05)' },
+                      }}
+                    />
+                  </Box>
+                  <Box sx={{ p: 2, flex: 1 }}>
+                    <Typography sx={{ fontSize: '0.65rem', fontWeight: 800, color: item.color, letterSpacing: '0.1em' }}>
+                      {item.tag}
+                    </Typography>
+                    <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: '1.02rem', color: COLORS.ink, mt: 0.3, mb: 0.6 }}>
+                      {item.title}
+                    </Typography>
+                    <Typography sx={{ fontSize: '0.8rem', lineHeight: 1.55, color: COLORS.body }}>
+                      {item.desc}
+                    </Typography>
+                  </Box>
+                </Box>
+              </Grid2>
+            ))}
+          </Grid2>
+        </Container>
+      </Box>
+
       {/* ── 8. CAMPUS LIFE GALLERY PREVIEW + LIGHTBOX ── */}
       <Box sx={{ py: { xs: 6.5, md: 10 }, bgcolor: '#FFFFFF' }}>
         <Container maxWidth="lg">
@@ -1102,17 +1256,17 @@ export default function Home() {
             color={COLORS.orange}
             title="Joyful Moments & Celebrations"
             subtitle="Click any photo to view it full-screen."
-            action={{ label: 'View Complete Gallery', to: '/gallery' }}
+            action={{ label: `View All ${GALLERY_IMAGES.length} Photos`, to: '/gallery' }}
           />
 
           <Grid2 container spacing={1.5} sx={{ mt: 4 }}>
-            {GALLERY_IMAGES.slice(0, 6).map((img, idx) => (
-              <Grid2 size={{ xs: 6, sm: 4 }} key={img.src}>
+            {HOME_GALLERY.map((img, idx) => (
+              <Grid2 size={{ xs: 6, sm: 4, md: 3 }} key={img.src}>
                 <Box
                   onClick={() => setLightbox(idx)}
                   sx={{
                     position: 'relative',
-                    height: { xs: 155, sm: 215, md: 240 },
+                    height: { xs: 165, sm: 215, md: 235 },
                     overflow: 'hidden',
                     cursor: 'pointer',
                     borderRadius: R,
@@ -1130,7 +1284,7 @@ export default function Home() {
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
-                      objectPosition: 'center 25%',
+                      objectPosition: img.objectPosition || 'center 18%',
                       transition: 'transform 0.35s ease',
                     }}
                   />
@@ -1215,7 +1369,7 @@ export default function Home() {
             </IconButton>
             <IconButton
               aria-label="Previous photo"
-              onClick={() => setLightbox((i) => (i - 1 + 6) % 6)}
+              onClick={() => setLightbox((i) => (i - 1 + HOME_GALLERY.length) % HOME_GALLERY.length)}
               sx={{
                 position: 'absolute',
                 left: 12,
@@ -1233,7 +1387,7 @@ export default function Home() {
             </IconButton>
             <IconButton
               aria-label="Next photo"
-              onClick={() => setLightbox((i) => (i + 1) % 6)}
+              onClick={() => setLightbox((i) => (i + 1) % HOME_GALLERY.length)}
               sx={{
                 position: 'absolute',
                 right: 12,
@@ -1251,8 +1405,8 @@ export default function Home() {
             </IconButton>
             <Box
               component="img"
-              src={GALLERY_IMAGES[lightbox].src}
-              alt={GALLERY_IMAGES[lightbox].title}
+              src={HOME_GALLERY[lightbox].src}
+              alt={HOME_GALLERY[lightbox].title}
               sx={{
                 width: '100%',
                 maxHeight: '76vh',
@@ -1263,10 +1417,10 @@ export default function Home() {
             />
             <Box sx={{ pt: 1.5, textAlign: 'center' }}>
               <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: '1.05rem', color: COLORS.yellow }}>
-                {GALLERY_IMAGES[lightbox].title}
+                {HOME_GALLERY[lightbox].title}
               </Typography>
               <Typography sx={{ fontSize: '0.82rem', color: '#E2E8F0', mt: 0.25 }}>
-                {GALLERY_IMAGES[lightbox].caption}
+                {HOME_GALLERY[lightbox].caption}
               </Typography>
             </Box>
           </Box>

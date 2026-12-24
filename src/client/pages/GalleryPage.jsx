@@ -56,6 +56,10 @@ export default function GalleryPage() {
         >
           {GALLERY_CATEGORIES.map((cat) => {
             const active = category === cat;
+            const count =
+              cat === 'All'
+                ? GALLERY_IMAGES.length
+                : GALLERY_IMAGES.filter((img) => img.category === cat).length;
             return (
               <Button
                 key={cat}
@@ -81,7 +85,7 @@ export default function GalleryPage() {
                   },
                 }}
               >
-                {cat}
+                {cat} ({count})
               </Button>
             );
           })}
@@ -111,7 +115,7 @@ export default function GalleryPage() {
                   '&:hover .zoomBadge': { opacity: 1 },
                 }}
               >
-                <Box sx={{ position: 'relative', height: 235, overflow: 'hidden', bgcolor: COLORS.dark }}>
+                <Box sx={{ position: 'relative', height: 260, overflow: 'hidden', bgcolor: COLORS.dark }}>
                   <Box
                     component="img"
                     src={img.src}
@@ -121,7 +125,7 @@ export default function GalleryPage() {
                       width: '100%',
                       height: '100%',
                       objectFit: 'cover',
-                      objectPosition: 'center 25%',
+                      objectPosition: img.objectPosition || 'center 15%',
                       display: 'block',
                     }}
                   />

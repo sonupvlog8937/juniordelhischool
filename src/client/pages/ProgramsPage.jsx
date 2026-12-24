@@ -99,7 +99,7 @@ export default function ProgramsPage() {
                       component="img"
                       src={prog.image}
                       alt={prog.title}
-                      sx={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 25%' }}
+                      sx={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: prog.objectPosition || 'center 20%' }}
                     />
                     <Box
                       sx={{
