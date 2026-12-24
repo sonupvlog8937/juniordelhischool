@@ -286,11 +286,11 @@ export default function AboutPage() {
           />
           <Grid2 container spacing={2.5} sx={{ mt: 3.5 }}>
             {[
-              { src: '/images/jds/students-teacher-group.jpg', title: 'Happy Classmates & Educator', pos: 'center 18%', color: COLORS.green },
-              { src: '/images/jds/teachers-day-group-1.jpg', title: 'Teachers’ Day Celebration', pos: 'center 18%', color: COLORS.blue },
-              CELEBRATION_HIGHLIGHTS[0] && { src: CELEBRATION_HIGHLIGHTS[0].src, title: CELEBRATION_HIGHLIGHTS[0].title, pos: CELEBRATION_HIGHLIGHTS[0].objectPosition, color: CELEBRATION_HIGHLIGHTS[0].color },
-              CELEBRATION_HIGHLIGHTS[1] && { src: CELEBRATION_HIGHLIGHTS[1].src, title: CELEBRATION_HIGHLIGHTS[1].title, pos: CELEBRATION_HIGHLIGHTS[1].objectPosition, color: CELEBRATION_HIGHLIGHTS[1].color },
-            ].filter(Boolean).map((p) => (
+              { src: '/images/jds/independence-day-group.jpg', title: 'Independence Day Flag Hoisting', pos: 'center 22%', color: COLORS.green },
+              { src: '/images/jds/mahashivratri-fancy-dress.jpg', title: 'Cultural Fancy Dress Showcase', pos: 'center 22%', color: COLORS.red },
+              { src: '/images/jds/students-teacher-group.jpg', title: 'Happy Classmates & Educator', pos: 'center 18%', color: COLORS.blue },
+              { src: '/images/jds/teachers-day-group-1.jpg', title: 'Teachers’ Day Celebration', pos: 'center 18%', color: COLORS.amber },
+            ].map((p) => (
               <Grid2 size={{ xs: 6, md: 3 }} key={p.src}>
                 <Box sx={{ border: `1px solid ${COLORS.border}`, borderTop: `4px solid ${p.color}`, bgcolor: '#FFFFFF', borderRadius: R, overflow: 'hidden', height: '100%' }}>
                   <Box component="img" src={p.src} alt={p.title} loading="lazy" sx={{ width: '100%', height: { xs: 175, md: 235 }, objectFit: 'cover', objectPosition: p.pos, display: 'block' }} />
@@ -388,7 +388,7 @@ export default function AboutPage() {
                   Admissions Open {SCHOOL_INFO.session}
                 </Typography>
                 <Typography sx={{ fontSize: '0.88rem', lineHeight: 1.65, opacity: 0.94, mb: 2.5 }}>
-                  Book a campus tour or submit your child’s admission enquiry online in under 2 minutes.
+                  Hostel Facilities available! Book a campus tour or submit your child’s 2027–28 admission enquiry online in under 2 minutes.
                 </Typography>
                 <Button
                   component={RouterLink}

@@ -26,7 +26,7 @@ export default function AdmissionsPage() {
       <PageBanner
         badge={`Admissions Open ${SCHOOL_INFO.session}`}
         title="Join Junior Delhi School, Paibigha"
-        subtitle="Simple, transparent admission process for Pre-Nursery, Nursery, LKG, UKG, Std. I to Vth & Day Care."
+        subtitle="Simple, transparent admission process for Pre-Nursery, Nursery, LKG, UKG, Std. I to Vth, Day Care & Hostel Facilities."
         breadcrumb="Admissions"
         accent={COLORS.red}
         image="/images/jds/rainbow-kids.jpg"
@@ -177,7 +177,7 @@ export default function AdmissionsPage() {
             badge="Fee Structure Overview"
             color={COLORS.violet}
             title="Clear & Affordable Fee Components"
-            subtitle="For the exact class-wise fee chart for Session 2026–27, please call our admission desk or visit the Paibigha campus."
+            subtitle="For the exact class-wise fee chart and Hostel fee details for Session 2027–28, please call our office or visit the campus."
           />
           <Grid2 container spacing={2} sx={{ mt: 3 }}>
             {FEE_COMPONENTS.map((item) => (
@@ -230,10 +230,13 @@ export default function AdmissionsPage() {
                   directly with our Paibigha admission counsellor.
                 </Typography>
                 <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: '#94A3B8', mb: 0.4 }}>
-                  PHONE / WHATSAPP
+                  OFFICE / HELPLINE
                 </Typography>
-                <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: '1.3rem', mb: 2 }}>
-                  {SCHOOL_INFO.phoneDisplay}
+                <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: '1.22rem', mb: 0.35 }}>
+                  Office: {SCHOOL_INFO.officePhoneDisplay}
+                </Typography>
+                <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: '1rem', color: '#4ADE80', mb: 2 }}>
+                  Alt: {SCHOOL_INFO.secondaryPhoneDisplay}
                 </Typography>
                 <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: '#94A3B8', mb: 0.4 }}>
                   CAMPUS TIMINGS

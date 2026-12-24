@@ -33,6 +33,9 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import ZoomInIcon from '@mui/icons-material/ZoomIn';
 import HowToRegIcon from '@mui/icons-material/HowToReg';
 
+import HotelIcon from '@mui/icons-material/Hotel';
+import PlayCircleFilledIcon from '@mui/icons-material/PlayCircleFilled';
+
 import {
   AGE_CRITERIA,
   BRAND_TOKENS,
@@ -41,6 +44,7 @@ import {
   CURRICULUM_PILLARS,
   GALLERY_IMAGES,
   HERO_SLIDES,
+  HOSTEL_FEATURES,
   PROGRAMS,
   SCHOOL_INFO,
   TESTIMONIALS,
@@ -63,36 +67,36 @@ const WHY_ICONS = {
 
 const QUICK_STRIP = [
   {
-    label: 'Classes Offered',
+    label: 'Admission 2027–28',
     value: 'Pre-Nursery – Std. Vth',
-    sub: 'Plus Day Care (1.5 – 8 Yrs)',
-    color: COLORS.green,
-    icon: <SchoolIcon sx={{ fontSize: 22 }} />,
-    to: '/programs',
-  },
-  {
-    label: 'Campus Location',
-    value: 'Near Surya Mandir',
-    sub: 'Paibigha, Gaya, Bihar',
+    sub: 'Now Open · Enroll Early',
     color: COLORS.red,
-    icon: <LocationOnIcon sx={{ fontSize: 22 }} />,
-    href: SCHOOL_INFO.mapsLink,
+    icon: <SchoolIcon sx={{ fontSize: 22 }} />,
+    to: '/admissions',
   },
   {
-    label: 'Admission Helpline',
-    value: SCHOOL_INFO.phoneDisplay,
-    sub: 'Tap to call our admission desk',
+    label: 'Hostel Facilities',
+    value: 'Safe Residential Care',
+    sub: 'Meals, Warden & Evening Study',
+    color: COLORS.green,
+    icon: <HotelIcon sx={{ fontSize: 22 }} />,
+    to: '/#hostel',
+  },
+  {
+    label: 'Office Contact',
+    value: SCHOOL_INFO.officePhoneDisplay,
+    sub: `Alt: ${SCHOOL_INFO.secondaryPhoneDisplay}`,
     color: COLORS.blue,
     icon: <PhoneIcon sx={{ fontSize: 22 }} />,
-    href: SCHOOL_INFO.phoneLink,
+    href: SCHOOL_INFO.officePhoneLink,
   },
   {
-    label: 'School Code & Hours',
-    value: SCHOOL_INFO.schoolCode,
-    sub: SCHOOL_INFO.timings,
+    label: 'New Campus Address',
+    value: 'Near Bharat Petrol Pump',
+    sub: 'Paibigha–Makhdumpur Bypass',
     color: COLORS.amber,
-    icon: <AccessTimeIcon sx={{ fontSize: 22 }} />,
-    to: '/admissions',
+    icon: <LocationOnIcon sx={{ fontSize: 22 }} />,
+    href: SCHOOL_INFO.mapsLink,
   },
 ];
 
@@ -1244,6 +1248,139 @@ export default function Home() {
                 </Box>
               </Grid2>
             ))}
+          </Grid2>
+        </Container>
+      </Box>
+
+      {/* ── 7C. HOSTEL FACILITIES & CAMPUS VIDEO SPOTLIGHT ── */}
+      <Box
+        id="hostel"
+        sx={{
+          scrollMarginTop: 120,
+          py: { xs: 6.5, md: 9.5 },
+          bgcolor: COLORS.cream,
+          borderBottom: `1px solid ${COLORS.border}`,
+        }}
+      >
+        <Container maxWidth="lg">
+          <Grid2 container spacing={{ xs: 4, md: 5 }} alignItems="center">
+            <Grid2 size={{ xs: 12, md: 7 }}>
+              <SectionHeader
+                badge="Hostel Facilities Available"
+                color={COLORS.green}
+                title="Safe, Disciplined & Caring Hostel Home"
+                subtitle="Designed for families seeking trusted residential care alongside strong English–Hindi academics and Navodaya & Sainik School coaching."
+              />
+
+              <Grid2 container spacing={2} sx={{ mt: 3 }}>
+                {HOSTEL_FEATURES.map((feat) => (
+                  <Grid2 size={{ xs: 12, sm: 6 }} key={feat.code}>
+                    <Box
+                      sx={{
+                        height: '100%',
+                        p: 2,
+                        bgcolor: '#FFFFFF',
+                        border: `1px solid ${COLORS.border}`,
+                        borderLeft: `4px solid ${feat.color}`,
+                        borderRadius: R,
+                      }}
+                    >
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 0.5 }}>
+                        <Typography sx={{ fontFamily: 'monospace', fontWeight: 800, fontSize: '0.72rem', color: feat.color }}>
+                          {feat.code}
+                        </Typography>
+                        <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: '0.96rem', color: COLORS.ink }}>
+                          {feat.title}
+                        </Typography>
+                      </Box>
+                      <Typography sx={{ fontSize: '0.79rem', lineHeight: 1.55, color: COLORS.body }}>
+                        {feat.desc}
+                      </Typography>
+                    </Box>
+                  </Grid2>
+                ))}
+              </Grid2>
+
+              <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mt: 3 }}>
+                <Button
+                  component={RouterLink}
+                  to="/admissions"
+                  variant="contained"
+                  disableElevation
+                  startIcon={<HotelIcon />}
+                  sx={{
+                    borderRadius: R,
+                    bgcolor: COLORS.green,
+                    color: '#FFFFFF',
+                    fontWeight: 700,
+                    textTransform: 'none',
+                    px: 2.75,
+                    py: 1.1,
+                    '&:hover': { bgcolor: COLORS.greenDark },
+                  }}
+                >
+                  Enquire for Hostel & Admission
+                </Button>
+                <Button
+                  component="a"
+                  href={SCHOOL_INFO.officePhoneLink}
+                  variant="outlined"
+                  startIcon={<PhoneIcon />}
+                  sx={{
+                    borderRadius: R,
+                    borderWidth: '1.5px',
+                    borderColor: COLORS.red,
+                    color: COLORS.red,
+                    fontWeight: 700,
+                    textTransform: 'none',
+                    px: 2.25,
+                    py: 1.05,
+                    '&:hover': { borderWidth: '1.5px', bgcolor: COLORS.redSoft },
+                  }}
+                >
+                  Office: {SCHOOL_INFO.officePhoneDisplay}
+                </Button>
+              </Box>
+            </Grid2>
+
+            {/* Campus Video Spotlight */}
+            <Grid2 size={{ xs: 12, md: 5 }}>
+              <Box
+                sx={{
+                  bgcolor: COLORS.dark,
+                  border: `2px solid ${COLORS.dark}`,
+                  boxShadow: `8px 8px 0px ${COLORS.yellow}`,
+                  borderRadius: R,
+                  overflow: 'hidden',
+                }}
+              >
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1,
+                    px: 2,
+                    py: 1.1,
+                    bgcolor: COLORS.dark,
+                    borderBottom: `2px solid ${COLORS.yellow}`,
+                  }}
+                >
+                  <PlayCircleFilledIcon sx={{ color: COLORS.yellow, fontSize: 20 }} />
+                  <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 700, fontSize: '0.86rem', color: '#FFFFFF' }}>
+                    Campus Glimpse Video — JDS Paibigha
+                  </Typography>
+                </Box>
+                <Box
+                  component="video"
+                  controls
+                  playsInline
+                  preload="metadata"
+                  poster="/images/jds/independence-day-group.jpg"
+                  src={SCHOOL_INFO.campusVideo}
+                  sx={{ width: '100%', maxHeight: 420, display: 'block', bgcolor: '#000000' }}
+                />
+              </Box>
+            </Grid2>
           </Grid2>
         </Container>
       </Box>

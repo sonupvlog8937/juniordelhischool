@@ -14,7 +14,7 @@ export default defineConfig({
       manifest: {
         name: 'Junior Delhi School, Paibigha (Gaya)',
         short_name: 'JDS Paibigha',
-        description: 'Junior Delhi School, Paibigha (Gaya) — Great Place To Grow. Play Group, Nursery, LKG, UKG, Std. I to Vth & Day Care.',
+        description: 'Junior Delhi School, Paibigha (Gaya) — Admission Open 2027-28. Play Group, Nursery, LKG, UKG, Std. I to Vth, Day Care & Hostel Facilities.',
         theme_color: '#00923F',
         background_color: '#ffffff',
         display: 'standalone',
@@ -25,13 +25,13 @@ export default defineConfig({
         permissions: [],
         icons: [
           {
-            src: '/images/jds/logo.jpg',
+            src: '/images/jds/logo-circle.jpg',
             sizes: '192x192',
             type: 'image/jpeg',
             purpose: 'any maskable'
           },
           {
-            src: '/images/jds/logo.jpg',
+            src: '/images/jds/logo-circle.jpg',
             sizes: '512x512',
             type: 'image/jpeg',
             purpose: 'any maskable'

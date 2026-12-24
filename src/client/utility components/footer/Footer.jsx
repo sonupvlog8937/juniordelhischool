@@ -72,34 +72,30 @@ export default function Footer() {
         <Grid2 container spacing={{ xs: 4, md: 4.5 }}>
           {/* Brand Column */}
           <Grid2 size={{ xs: 12, md: 4 }}>
-            <Box
-              sx={{
-                display: 'inline-block',
-                bgcolor: '#FFFFFF',
-                px: 1.5,
-                py: 1,
-                borderRadius: R,
-                mb: 2,
-              }}
-            >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2 }}>
               <Box
                 component="img"
                 src={SCHOOL_INFO.logo}
                 alt={SCHOOL_INFO.fullName}
-                sx={{ height: 38, width: 'auto', maxWidth: 220, objectFit: 'contain', display: 'block' }}
+                sx={{
+                  width: 56,
+                  height: 56,
+                  borderRadius: '50%',
+                  objectFit: 'cover',
+                  bgcolor: '#FFFFFF',
+                  border: `2px solid ${COLORS.yellow}`,
+                  flexShrink: 0,
+                }}
               />
+              <Box>
+                <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: '1.15rem', color: '#FFFFFF', lineHeight: 1.15 }}>
+                  Junior Delhi School
+                </Typography>
+                <Typography sx={{ fontSize: '0.76rem', color: COLORS.yellow, fontWeight: 700 }}>
+                  {SCHOOL_INFO.branch} · {SCHOOL_INFO.tagline}
+                </Typography>
+              </Box>
             </Box>
-            <Typography
-              sx={{
-                fontFamily: DISPLAY_FONT,
-                fontWeight: 700,
-                fontSize: '0.92rem',
-                color: COLORS.yellow,
-                mb: 0.5,
-              }}
-            >
-              {SCHOOL_INFO.tagline} · {SCHOOL_INFO.branch}
-            </Typography>
             <Typography
               sx={{
                 fontSize: '0.74rem',
@@ -108,7 +104,7 @@ export default function Footer() {
                 mb: 1.5,
               }}
             >
-              School Code: {SCHOOL_INFO.schoolCode}
+              School Code: {SCHOOL_INFO.schoolCode} · Hostel Available
             </Typography>
             <Typography
               sx={{
@@ -124,9 +120,9 @@ export default function Footer() {
             </Typography>
             <Box sx={{ display: 'flex', gap: 0.9 }}>
               {[
-                { Icon: FacebookIcon, color: '#38BDF8', label: 'Facebook', href: '#' },
-                { Icon: InstagramIcon, color: '#FB7185', label: 'Instagram', href: '#' },
-                { Icon: YouTubeIcon, color: '#F87171', label: 'YouTube', href: '#' },
+                { Icon: FacebookIcon, color: '#38BDF8', label: 'Facebook', href: SCHOOL_INFO.socials.facebook },
+                { Icon: InstagramIcon, color: '#FB7185', label: 'Instagram', href: SCHOOL_INFO.socials.instagram },
+                { Icon: YouTubeIcon, color: '#F87171', label: 'YouTube', href: SCHOOL_INFO.socials.youtube },
                 { Icon: WhatsAppIcon, color: '#4ADE80', label: 'WhatsApp', href: SCHOOL_INFO.whatsappLink },
               ].map(({ Icon, color, label, href }) => (
                 <IconButton
@@ -246,8 +242,13 @@ export default function Footer() {
               Contact & Campus
             </Typography>
 
-            <ContactItem icon={<PhoneIcon sx={{ fontSize: 15 }} />} color="#4ADE80" href={SCHOOL_INFO.phoneLink}>
-              {SCHOOL_INFO.phoneDisplay}
+            <ContactItem icon={<PhoneIcon sx={{ fontSize: 15 }} />} color="#4ADE80" href={SCHOOL_INFO.officePhoneLink}>
+              <Box component="span" sx={{ display: 'block', fontWeight: 700 }}>
+                Office: {SCHOOL_INFO.officePhoneDisplay}
+              </Box>
+              <Box component="span" sx={{ display: 'block', fontSize: '0.76rem', opacity: 0.85 }}>
+                Helpline: {SCHOOL_INFO.secondaryPhoneDisplay}
+              </Box>
             </ContactItem>
             <ContactItem icon={<EmailIcon sx={{ fontSize: 15 }} />} color="#38BDF8" href={SCHOOL_INFO.emailLink}>
               {SCHOOL_INFO.email}

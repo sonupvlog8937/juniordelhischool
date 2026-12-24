@@ -6,10 +6,12 @@ import {
   CircularProgress,
   Container,
   Grid2,
+  IconButton,
   Paper,
   Snackbar,
   TextField,
   Typography,
+  alpha,
 } from '@mui/material';
 import { useFormik } from 'formik';
 import axios from 'axios';
@@ -25,6 +27,9 @@ import SubjectIcon from '@mui/icons-material/Subject';
 import DirectionsIcon from '@mui/icons-material/Directions';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import BadgeIcon from '@mui/icons-material/Badge';
+import FacebookIcon from '@mui/icons-material/Facebook';
+import InstagramIcon from '@mui/icons-material/Instagram';
+import YouTubeIcon from '@mui/icons-material/YouTube';
 
 import { BRAND_TOKENS, SCHOOL_INFO } from '../../data/schoolData';
 import { PageBanner, RainbowBar, sharpInputSx } from '../shared/PublicUi';
@@ -35,17 +40,17 @@ const DESCRIPTION_LIMIT = 500;
 const CONTACT_CARDS = [
   {
     icon: <PhoneIcon sx={{ fontSize: 19 }} />,
-    label: 'Phone / Helpline',
-    value: SCHOOL_INFO.phoneDisplay,
-    sub: 'Tap to call our office',
-    href: SCHOOL_INFO.phoneLink,
+    label: 'Office Contact',
+    value: SCHOOL_INFO.officePhoneDisplay,
+    sub: `Helpline: ${SCHOOL_INFO.secondaryPhoneDisplay}`,
+    href: SCHOOL_INFO.officePhoneLink,
     color: COLORS.green,
   },
   {
     icon: <MailOutlineIcon sx={{ fontSize: 19 }} />,
     label: 'Email Address',
     value: SCHOOL_INFO.email,
-    sub: 'General & admission enquiries',
+    sub: 'Admission 2027–28 & Hostel enquiries',
     href: SCHOOL_INFO.emailLink,
     color: COLORS.blue,
   },
@@ -61,7 +66,7 @@ const CONTACT_CARDS = [
     icon: <AccessTimeIcon sx={{ fontSize: 19 }} />,
     label: 'School Timings',
     value: SCHOOL_INFO.timings,
-    sub: SCHOOL_INFO.established,
+    sub: 'Hostel Facilities Available',
     color: COLORS.amber,
   },
 ];
@@ -200,23 +205,21 @@ export default function Contact() {
                 flexDirection: 'column',
               }}
             >
-              <Box
-                sx={{
-                  display: 'inline-block',
-                  bgcolor: '#FFFFFF',
-                  px: 1.25,
-                  py: 0.75,
-                  borderRadius: R,
-                  mb: 2.5,
-                  alignSelf: 'flex-start',
-                }}
-              >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
                 <Box
                   component="img"
                   src={SCHOOL_INFO.logo}
                   alt={SCHOOL_INFO.fullName}
-                  sx={{ height: 34, width: 'auto', maxWidth: 200, display: 'block', objectFit: 'contain' }}
+                  sx={{ width: 54, height: 54, borderRadius: '50%', objectFit: 'cover', bgcolor: '#FFFFFF', border: `2px solid ${COLORS.yellow}` }}
                 />
+                <Box>
+                  <Typography sx={{ fontSize: '0.68rem', fontWeight: 800, color: COLORS.yellow, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                    Admission Open 2027–28
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.78rem', color: '#4ADE80', fontWeight: 700 }}>
+                    Office: {SCHOOL_INFO.officePhoneDisplay}
+                  </Typography>
+                </Box>
               </Box>
 
               <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: '1.35rem', mb: 0.5 }}>
@@ -241,6 +244,36 @@ export default function Contact() {
                   <LocationOnIcon sx={{ color: '#FB7185', fontSize: 19 }} />
                   <Typography sx={{ fontSize: '0.84rem' }}>{SCHOOL_INFO.address}</Typography>
                 </Box>
+              </Box>
+
+              <Box sx={{ display: 'flex', gap: 1, mb: 3 }}>
+                {[
+                  { Icon: FacebookIcon, color: '#38BDF8', label: 'Facebook', href: SCHOOL_INFO.socials.facebook },
+                  { Icon: InstagramIcon, color: '#FB7185', label: 'Instagram', href: SCHOOL_INFO.socials.instagram },
+                  { Icon: YouTubeIcon, color: '#F87171', label: 'YouTube', href: SCHOOL_INFO.socials.youtube },
+                  { Icon: WhatsAppIcon, color: '#4ADE80', label: 'WhatsApp', href: SCHOOL_INFO.whatsappLink },
+                ].map(({ Icon, color, label, href }) => (
+                  <IconButton
+                    key={label}
+                    component="a"
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    size="small"
+                    sx={{
+                      width: 36,
+                      height: 36,
+                      borderRadius: R,
+                      color,
+                      bgcolor: alpha(color, 0.14),
+                      border: `1px solid ${alpha(color, 0.4)}`,
+                      '&:hover': { bgcolor: color, color: COLORS.dark },
+                    }}
+                  >
+                    <Icon fontSize="small" />
+                  </IconButton>
+                ))}
               </Box>
 
               <Box sx={{ mt: 'auto', display: 'flex', flexDirection: 'column', gap: 1.25 }}>

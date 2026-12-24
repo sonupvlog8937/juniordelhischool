@@ -39,11 +39,11 @@ import DevicesIcon from "@mui/icons-material/Devices";
 const SCHOOL_BRAND = {
   name: "Junior Delhi School",
   branch: "Paibigha (Gaya)",
-  nameHindi: "जूनियर दिल्ली स्कूल, पैबिघा (गया)",
-  address: "Near Surya Mandir, Paibigha, Gaya, Bihar",
+  nameHindi: "जूनियर दिल्ली स्कूल, पाईबिगहा (गया)",
+  address: "Near Bharat Petrol Pump, Paibigha – Makhdumpur Bypass, Paibigha, Gaya, Bihar",
   schoolCode: "JDS/BR/GAY/PAI",
-  phoneDisplay: "+91 74887 71539",
-  phoneLink: "tel:+917488771539",
+  phoneDisplay: "93049 93724 / 74887 71539",
+  phoneLink: "tel:+919304993724",
   opens: "Mon – Sat · 8:30 AM – 2:00 PM",
 };
 
@@ -193,23 +193,29 @@ export default function Login() {
         <Box sx={{ position: "absolute", bottom: 0, right: 0, width: 200, height: 18, bgcolor: "#E31E24" }} />
 
         <Box sx={{ position: "relative", zIndex: 1 }}>
-          <Box
-            sx={{
-              display: "inline-block",
-              bgcolor: "#FFFFFF",
-              px: 1.75,
-              py: 1.1,
-              borderRadius: R,
-              mb: 3.5,
-              boxShadow: "5px 5px 0px #FFD100",
-            }}
-          >
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.75, mb: 3.5 }}>
             <Box
               component="img"
               src={LOGO_URL}
               alt={`${SCHOOL_BRAND.name} logo`}
-              sx={{ height: 42, width: "auto", maxWidth: 260, objectFit: "contain", display: "block" }}
+              sx={{
+                width: 68,
+                height: 68,
+                borderRadius: "50%",
+                objectFit: "cover",
+                bgcolor: "#FFFFFF",
+                border: "2px solid #FFD100",
+                flexShrink: 0,
+              }}
             />
+            <Box>
+              <Typography sx={{ fontSize: "0.72rem", color: "#FFD100", fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase" }}>
+                Admission Open 2027–28
+              </Typography>
+              <Typography sx={{ fontSize: "0.82rem", color: "#4ADE80", fontWeight: 700 }}>
+                Hostel Facilities Available
+              </Typography>
+            </Box>
           </Box>
 
           <Typography sx={{ fontWeight: 800, lineHeight: 1.2, mb: 0.75, fontSize: "1.65rem", fontFamily: "'Outfit', 'Plus Jakarta Sans', sans-serif" }}>
@@ -275,14 +281,17 @@ export default function Login() {
       >
         <Box sx={{ width: "100%", maxWidth: 420 }}>
           {/* Mobile brand header */}
-          <Box sx={{ display: { xs: "block", md: "none" }, mb: 2.5 }}>
+          <Box sx={{ display: { xs: "flex", md: "none" }, alignItems: "center", gap: 1.25, mb: 2.5 }}>
             <Box
               component="img"
               src={LOGO_URL}
               alt={`${SCHOOL_BRAND.name} logo`}
-              sx={{ height: 38, width: "auto", maxWidth: 240, objectFit: "contain", display: "block", mb: 0.5 }}
+              sx={{ width: 44, height: 44, borderRadius: "50%", objectFit: "cover", border: "1px solid #00923F" }}
             />
-            <Typography sx={{ fontSize: "0.74rem", color: C.muted }}>{SCHOOL_BRAND.address}</Typography>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#00923F" }}>{SCHOOL_BRAND.name}</Typography>
+              <Typography sx={{ fontSize: "0.7rem", color: C.muted }}>{SCHOOL_BRAND.address}</Typography>
+            </Box>
           </Box>
 
           <Typography sx={{ fontWeight: 800, color: C.heading, mb: 0.35, fontSize: "1.45rem", fontFamily: "'Outfit', 'Plus Jakarta Sans', sans-serif" }}>

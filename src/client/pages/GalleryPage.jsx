@@ -16,6 +16,7 @@ import {
   BRAND_TOKENS,
   GALLERY_CATEGORIES,
   GALLERY_IMAGES,
+  SCHOOL_INFO,
 } from '../data/schoolData';
 import { PageBanner, RainbowBar } from '../components/shared/PublicUi';
 
@@ -43,6 +44,46 @@ export default function GalleryPage() {
       />
 
       <Container maxWidth="lg" sx={{ py: { xs: 6, md: 9 } }}>
+        {/* Featured Campus Video */}
+        <Box
+          sx={{
+            mb: 5,
+            p: { xs: 2, md: 3 },
+            bgcolor: COLORS.dark,
+            border: `2px solid ${COLORS.dark}`,
+            borderTop: `4px solid ${COLORS.yellow}`,
+            borderRadius: R,
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: '1fr 1.15fr' },
+            gap: 3,
+            alignItems: 'center',
+          }}
+        >
+          <Box sx={{ color: '#FFFFFF' }}>
+            <Typography sx={{ fontSize: '0.7rem', fontWeight: 800, color: COLORS.yellow, letterSpacing: '0.1em', textTransform: 'uppercase', mb: 0.75 }}>
+              Featured Campus Video
+            </Typography>
+            <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: { xs: '1.35rem', md: '1.75rem' }, lineHeight: 1.2, mb: 1.25 }}>
+              Experience Life at Junior Delhi School, Paibigha
+            </Typography>
+            <Typography sx={{ fontSize: '0.88rem', color: '#CBD5E1', lineHeight: 1.65 }}>
+              Watch real moments of our joyful celebrations, active students, caring educators, and
+              vibrant campus atmosphere.
+            </Typography>
+          </Box>
+          <Box sx={{ border: `2px solid ${COLORS.yellow}`, borderRadius: R, overflow: 'hidden', bgcolor: '#000000' }}>
+            <Box
+              component="video"
+              controls
+              playsInline
+              preload="metadata"
+              poster="/images/jds/independence-day-group.jpg"
+              src={SCHOOL_INFO.campusVideo}
+              sx={{ width: '100%', maxHeight: 360, display: 'block' }}
+            />
+          </Box>
+        </Box>
+
         {/* Filter Bar */}
         <Box
           sx={{

@@ -1,9 +1,10 @@
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import {
   AppBar,
   Avatar,
   Box,
   Button,
+  Collapse,
   Container,
   Divider,
   Drawer,
@@ -18,12 +19,12 @@ import {
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
 import PhoneIcon from '@mui/icons-material/Phone';
-import EmailIcon from '@mui/icons-material/Email';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import LoginIcon from '@mui/icons-material/Login';
 import DashboardIcon from '@mui/icons-material/Dashboard';
 import LogoutIcon from '@mui/icons-material/Logout';
 import HowToRegIcon from '@mui/icons-material/HowToReg';
+import HotelIcon from '@mui/icons-material/Hotel';
 import { Link, useLocation } from 'react-router-dom';
 import { AuthContext } from '../../../context/AuthContext';
 import { BRAND_TOKENS, NAV_LINKS, SCHOOL_INFO } from '../../data/schoolData';
@@ -34,8 +35,60 @@ const { R, COLORS, DISPLAY_FONT } = BRAND_TOKENS;
 export default function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [anchorElUser, setAnchorElUser] = useState(null);
+  const [showTopBars, setShowTopBars] = useState(true);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const lastScrollY = useRef(0);
+  const ticking = useRef(false);
+  const cooldownUntil = useRef(0);
   const { authenticated, user } = useContext(AuthContext);
   const location = useLocation();
+
+  useEffect(() => {
+    const update = () => {
+      ticking.current = false;
+      const currentY = Math.max(window.scrollY || 0, 0);
+      setIsScrolled(currentY > 10);
+
+      if (currentY <= 40) {
+        setShowTopBars((prev) => {
+          if (!prev) cooldownUntil.current = Date.now() + 260;
+          return true;
+        });
+        lastScrollY.current = currentY;
+        return;
+      }
+
+      if (Date.now() < cooldownUntil.current) {
+        lastScrollY.current = currentY;
+        return;
+      }
+
+      const delta = currentY - lastScrollY.current;
+      if (delta > 12) {
+        setShowTopBars((prev) => {
+          if (prev) cooldownUntil.current = Date.now() + 260;
+          return false;
+        });
+        lastScrollY.current = currentY;
+      } else if (delta < -12) {
+        setShowTopBars((prev) => {
+          if (!prev) cooldownUntil.current = Date.now() + 260;
+          return true;
+        });
+        lastScrollY.current = currentY;
+      }
+    };
+
+    const onScroll = () => {
+      if (!ticking.current) {
+        ticking.current = true;
+        window.requestAnimationFrame(update);
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const dashboardPath = user?.role ? `/${user.role.toLowerCase()}` : '/school';
 
@@ -53,117 +106,244 @@ export default function Navbar() {
           bgcolor: '#FFFFFF',
           color: COLORS.ink,
           borderBottom: `1px solid ${COLORS.border}`,
+          boxShadow: isScrolled ? '0 4px 16px rgba(15, 23, 42, 0.08)' : 'none',
+          transition: 'box-shadow 0.2s ease',
           zIndex: 1100,
         }}
       >
-        {/* Top Utility Strip (sm+) */}
-        <Box
-          sx={{
-            display: { xs: 'none', sm: 'block' },
-            bgcolor: COLORS.dark,
-            color: '#F8FAFC',
-            fontSize: '0.73rem',
+        <Collapse
+          in={showTopBars}
+          timeout={320}
+          easing={{
+            enter: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            exit: 'cubic-bezier(0.4, 0, 0.2, 1)',
           }}
         >
-          <Container maxWidth="xl" sx={{ px: { sm: 2.5, lg: 5 } }}>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                py: 0.65,
-                gap: 2,
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, minWidth: 0 }}>
-                <Box
-                  sx={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 0.6,
-                    color: '#E2E8F0',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  <LocationOnIcon sx={{ fontSize: 14, color: COLORS.yellow }} />
-                  <Box component="span" sx={{ fontWeight: 500 }}>
-                    {SCHOOL_INFO.address}
-                  </Box>
-                </Box>
-                <Box
-                  sx={{
-                    display: { xs: 'none', lg: 'inline-flex' },
-                    alignItems: 'center',
-                    gap: 0.6,
-                    color: COLORS.yellow,
-                    fontWeight: 700,
-                    fontFamily: 'monospace',
-                    letterSpacing: '0.04em',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  Code: {SCHOOL_INFO.schoolCode}
-                </Box>
-                <Box
-                  component="a"
-                  href={SCHOOL_INFO.emailLink}
-                  sx={{
-                    display: { xs: 'none', md: 'inline-flex' },
-                    alignItems: 'center',
-                    gap: 0.6,
-                    color: '#CBD5E1',
-                    textDecoration: 'none',
-                    '&:hover': { color: COLORS.yellow },
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  <EmailIcon sx={{ fontSize: 14, color: '#38BDF8' }} />
-                  {SCHOOL_INFO.email}
-                </Box>
-              </Box>
-
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0 }}>
-                <Box
-                  component="a"
-                  href={SCHOOL_INFO.phoneLink}
-                  sx={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 0.5,
-                    color: '#FFFFFF',
-                    fontWeight: 700,
-                    textDecoration: 'none',
-                    '&:hover': { color: COLORS.yellow },
-                  }}
-                >
-                  <PhoneIcon sx={{ fontSize: 13.5, color: '#4ADE80' }} />
-                  {SCHOOL_INFO.phoneDisplay}
-                </Box>
+          <Box
+            sx={{
+              opacity: showTopBars ? 1 : 0,
+              transform: showTopBars ? 'translateY(0)' : 'translateY(-100%)',
+              transition:
+                'opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
+              willChange: 'transform, opacity',
+            }}
+          >
+          {/* ALWAYS-ON-TOP BLINKING ADMISSION OPEN 2027-28 ANNOUNCEMENT BAR */}
+          <Box
+            sx={{
+              bgcolor: COLORS.red,
+              color: '#FFFFFF',
+              borderBottom: `2px solid ${COLORS.yellow}`,
+              '@keyframes jdsBlink': {
+                '0%, 100%': { opacity: 1, transform: 'scale(1)' },
+                '50%': { opacity: 0.35, transform: 'scale(0.98)' },
+              },
+              '@keyframes jdsPulseBg': {
+                '0%, 100%': { bgcolor: '#FFD100', color: '#0F172A' },
+                '50%': { bgcolor: '#FFFFFF', color: '#B91C1C' },
+              },
+            }}
+          >
+            <Container maxWidth="xl" sx={{ px: { xs: 1, sm: 2.5, lg: 5 } }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexWrap: 'wrap',
+                  gap: { xs: 0.65, sm: 1.75 },
+                  py: { xs: 0.55, sm: 0.65 },
+                  textAlign: 'center',
+                }}
+              >
                 <Box
                   component={Link}
                   to="/admissions"
                   sx={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    px: 1.25,
+                    gap: 0.65,
+                    px: { xs: 1, sm: 1.4 },
                     py: 0.25,
-                    bgcolor: COLORS.yellow,
-                    color: COLORS.ink,
                     borderRadius: R,
-                    fontWeight: 800,
-                    fontSize: '0.67rem',
-                    letterSpacing: '0.06em',
-                    textTransform: 'uppercase',
                     textDecoration: 'none',
-                    '&:hover': { bgcolor: '#F5C400' },
+                    fontWeight: 900,
+                    fontSize: { xs: '0.66rem', sm: '0.74rem' },
+                    letterSpacing: '0.07em',
+                    textTransform: 'uppercase',
+                    animation: 'jdsPulseBg 1.2s ease-in-out infinite',
                   }}
                 >
-                  Admissions Open {SCHOOL_INFO.session}
+                  <Box
+                    component="span"
+                    sx={{
+                      width: 7,
+                      height: 7,
+                      bgcolor: COLORS.red,
+                      borderRadius: '50%',
+                      animation: 'jdsBlink 0.9s infinite',
+                    }}
+                  />
+                  Admission Open 2027–28 — Now Open!
+                </Box>
+
+                <Box
+                  component={Link}
+                  to="/#hostel"
+                  sx={{
+                    display: { xs: 'none', sm: 'inline-flex' },
+                    alignItems: 'center',
+                    gap: 0.5,
+                    color: COLORS.yellow,
+                    textDecoration: 'none',
+                    fontWeight: 800,
+                    fontSize: '0.74rem',
+                    letterSpacing: '0.03em',
+                    '&:hover': { color: '#FFFFFF' },
+                  }}
+                >
+                  <HotelIcon sx={{ fontSize: 15 }} />
+                  Hostel Facilities Available
+                </Box>
+
+                {/* Both phone numbers visible side-by-side on mobile & desktop */}
+                <Box
+                  sx={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexWrap: 'nowrap',
+                    gap: { xs: 0.65, sm: 1 },
+                  }}
+                >
+                  <Box
+                    component="a"
+                    href={SCHOOL_INFO.officePhoneLink}
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 0.4,
+                      color: '#FFFFFF',
+                      textDecoration: 'none',
+                      fontWeight: 800,
+                      fontSize: { xs: '0.68rem', sm: '0.74rem' },
+                      whiteSpace: 'nowrap',
+                      '&:hover': { color: COLORS.yellow },
+                    }}
+                  >
+                    <PhoneIcon sx={{ fontSize: 12.5 }} />
+                    Office: 93049 93724
+                  </Box>
+                  <Box component="span" sx={{ color: alpha('#FFFFFF', 0.65), fontSize: '0.72rem', fontWeight: 700 }}>
+                    |
+                  </Box>
+                  <Box
+                    component="a"
+                    href={SCHOOL_INFO.secondaryPhoneLink}
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 0.35,
+                      color: '#FFFFFF',
+                      textDecoration: 'none',
+                      fontWeight: 800,
+                      fontSize: { xs: '0.68rem', sm: '0.74rem' },
+                      whiteSpace: 'nowrap',
+                      '&:hover': { color: COLORS.yellow },
+                    }}
+                  >
+                    74887 71539
+                  </Box>
                 </Box>
               </Box>
-            </Box>
-          </Container>
-        </Box>
+            </Container>
+          </Box>
+
+          {/* Secondary Utility Strip (sm+) */}
+          <Box
+            sx={{
+              display: { xs: 'none', sm: 'block' },
+              bgcolor: COLORS.dark,
+              color: '#F8FAFC',
+              fontSize: '0.72rem',
+            }}
+          >
+            <Container maxWidth="xl" sx={{ px: { sm: 2.5, lg: 5 } }}>
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  py: 0.55,
+                  gap: 2,
+                }}
+              >
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>
+                  <Box
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 0.6,
+                      color: '#E2E8F0',
+                      minWidth: 0,
+                    }}
+                  >
+                    <LocationOnIcon sx={{ fontSize: 14, color: COLORS.yellow, flexShrink: 0 }} />
+                    <Typography noWrap sx={{ fontSize: '0.72rem', fontWeight: 500 }}>
+                      {SCHOOL_INFO.address}
+                    </Typography>
+                  </Box>
+                  <Box
+                    sx={{
+                      display: { xs: 'none', xl: 'inline-flex' },
+                      color: COLORS.yellow,
+                      fontWeight: 700,
+                      fontFamily: 'monospace',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    Code: {SCHOOL_INFO.schoolCode}
+                  </Box>
+                </Box>
+
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>
+                  <Box
+                    component="a"
+                    href={SCHOOL_INFO.officePhoneLink}
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 0.45,
+                      color: '#4ADE80',
+                      fontWeight: 700,
+                      textDecoration: 'none',
+                      '&:hover': { color: COLORS.yellow },
+                    }}
+                  >
+                    <PhoneIcon sx={{ fontSize: 13 }} />
+                    93049 93724
+                  </Box>
+                  <Box
+                    component="a"
+                    href={SCHOOL_INFO.secondaryPhoneLink}
+                    sx={{
+                      display: { xs: 'none', md: 'inline-flex' },
+                      alignItems: 'center',
+                      gap: 0.45,
+                      color: '#CBD5E1',
+                      fontWeight: 600,
+                      textDecoration: 'none',
+                      '&:hover': { color: COLORS.yellow },
+                    }}
+                  >
+                    74887 71539
+                  </Box>
+                </Box>
+              </Box>
+            </Container>
+          </Box>
+          </Box>
+        </Collapse>
 
         <RainbowBar height={3} />
 
@@ -173,18 +353,18 @@ export default function Navbar() {
             disableGutters
             sx={{
               justifyContent: 'space-between',
-              minHeight: { xs: 58, md: 68 },
+              minHeight: { xs: 60, md: 70 },
               gap: 1.5,
             }}
           >
-            {/* Official Wide JDS Logo */}
+            {/* NEW Circular JDS Logo + Brand Lockup */}
             <Box
               component={Link}
               to="/"
               sx={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 1.2,
+                gap: { xs: 1, sm: 1.35 },
                 textDecoration: 'none',
                 flexShrink: 0,
               }}
@@ -194,13 +374,40 @@ export default function Navbar() {
                 src={SCHOOL_INFO.logo}
                 alt={`${SCHOOL_INFO.fullName} Logo`}
                 sx={{
-                  height: { xs: 34, sm: 40, md: 46 },
-                  width: 'auto',
-                  maxWidth: { xs: 195, sm: 245, md: 280 },
-                  objectFit: 'contain',
+                  width: { xs: 44, sm: 48, md: 52 },
+                  height: { xs: 44, sm: 48, md: 52 },
+                  borderRadius: '50%',
+                  objectFit: 'cover',
                   display: 'block',
+                  flexShrink: 0,
+                  border: `1px solid ${COLORS.green}`,
                 }}
               />
+              <Box sx={{ lineHeight: 1.15 }}>
+                <Typography
+                  sx={{
+                    fontFamily: DISPLAY_FONT,
+                    fontWeight: 900,
+                    fontSize: { xs: '0.96rem', sm: '1.12rem', md: '1.2rem' },
+                    color: COLORS.green,
+                    letterSpacing: '-0.02em',
+                    lineHeight: 1.1,
+                  }}
+                >
+                  Junior Delhi School
+                </Typography>
+                <Typography
+                  sx={{
+                    fontSize: { xs: '0.62rem', sm: '0.68rem' },
+                    fontWeight: 700,
+                    color: COLORS.red,
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  Paibigha, Gaya · Great Place To Grow
+                </Typography>
+              </Box>
             </Box>
 
             {/* Desktop Nav Links */}
@@ -208,7 +415,7 @@ export default function Navbar() {
               sx={{
                 display: { xs: 'none', lg: 'flex' },
                 alignItems: 'center',
-                gap: 3,
+                gap: 2.75,
               }}
             >
               {NAV_LINKS.map((item) => {
@@ -414,8 +621,8 @@ export default function Navbar() {
             >
               <IconButton
                 component="a"
-                href={SCHOOL_INFO.phoneLink}
-                aria-label="Call Junior Delhi School"
+                href={SCHOOL_INFO.officePhoneLink}
+                aria-label="Call Junior Delhi School Office"
                 size="small"
                 sx={{
                   display: { xs: 'inline-flex', md: 'none' },
@@ -472,12 +679,22 @@ export default function Navbar() {
             borderBottom: `1px solid ${COLORS.border}`,
           }}
         >
-          <Box
-            component="img"
-            src={SCHOOL_INFO.logo}
-            alt={SCHOOL_INFO.fullName}
-            sx={{ height: 34, width: 'auto', maxWidth: 210, objectFit: 'contain' }}
-          />
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <Box
+              component="img"
+              src={SCHOOL_INFO.logo}
+              alt={SCHOOL_INFO.fullName}
+              sx={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover' }}
+            />
+            <Box>
+              <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: '0.92rem', color: COLORS.green }}>
+                Junior Delhi School
+              </Typography>
+              <Typography sx={{ fontSize: '0.64rem', color: COLORS.red, fontWeight: 700 }}>
+                Paibigha, Gaya
+              </Typography>
+            </Box>
+          </Box>
           <IconButton
             onClick={() => setDrawerOpen(false)}
             size="small"
@@ -514,6 +731,24 @@ export default function Navbar() {
               </Box>
             );
           })}
+          <Box
+            component={Link}
+            to="/#hostel"
+            onClick={() => setDrawerOpen(false)}
+            sx={{
+              px: 2,
+              py: 1.35,
+              borderRadius: R,
+              textDecoration: 'none',
+              fontFamily: DISPLAY_FONT,
+              fontWeight: 700,
+              fontSize: '0.96rem',
+              color: COLORS.ink,
+              borderLeft: `4px solid ${COLORS.yellow}`,
+            }}
+          >
+            Hostel Facilities
+          </Box>
         </Box>
 
         <Divider sx={{ my: 1 }} />
@@ -537,11 +772,11 @@ export default function Navbar() {
               '&:hover': { bgcolor: COLORS.redDark },
             }}
           >
-            Apply for Admission
+            Admission Open 2027–28
           </Button>
           <Button
             component="a"
-            href={SCHOOL_INFO.phoneLink}
+            href={SCHOOL_INFO.officePhoneLink}
             variant="contained"
             fullWidth
             disableElevation
@@ -551,12 +786,31 @@ export default function Navbar() {
               bgcolor: COLORS.green,
               color: '#FFFFFF',
               fontWeight: 700,
-              py: 1.1,
+              py: 1.05,
               textTransform: 'none',
               '&:hover': { bgcolor: COLORS.greenDark },
             }}
           >
-            Call {SCHOOL_INFO.phoneDisplay}
+            Office: 93049 93724
+          </Button>
+          <Button
+            component="a"
+            href={SCHOOL_INFO.secondaryPhoneLink}
+            variant="outlined"
+            fullWidth
+            startIcon={<PhoneIcon />}
+            sx={{
+              borderRadius: R,
+              borderWidth: '1.5px',
+              borderColor: COLORS.green,
+              color: COLORS.green,
+              fontWeight: 700,
+              py: 0.95,
+              textTransform: 'none',
+              '&:hover': { borderWidth: '1.5px', bgcolor: COLORS.greenSoft },
+            }}
+          >
+            Call: 74887 71539
           </Button>
           {!authenticated ? (
             <Button
@@ -614,12 +868,12 @@ export default function Navbar() {
 
         <Box sx={{ mt: 'auto', p: 2, bgcolor: COLORS.cream, borderTop: `1px solid ${COLORS.border}` }}>
           <Typography sx={{ fontSize: '0.72rem', fontWeight: 700, color: COLORS.green }}>
-            School Code: {SCHOOL_INFO.schoolCode}
+            Office: {SCHOOL_INFO.officePhoneDisplay} · {SCHOOL_INFO.secondaryPhoneDisplay}
           </Typography>
-          <Typography sx={{ fontSize: '0.74rem', color: COLORS.body, mt: 0.4 }}>
+          <Typography sx={{ fontSize: '0.72rem', color: COLORS.body, mt: 0.4 }}>
             {SCHOOL_INFO.address}
           </Typography>
-          <Typography sx={{ fontSize: '0.72rem', color: COLORS.muted, mt: 0.3 }}>
+          <Typography sx={{ fontSize: '0.7rem', color: COLORS.muted, mt: 0.3 }}>
             {SCHOOL_INFO.timings}
           </Typography>
         </Box>

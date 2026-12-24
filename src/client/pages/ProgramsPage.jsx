@@ -327,7 +327,25 @@ export default function ProgramsPage() {
                 '&:hover': { bgcolor: COLORS.redDark },
               }}
             >
-              Apply for Session 2026–27
+              Apply for Session 2027–28
+            </Button>
+          </Box>
+          <Box sx={{ mt: 5, p: 3, bgcolor: COLORS.dark, color: '#FFFFFF', borderRadius: R, borderLeft: `5px solid ${COLORS.yellow}`, display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', alignItems: { xs: 'flex-start', sm: 'center' }, gap: 2 }}>
+            <Box>
+              <Typography sx={{ fontFamily: DISPLAY_FONT, fontWeight: 800, fontSize: '1.15rem', color: COLORS.yellow }}>
+                Residential Hostel Facilities Available
+              </Typography>
+              <Typography sx={{ fontSize: '0.84rem', color: '#E2E8F0', mt: 0.4 }}>
+                CCTV-secured campus, resident warden, nutritious meals, and evening study guidance for Navodaya & Sainik School preparation.
+              </Typography>
+            </Box>
+            <Button
+              component={RouterLink}
+              to="/#hostel"
+              variant="outlined"
+              sx={{ borderRadius: R, borderColor: COLORS.yellow, color: COLORS.yellow, fontWeight: 700, textTransform: 'none', whiteSpace: 'nowrap', '&:hover': { bgcolor: 'rgba(255,209,0,0.12)' } }}
+            >
+              View Hostel Details
             </Button>
           </Box>
         </Container>
