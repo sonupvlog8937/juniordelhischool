@@ -24,9 +24,26 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     },
   });
 } else if (import.meta.env.DEV && 'serviceWorker' in navigator) {
-  navigator.serviceWorker.getRegistrations().then((registrations) => {
-    registrations.forEach((registration) => registration.unregister());
-  });
+  (async () => {
+    try {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      let unregisteredAny = false;
+      for (const registration of registrations) {
+        const result = await registration.unregister();
+        if (result) unregisteredAny = true;
+      }
+      if ('caches' in window) {
+        const cacheNames = await window.caches.keys();
+        await Promise.all(cacheNames.map((name) => window.caches.delete(name)));
+      }
+      if (unregisteredAny && !sessionStorage.getItem('jds_sw_cleaned')) {
+        sessionStorage.setItem('jds_sw_cleaned', '1');
+        window.location.reload();
+      }
+    } catch (err) {
+      console.warn('SW cleanup skipped:', err);
+    }
+  })();
 }
 
 createRoot(document.getElementById("root")).render(

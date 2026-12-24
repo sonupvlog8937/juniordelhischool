@@ -1,0 +1,25 @@
+{
+  "name": "Junior Delhi School, Paibigha (Gaya)",
+  "short_name": "JDS Paibigha",
+  "description": "Junior Delhi School, Paibigha (Gaya) — Great Place To Grow. Play Group, Nursery, LKG, UKG, Std. I to Vth & Day Care.",
+  "theme_color": "#00923F",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "/images/jds/logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/images/jds/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
