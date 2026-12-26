@@ -19,59 +19,194 @@ const ACCENT_HOVER = "#4338ca";
 const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50MB
 
 const SAMPLE_HEADERS = [
-  "session", "username", "student_class", "section", "roll_no", "first_name", "last_name",
-  "sms_number", "whatsapp_number", "other_number", "student_status", "admission_no",
-  "registration_no", "admission_session", "admission_date", "date_of_birth", "gender",
-  "mode_of_transport", "father_name", "father_aadhar", "father_occupation", "father_email",
-  "father_qualifications", "mother_name", "mother_aadhar", "mother_occupation", "mother_email",
-  "mother_qualifications", "student_current_address", "student_permanent_address", "status",
-  "admitted_in_class", "biometeric_id", "biometeric_shift", "religion", "category", "caste",
-  "nationality", "only_child", "medium", "aadhar_no", "house_name", "blood_group",
-  "weight_kg", "height_cm", "dissability", "health_allergies", "guardian_name",
-  "guardian_relation", "guardian_occupation", "guardian_email", "guardian_address",
-  "guardian_qualifications", "additional_info", "hostel_room_type", "recent_medical_issues",
-  "email", "relevant_medical_document", "previous_school_name", "previous_class",
-  "board_or_university", "passing_year", "percentage_marks", "place", "reference",
-  "previous_school_leave_reason", "class_of_leaving", "section_of_leaving", "date_of_leaving",
-  "leaving_reason", "academic_leaving_year",
+  // Admission & Identity
+  "admission_no", "first_name", "last_name", "student_class", "section", "roll_no",
+  "admission_session", "admission_date", "registration_no", "username", "student_status",
+  "student_type", "apaar_id", "pen_number", "ledger_folio_no", "biometric_id", "biometric_shift",
+  // Personal & Demographic
+  "date_of_birth", "gender", "category", "religion", "caste", "nationality",
+  "aadhar_no", "blood_group", "house_name", "height_cm", "weight_kg", "disability",
+  // Parent & Contact
+  "father_name", "mother_name", "guardian_name", "sms_number", "whatsapp_number",
+  "other_number", "email",
+  // Address
+  "student_current_address", "student_permanent_address", "city", "state", "pincode",
+  // Transport, Hostel & Health
+  "mode_of_transport", "hostel_room_type", "health_allergies", "recent_medical_issues",
+  "additional_info",
 ];
 
 const SAMPLE_ROWS = [
   [
-    "2022-2023", "GMSS22", "LKG", "D", 0, "ANSHU KUMARI", 0,
-    "7766554433", "7744332211", 0, "currentlystudying", "1979",
-    "7450", "2022-2023", "2019/05/20", "2015/05/20", "Male",
-    "self", "KK ranjan", "334456677", "Business", "abctest@gmail.com",
-    "Graduate", "Hello", "65754543535", "Housewife", "mother@gmail.com",
-    "Graduate", "MUUBARAKPUR, PO+PS-MARHOWRAH SARAN BIHAR 841418", "MUUBARAKPUR, PO+PS-MARHOWRAH SARAN BIHAR 841418", "TRUE",
-    "Class 1", "GMSS13", "Shift-1", "HINDU", "ST", "aaaaa",
-    "Indian", "yes", "english", "54545445", "", "a",
-    25, 3.5, "", "", "",
-    "", "a", "a", "a",
-    "a", "", "", "",
-    "", "", "", "LKG",
-    "", "", "", "", "",
-    "", "", "", "",
-    "", "",
+    "101", "Aarav", "Kumar", "Pre Nc", "A", "1",
+    "2026-2027", "16-01-2026", "101", "PB101", "CURRENTLY STUDYING",
+    "General", "123456789012", "PEN20260001", "LF-01", "1001", "Shift-1",
+    "15-05-2020", "Male", "General", "Hindu", "Rajput", "Indian",
+    "234567890123", "O+", "Blue", "108", "18", "None",
+    "Rajesh Kumar", "Sunita Devi", "", "9876543210", "9876543210",
+    "", "parent.aarav@example.com",
+    "Main Road, Paibigha", "Main Road, Paibigha", "Gaya", "Bihar", "824206",
+    "Bus", "", "None", "None", "",
   ],
   [
-    "2022-2023", "GMSS24", "LKG", "D", 2, "NITU KUMARI", 0,
-    "8899776655", 0, 0, "currentlystudying", "1937",
-    "7451", "2022-2023", "2019/05/21", "2016/05/21", "Female",
-    "self", "CHOTTE", "424242442", "Job", "abctest@gmail.com",
-    "Graduate", "KIRAN DEVI", "3443434343", "Job", "mother@gmail.com",
-    "Graduate", "NEW COLONY MARHOWRAH CHAPRA", "NEW COLONY MARHOWRAH CHAPRA", "TRUE",
-    "Class 2", "GMSS14", "Shift-2", "HINDU", "General", "aaaaa",
-    "Indian", "no", "english", "54545445", "", "b",
-    26, 4.5, "", "", "",
-    "", "", "", "",
-    "", "", "", "",
-    "", "", "", "",
-    "", "", "", "", "",
-    "", "", "", "",
-    "", "",
+    "102", "Ananya", "Kumari", "LKG", "A", "2",
+    "2026-2027", "18-01-2026", "102", "PB102", "CURRENTLY STUDYING",
+    "General", "987654321098", "PEN20260002", "LF-02", "1002", "Shift-1",
+    "22-08-2019", "Female", "OBC", "Hindu", "Yadav", "Indian",
+    "345678901234", "B+", "Red", "112", "20", "None",
+    "Manoj Kumar", "Priya Devi", "", "9123456789", "9123456789",
+    "", "parent.ananya@example.com",
+    "Station Road, Paibigha", "Station Road, Paibigha", "Gaya", "Bihar", "824206",
+    "Self", "", "None", "None", "",
   ],
 ];
+
+const TEXT_FORMAT_COLUMNS = new Set([
+  "admission_no",
+  "registration_no",
+  "admission_date",
+  "date_of_birth",
+  "aadhar_no",
+  "apaar_id",
+  "pen_number",
+  "sms_number",
+  "whatsapp_number",
+  "other_number",
+  "pincode",
+]);
+
+const INSTRUCTION_ROWS = [
+  ["Column Name", "Required", "Format / Allowed Values", "Example"],
+  ["admission_no", "Yes", "Unique admission number (Text). Re-uploading same admission_no updates the record.", "101"],
+  ["first_name", "Yes", "Student first name", "Aarav"],
+  ["last_name", "No", "Student last name (leave blank if none, do not put 0)", "Kumar"],
+  ["student_class", "Yes", "Class name (created automatically if not already present)", "Pre Nc"],
+  ["section", "No", "Class section", "A"],
+  ["roll_no", "No", "Roll number", "1"],
+  ["admission_session", "No", "Academic session format YYYY-YYYY", "2026-2027"],
+  ["admission_date", "No", "DD-MM-YYYY (Text recommended; Excel dates also supported)", "16-01-2026"],
+  ["date_of_birth", "No", "DD-MM-YYYY (Text recommended; Excel dates also supported)", "15-05-2020"],
+  ["registration_no", "No", "School registration number", "101"],
+  ["username", "No", "Student portal/login username", "PB101"],
+  ["student_status", "No", "CURRENTLY STUDYING, DROPOUT, or PASSOUT (default: CURRENTLY STUDYING)", "CURRENTLY STUDYING"],
+  ["student_type", "No", "General, RTE, or None", "General"],
+  ["apaar_id", "No", "12-digit APAAR ID (Text)", "123456789012"],
+  ["pen_number", "No", "Permanent Education Number (PEN)", "PEN20260001"],
+  ["ledger_folio_no", "No", "Ledger folio number", "LF-01"],
+  ["biometric_id", "No", "Biometric device ID", "1001"],
+  ["biometric_shift", "No", "Biometric shift name", "Shift-1"],
+  ["gender", "No", "Male, Female, or Other", "Male"],
+  ["category", "No", "General, OBC, SC, ST, EWS", "General"],
+  ["religion", "No", "Student religion", "Hindu"],
+  ["caste", "No", "Student caste", "Rajput"],
+  ["nationality", "No", "Default: Indian", "Indian"],
+  ["aadhar_no", "No", "12-digit Aadhar number (Text)", "234567890123"],
+  ["blood_group", "No", "A+, A-, B+, B-, AB+, AB-, O+, O-", "O+"],
+  ["house_name", "No", "School house name", "Blue"],
+  ["height_cm", "No", "Height in cm", "108"],
+  ["weight_kg", "No", "Weight in kg", "18"],
+  ["disability", "No", "None or disability details", "None"],
+  ["father_name", "No", "Father's full name", "Rajesh Kumar"],
+  ["mother_name", "No", "Mother's full name", "Sunita Devi"],
+  ["guardian_name", "No", "Guardian's full name (if applicable)", ""],
+  ["sms_number", "No", "10-digit mobile number for SMS (Text)", "9876543210"],
+  ["whatsapp_number", "No", "10-digit WhatsApp number (Text)", "9876543210"],
+  ["other_number", "No", "Alternate 10-digit contact number (Text)", ""],
+  ["email", "No", "Email address", "parent.aarav@example.com"],
+  ["student_current_address", "No", "Current residential address", "Main Road, Paibigha"],
+  ["student_permanent_address", "No", "Permanent residential address", "Main Road, Paibigha"],
+  ["city", "No", "City / Town name", "Gaya"],
+  ["state", "No", "State name", "Bihar"],
+  ["pincode", "No", "6-digit postal code (Text)", "824206"],
+  ["mode_of_transport", "No", "Self, Bus, Van, Auto (default: Self)", "Bus"],
+  ["hostel_room_type", "No", "Hostel room type if availing hostel", ""],
+  ["health_allergies", "No", "Known allergies or None", "None"],
+  ["recent_medical_issues", "No", "Recent medical issues or None", "None"],
+  ["additional_info", "No", "Any extra notes", ""],
+];
+
+const computeColumnWidths = (aoa, minW = 14, maxW = 42) => {
+  const colCount = aoa[0]?.length || 0;
+  return Array.from({ length: colCount }, (_, colIdx) => {
+    let maxLen = minW;
+    for (const row of aoa) {
+      const len = String(row[colIdx] ?? "").length;
+      if (len + 3 > maxLen) maxLen = len + 3;
+    }
+    return { wch: Math.min(maxLen, maxW) };
+  });
+};
+
+const DATE_FIELD_KEYS = new Set([
+  "admission_date",
+  "date_of_birth",
+  "date_of_leaving",
+  "admissiondate",
+  "dateofbirth",
+]);
+
+const formatUtcDateIfValid = (year, month, day) => {
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const d = new Date(Date.UTC(year, month - 1, day));
+  if (
+    Number.isNaN(d.getTime()) ||
+    d.getUTCFullYear() !== year ||
+    d.getUTCMonth() !== month - 1 ||
+    d.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+};
+
+const normalizeExcelDate = (val) => {
+  if (val === null || val === undefined || val === "") return "";
+
+  if (typeof val === "number" && Number.isFinite(val) && val >= 1 && val < 2958466) {
+    const parsed = XLSX.SSF.parse_date_code(val);
+    if (parsed && parsed.y && parsed.m && parsed.d) {
+      return `${String(parsed.y).padStart(4, "0")}-${String(parsed.m).padStart(2, "0")}-${String(parsed.d).padStart(2, "0")}`;
+    }
+    return val;
+  }
+
+  if (typeof val === "string") {
+    const str = val.trim();
+    if (!str) return "";
+
+    if (/^\d+(\.\d+)?$/.test(str)) {
+      const num = Number(str);
+      if (Number.isFinite(num) && num >= 1 && num < 2958466) {
+        const parsed = XLSX.SSF.parse_date_code(num);
+        if (parsed && parsed.y && parsed.m && parsed.d) {
+          return `${String(parsed.y).padStart(4, "0")}-${String(parsed.m).padStart(2, "0")}-${String(parsed.d).padStart(2, "0")}`;
+        }
+      }
+      return val;
+    }
+
+    const dmy = str.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/);
+    if (dmy) {
+      let day = Number(dmy[1]);
+      let month = Number(dmy[2]);
+      const year = Number(dmy[3]);
+      if (month > 12 && day <= 12) {
+        [day, month] = [month, day];
+      }
+      return formatUtcDateIfValid(year, month, day) || val;
+    }
+
+    const ymd = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+    if (ymd) {
+      const year = Number(ymd[1]);
+      const month = Number(ymd[2]);
+      const day = Number(ymd[3]);
+      return formatUtcDateIfValid(year, month, day) || val;
+    }
+  }
+
+  return val;
+};
 
 export default function StudentData() {
   const dispatch = useDispatch();
@@ -101,9 +236,37 @@ export default function StudentData() {
 
   const handleDownloadSample = (e) => {
     e.preventDefault();
-    const worksheet = XLSX.utils.aoa_to_sheet([SAMPLE_HEADERS, ...SAMPLE_ROWS]);
+    const sheetData = [SAMPLE_HEADERS, ...SAMPLE_ROWS];
+    const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
+    worksheet["!cols"] = computeColumnWidths(sheetData);
+    worksheet["!rows"] = [{ hpt: 24 }, ...SAMPLE_ROWS.map(() => ({ hpt: 20 }))];
+    if (worksheet["!ref"]) {
+      worksheet["!autofilter"] = { ref: worksheet["!ref"] };
+    }
+
+    SAMPLE_HEADERS.forEach((header, colIdx) => {
+      if (!TEXT_FORMAT_COLUMNS.has(header)) return;
+      for (let rowIdx = 1; rowIdx <= SAMPLE_ROWS.length; rowIdx += 1) {
+        const addr = XLSX.utils.encode_cell({ r: rowIdx, c: colIdx });
+        const existing = worksheet[addr];
+        if (existing) {
+          existing.t = "s";
+          existing.v = String(existing.v ?? "");
+          existing.z = "@";
+        }
+      }
+    });
+
+    const instructionsSheet = XLSX.utils.aoa_to_sheet(INSTRUCTION_ROWS);
+    instructionsSheet["!cols"] = computeColumnWidths(INSTRUCTION_ROWS, 16, 68);
+    instructionsSheet["!rows"] = [{ hpt: 24 }, ...INSTRUCTION_ROWS.slice(1).map(() => ({ hpt: 19 }))];
+    if (instructionsSheet["!ref"]) {
+      instructionsSheet["!autofilter"] = { ref: instructionsSheet["!ref"] };
+    }
+
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Students");
+    XLSX.utils.book_append_sheet(workbook, instructionsSheet, "Instructions");
     XLSX.writeFile(workbook, "student_data_sample.xlsx");
   };
 
@@ -126,7 +289,20 @@ export default function StudentData() {
         return;
       }
 
-      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval: "" });
+      const rawRows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval: "" });
+      const nonEmptyRows = rawRows.filter((row) =>
+        Object.values(row || {}).some((val) => val !== null && val !== undefined && String(val).trim() !== "")
+      );
+      const rows = nonEmptyRows.map((row) => {
+        const normalized = {};
+        for (const [key, value] of Object.entries(row || {})) {
+          const trimmedKey = String(key || "").trim();
+          if (!trimmedKey) continue;
+          const snakeKey = trimmedKey.toLowerCase().replace(/[\s-]+/g, "_");
+          normalized[trimmedKey] = DATE_FIELD_KEYS.has(snakeKey) ? normalizeExcelDate(value) : value;
+        }
+        return normalized;
+      });
       console.log("Parsed rows from Excel:", rows.length, "rows");
       console.log("First row sample:", rows[0]);
       
@@ -302,6 +478,24 @@ export default function StudentData() {
           >
             Download Sample
           </Link>
+
+          <Box
+            sx={{
+              mt: 1.5,
+              p: 1.25,
+              borderRadius: "4px",
+              backgroundColor: "#f8fafc",
+              border: "1px solid #e2e8f0",
+            }}
+          >
+            <Typography sx={{ fontSize: "11.5px", color: "#334155", lineHeight: 1.55 }}>
+              <strong>Required columns:</strong> <code>admission_no</code>, <code>first_name</code>, <code>student_class</code>
+              {" · "}
+              <strong>Date format:</strong> <code>DD-MM-YYYY</code> (e.g. <code>16-01-2026</code>)
+              <br />
+              Sample file includes a clean <strong>Students</strong> sheet and an <strong>Instructions</strong> sheet with column formats.
+            </Typography>
+          </Box>
 
           {localError && (
             <Alert severity="error" sx={{ mt: 2, fontSize: "12.5px", borderRadius: "4px" }}>

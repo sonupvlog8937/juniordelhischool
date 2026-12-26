@@ -18,14 +18,33 @@ const ACCENT = "#0d9488";
 const ACCENT_HOVER = "#0f766e";
 const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50MB
 
-const SAMPLE_HEADERS = ["username", "biometeric_id", "biometeric_shift"];
+const SAMPLE_HEADERS = ["username", "biometric_id", "biometric_shift"];
 const SAMPLE_ROWS = [
-  ["GMSS14", 1001, "Shift 1"],
-  ["GMSS15", 1002, "Shift 2"],
-  ["GMSS16", 1003, "Shift 1"],
-  ["GMSS17", 1004, "Shift 1"],
-  ["GMSS18", 1005, "Shift 2"],
+  ["PB001", "1001", "Shift-1"],
+  ["PB002", "1002", "Shift-2"],
+  ["PB003", "1003", "Shift-1"],
+  ["PB004", "1004", "Shift-1"],
+  ["PB005", "1005", "Shift-2"],
 ];
+
+const INSTRUCTION_ROWS = [
+  ["Column Name", "Required", "Format / Allowed Values", "Example"],
+  ["username", "Yes", "Existing student username in the school", "PB001"],
+  ["biometric_id", "Yes", "Biometric device user ID (Text)", "1001"],
+  ["biometric_shift", "No", "Shift name assigned to the student", "Shift-1"],
+];
+
+const computeColumnWidths = (aoa, minW = 16, maxW = 54) => {
+  const colCount = aoa[0]?.length || 0;
+  return Array.from({ length: colCount }, (_, colIdx) => {
+    let maxLen = minW;
+    for (const row of aoa) {
+      const len = String(row[colIdx] ?? "").length;
+      if (len + 3 > maxLen) maxLen = len + 3;
+    }
+    return { wch: Math.min(maxLen, maxW) };
+  });
+};
 
 export default function StudentBiometric() {
   const dispatch = useDispatch();
@@ -55,9 +74,34 @@ export default function StudentBiometric() {
 
   const handleDownloadSample = (e) => {
     e.preventDefault();
-    const worksheet = XLSX.utils.aoa_to_sheet([SAMPLE_HEADERS, ...SAMPLE_ROWS]);
+    const sheetData = [SAMPLE_HEADERS, ...SAMPLE_ROWS];
+    const worksheet = XLSX.utils.aoa_to_sheet(sheetData);
+    worksheet["!cols"] = computeColumnWidths(sheetData);
+    worksheet["!rows"] = [{ hpt: 24 }, ...SAMPLE_ROWS.map(() => ({ hpt: 20 }))];
+    if (worksheet["!ref"]) {
+      worksheet["!autofilter"] = { ref: worksheet["!ref"] };
+    }
+
+    for (let rowIdx = 1; rowIdx <= SAMPLE_ROWS.length; rowIdx += 1) {
+      const addr = XLSX.utils.encode_cell({ r: rowIdx, c: 1 });
+      const existing = worksheet[addr];
+      if (existing) {
+        existing.t = "s";
+        existing.v = String(existing.v ?? "");
+        existing.z = "@";
+      }
+    }
+
+    const instructionsSheet = XLSX.utils.aoa_to_sheet(INSTRUCTION_ROWS);
+    instructionsSheet["!cols"] = computeColumnWidths(INSTRUCTION_ROWS);
+    instructionsSheet["!rows"] = [{ hpt: 24 }, ...INSTRUCTION_ROWS.slice(1).map(() => ({ hpt: 19 }))];
+    if (instructionsSheet["!ref"]) {
+      instructionsSheet["!autofilter"] = { ref: instructionsSheet["!ref"] };
+    }
+
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Biometric");
+    XLSX.utils.book_append_sheet(workbook, instructionsSheet, "Instructions");
     XLSX.writeFile(workbook, "student_biometric_sample.xlsx");
   };
 
@@ -77,7 +121,10 @@ export default function StudentBiometric() {
         return;
       }
 
-      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval: "" });
+      const rawRows = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheet], { defval: "" });
+      const rows = rawRows.filter((row) =>
+        Object.values(row || {}).some((val) => val !== null && val !== undefined && String(val).trim() !== "")
+      );
       if (!rows.length) {
         setLocalError("No biometric rows found in the selected file.");
         return;
