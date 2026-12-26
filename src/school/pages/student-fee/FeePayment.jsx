@@ -1034,6 +1034,42 @@ export default function FeePayment() {
 
               <Grid item xs={6} sm={3} md={2.6}>
                 <Typography sx={{ fontSize: "10.8px", color: "#475569" }}><b>Address:</b> {student.address || "-"}</Typography>
+                {(Number(student.transportFee) > 0 || Number(student.hostelFee) > 0) && (
+                  <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mt: 0.5 }}>
+                    {Number(student.transportFee) > 0 && (
+                      <Chip
+                        size="small"
+                        icon={<DirectionsBus sx={{ fontSize: "12px !important", color: "#b45309 !important" }} />}
+                        label={`Transport: ${student.transportLabel || "Active"} (${inr(student.transportFee)})`}
+                        sx={{
+                          height: 19,
+                          fontSize: "9.5px",
+                          fontWeight: 700,
+                          bgcolor: "#fef3c7",
+                          color: "#92400e",
+                          border: "1px solid #fcd34d",
+                          borderRadius: R,
+                        }}
+                      />
+                    )}
+                    {Number(student.hostelFee) > 0 && (
+                      <Chip
+                        size="small"
+                        icon={<HomeWork sx={{ fontSize: "12px !important", color: "#6d28d9 !important" }} />}
+                        label={`Hostel: ${student.hostelLabel || "Active"} (${inr(student.hostelFee)})`}
+                        sx={{
+                          height: 19,
+                          fontSize: "9.5px",
+                          fontWeight: 700,
+                          bgcolor: "#ede9fe",
+                          color: "#5b21b6",
+                          border: "1px solid #c4b5fd",
+                          borderRadius: R,
+                        }}
+                      />
+                    )}
+                  </Stack>
+                )}
               </Grid>
 
               <Grid item xs={12} md="auto" sx={{ ml: "auto" }}>
@@ -1078,60 +1114,108 @@ export default function FeePayment() {
                   {!student ? (
                     <Typography sx={{ fontSize: "11px", color: "#94a3b8" }}>Select a student above to assign fee groups.</Typography>
                   ) : (
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <Autocomplete
-                        multiple
-                        size="small"
-                        fullWidth
-                        disableCloseOnSelect
-                        options={availableGroups}
-                        value={selectedGroupsToAssign}
-                        onChange={(_, val) => setSelectedGroupsToAssign(val)}
-                        getOptionLabel={(opt) => `${opt.name} — ${opt.feeTerm} (${inr(opt.totalAmount)})`}
-                        getOptionDisabled={(opt) => Boolean(opt.alreadyAssigned)}
-                        isOptionEqualToValue={(a, b) => a._id === b._id}
-                        renderOption={(props, opt, { selected }) => (
-                          <li {...props} key={opt._id} style={{ fontSize: "11px", padding: "3px 8px" }}>
-                            <Checkbox size="small" checked={selected || opt.alreadyAssigned} disabled={opt.alreadyAssigned} sx={{ p: 0.3, mr: 0.6 }} />
-                            <Box sx={{ flex: 1 }}>
-                              <b>{opt.name}</b> · {opt.feeTerm} ({inr(opt.totalAmount)})
-                            </Box>
-                            {opt.alreadyAssigned && (
-                              <Chip size="small" label="Assigned" sx={{ height: 17, fontSize: "9px", bgcolor: "#dcfce7", color: "#15803d", borderRadius: R }} />
-                            )}
-                          </li>
-                        )}
-                        renderTags={(val, getTagProps) =>
-                          val.map((opt, idx) => (
-                            <Chip
-                              {...getTagProps({ index: idx })}
-                              key={opt._id}
-                              size="small"
-                              label={`${opt.feeTerm}`}
-                              sx={{ height: 20, fontSize: "10px", fontWeight: 700, bgcolor: "#f3e8ff", color: "#7e22ce", borderRadius: R }}
+                    <Stack spacing={0.9}>
+                      {(Number(student.transportFee) > 0 || Number(student.hostelFee) > 0) && (
+                        <Alert
+                          severity="info"
+                          sx={{
+                            py: 0.25,
+                            px: 1,
+                            fontSize: "10.2px",
+                            borderRadius: R,
+                            "& .MuiAlert-icon": { py: 0.3, mr: 0.7, fontSize: 15 },
+                          }}
+                        >
+                          Auto-added with each Fee Group:{" "}
+                          <b>
+                            {[
+                              Number(student.transportFee) > 0
+                                ? `Transport (${inr(student.transportFee)})`
+                                : null,
+                              Number(student.hostelFee) > 0
+                                ? `Hostel (${inr(student.hostelFee)})`
+                                : null,
+                            ]
+                              .filter(Boolean)
+                              .join(" + ")}
+                          </b>
+                        </Alert>
+                      )}
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <Autocomplete
+                          multiple
+                          size="small"
+                          fullWidth
+                          disableCloseOnSelect
+                          options={availableGroups}
+                          value={selectedGroupsToAssign}
+                          onChange={(_, val) => setSelectedGroupsToAssign(val)}
+                          getOptionLabel={(opt) =>
+                            `${opt.name} — ${opt.feeTerm} (${inr(opt.effectiveTotal ?? opt.totalAmount)})`
+                          }
+                          getOptionDisabled={(opt) => Boolean(opt.alreadyAssigned)}
+                          isOptionEqualToValue={(a, b) => a._id === b._id}
+                          renderOption={(props, opt, { selected }) => (
+                            <li {...props} key={opt._id} style={{ fontSize: "11px", padding: "3px 8px" }}>
+                              <Checkbox size="small" checked={selected || opt.alreadyAssigned} disabled={opt.alreadyAssigned} sx={{ p: 0.3, mr: 0.6 }} />
+                              <Box sx={{ flex: 1 }}>
+                                <b>{opt.name}</b> · {opt.feeTerm} ({inr(opt.effectiveTotal ?? opt.totalAmount)})
+                                {(Number(opt.transportAddon) > 0 || Number(opt.hostelAddon) > 0) && (
+                                  <Stack direction="row" spacing={0.4} component="span" sx={{ ml: 0.6, display: "inline-flex" }}>
+                                    {Number(opt.transportAddon) > 0 && (
+                                      <Chip
+                                        size="small"
+                                        label={`+ Transport ${inr(opt.transportAddon)}`}
+                                        sx={{ height: 16, fontSize: "8.8px", fontWeight: 700, bgcolor: "#fef3c7", color: "#92400e", borderRadius: R }}
+                                      />
+                                    )}
+                                    {Number(opt.hostelAddon) > 0 && (
+                                      <Chip
+                                        size="small"
+                                        label={`+ Hostel ${inr(opt.hostelAddon)}`}
+                                        sx={{ height: 16, fontSize: "8.8px", fontWeight: 700, bgcolor: "#ede9fe", color: "#5b21b6", borderRadius: R }}
+                                      />
+                                    )}
+                                  </Stack>
+                                )}
+                              </Box>
+                              {opt.alreadyAssigned && (
+                                <Chip size="small" label="Assigned" sx={{ height: 17, fontSize: "9px", bgcolor: "#dcfce7", color: "#15803d", borderRadius: R }} />
+                              )}
+                            </li>
+                          )}
+                          renderTags={(val, getTagProps) =>
+                            val.map((opt, idx) => (
+                              <Chip
+                                {...getTagProps({ index: idx })}
+                                key={opt._id}
+                                size="small"
+                                label={`${opt.feeTerm}`}
+                                sx={{ height: 20, fontSize: "10px", fontWeight: 700, bgcolor: "#f3e8ff", color: "#7e22ce", borderRadius: R }}
+                              />
+                            ))
+                          }
+                          renderInput={(params) => (
+                            <TextField
+                              {...params}
+                              placeholder="Please select Fee Group!"
+                              sx={{
+                                "& .MuiOutlinedInput-root": { borderRadius: R, fontSize: "11px", py: "2px", bgcolor: "#fff", "& fieldset": { borderColor: "#d8b4fe" } },
+                              }}
                             />
-                          ))
-                        }
-                        renderInput={(params) => (
-                          <TextField
-                            {...params}
-                            placeholder="Please select Fee Group!"
-                            sx={{
-                              "& .MuiOutlinedInput-root": { borderRadius: R, fontSize: "11px", py: "2px", bgcolor: "#fff", "& fieldset": { borderColor: "#d8b4fe" } },
-                            }}
-                          />
-                        )}
-                      />
-                      <Button
-                        size="small"
-                        variant="contained"
-                        disabled={paymentActionSaving || selectedGroupsToAssign.length === 0}
-                        onClick={handleAssignGroups}
-                        startIcon={<Add sx={{ fontSize: 15 }} />}
-                        sx={gradBtn(GRAD.orange, { height: 34, px: 1.6, fontSize: "11px", flexShrink: 0 })}
-                      >
-                        Add
-                      </Button>
+                          )}
+                        />
+                        <Button
+                          size="small"
+                          variant="contained"
+                          disabled={paymentActionSaving || selectedGroupsToAssign.length === 0}
+                          onClick={handleAssignGroups}
+                          startIcon={<Add sx={{ fontSize: 15 }} />}
+                          sx={gradBtn(GRAD.orange, { height: 34, px: 1.6, fontSize: "11px", flexShrink: 0 })}
+                        >
+                          Add
+                        </Button>
+                      </Stack>
                     </Stack>
                   )}
                 </Box>
@@ -1488,7 +1572,41 @@ export default function FeePayment() {
                                   sx={{ height: 19, fontSize: "9.5px", fontWeight: 800, borderRadius: R, bgcolor: stStyle.bg, color: stStyle.color, border: `1px solid ${stStyle.border}` }}
                                 />
                               </TableCell>
-                              <TableCell sx={{ fontWeight: 700, color: "#1e293b" }}>{row.groupName}</TableCell>
+                              <TableCell sx={{ fontWeight: 700, color: "#1e293b" }}>
+                                <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
+                                  <span>{row.groupName}</span>
+                                  {Number(row.transportAmount) > 0 && (
+                                    <Chip
+                                      size="small"
+                                      label={`+ Transport ${inr(row.transportAmount)}`}
+                                      sx={{
+                                        height: 16,
+                                        fontSize: "8.8px",
+                                        fontWeight: 700,
+                                        bgcolor: "#fef3c7",
+                                        color: "#92400e",
+                                        border: "1px solid #fcd34d",
+                                        borderRadius: R,
+                                      }}
+                                    />
+                                  )}
+                                  {Number(row.hostelAmount) > 0 && (
+                                    <Chip
+                                      size="small"
+                                      label={`+ Hostel ${inr(row.hostelAmount)}`}
+                                      sx={{
+                                        height: 16,
+                                        fontSize: "8.8px",
+                                        fontWeight: 700,
+                                        bgcolor: "#ede9fe",
+                                        color: "#5b21b6",
+                                        border: "1px solid #c4b5fd",
+                                        borderRadius: R,
+                                      }}
+                                    />
+                                  )}
+                                </Stack>
+                              </TableCell>
                               <TableCell>
                                 <Chip size="small" label={row.term} sx={{ height: 18, fontSize: "9.8px", fontWeight: 700, bgcolor: "#eef2ff", color: "#4338ca", borderRadius: R }} />
                               </TableCell>
@@ -1550,14 +1668,26 @@ export default function FeePayment() {
                                       <span><b>Balance:</b> <b style={{ color: "#dc2626" }}>{inr(row.feeBalance)}</b></span>
                                     </Stack>
                                     <Stack direction="row" spacing={0.6} flexWrap="wrap" useFlexGap>
-                                      {(row.items || []).map((it, idx) => (
-                                        <Chip
-                                          key={idx}
-                                          size="small"
-                                          label={`${it.feeType}: ${inr(it.amount)}`}
-                                          sx={{ height: 20, fontSize: "10px", fontWeight: 600, bgcolor: "#f0f9ff", color: "#0369a1", border: "1px solid #bae6fd", borderRadius: R }}
-                                        />
-                                      ))}
+                                      {(row.items || []).map((it, idx) => {
+                                        const isTransport =
+                                          it.source === "transport" || /transport|bus|conveyance/i.test(String(it.feeType || ""));
+                                        const isHostel =
+                                          it.source === "hostel" || /hostel|boarding/i.test(String(it.feeType || ""));
+                                        const label = `${it.feeType}${it.meta ? ` (${it.meta})` : ""}: ${inr(it.amount)}`;
+                                        const chipColor = isTransport
+                                          ? { bgcolor: "#fef3c7", color: "#92400e", border: "1px solid #fcd34d" }
+                                          : isHostel
+                                            ? { bgcolor: "#ede9fe", color: "#5b21b6", border: "1px solid #c4b5fd" }
+                                            : { bgcolor: "#f0f9ff", color: "#0369a1", border: "1px solid #bae6fd" };
+                                        return (
+                                          <Chip
+                                            key={idx}
+                                            size="small"
+                                            label={label}
+                                            sx={{ height: 20, fontSize: "10px", fontWeight: 600, borderRadius: R, ...chipColor }}
+                                          />
+                                        );
+                                      })}
                                     </Stack>
                                   </Stack>
                                 </TableCell>
