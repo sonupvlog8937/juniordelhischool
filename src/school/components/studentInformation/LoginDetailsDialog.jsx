@@ -16,6 +16,7 @@ import {
   Visibility as EyeIcon,
   VisibilityOff as EyeOffIcon,
 } from '@mui/icons-material';
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from '../../../utils/schoolPrintHeader';
 
 const R = '4px';
 const RAINBOW = 'linear-gradient(90deg, #6366f1, #0ea5e9, #10b981, #f59e0b, #ec4899)';
@@ -163,15 +164,16 @@ const LoginDetailsDialog = ({ open, onClose, studentName, loginCredentials }) =>
     if (!w) return;
     const esc = (s) => String(s || '-').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     w.document.write(`<!doctype html><html><head><title>Login Credentials - ${esc(studentName)}</title><style>
-      body{font-family:Arial,sans-serif;padding:28px;color:#0f172a}
-      .card{border:1px solid #cbd5e1;border-top:4px solid #4f46e5;border-radius:6px;padding:20px;max-width:520px;margin:0 auto}
-      h2{margin:0 0 4px;font-size:18px;color:#4f46e5}p{margin:0 0 16px;font-size:12px;color:#64748b}
-      table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left}
-      th{background:#f8fafc;font-size:11px;text-transform:uppercase;color:#475569}.mono{font-family:monospace;font-weight:700}
+      body{font-family:'Segoe UI',Arial,sans-serif;padding:24px;color:#0f172a;background:#fff}
+      ${getSchoolPrintHeaderCss()}
+      .card{border:1px solid #cbd5e1;border-top:4px solid #0B8A3E;border-radius:6px;padding:18px 22px;max-width:600px;margin:0 auto}
+      p.stu-line{margin:0 0 12px;font-size:12.5px;color:#334155;text-align:center}
+      table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left}
+      th{background:#0B8A3E;color:#fff;font-size:11px;text-transform:uppercase}.mono{font-family:monospace;font-weight:700}
       .note{margin-top:14px;padding:10px;background:#fff7ed;border-left:3px solid #ea580c;font-size:11.5px;color:#9a3412}
     </style></head><body><div class="card">
-      <h2>Portal Login Credentials</h2>
-      <p>Student: <b>${esc(studentName)}</b></p>
+      ${renderSchoolPrintHeaderHtml(null, { compact: true, docTitle: 'Portal Login Credentials' })}
+      <p class="stu-line">Student: <b>${esc(studentName)}</b></p>
       <table><thead><tr><th>Portal</th><th>Username</th><th>Password</th></tr></thead><tbody>
         <tr><td><b>Student</b></td><td class="mono">${esc(loginCredentials.studentUsername)}</td><td class="mono">${esc(loginCredentials.studentPassword)}</td></tr>
         <tr><td><b>Parent</b></td><td class="mono">${esc(loginCredentials.parentUsername)}</td><td class="mono">${esc(loginCredentials.parentPassword)}</td></tr>

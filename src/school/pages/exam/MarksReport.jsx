@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import {
   Alert,
   Box,
@@ -499,28 +500,15 @@ export default function MarksReport() {
   <style>
     @page { size: A4 landscape; margin: 12mm; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; }
-    .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .logo { width: 58px; height: 58px; object-fit: contain; }
-    .hdr { text-align: center; flex: 1; }
-    .hdr h1 { margin: 0; font-size: 17px; font-weight: 800; }
-    .hdr p { margin: 2px 0; font-size: 11px; color: #334155; }
-    .hdr h2 { margin: 6px 0 0; font-size: 13.5px; font-weight: 700; }
+    ${getSchoolPrintHeaderCss()}
     .meta { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; margin-bottom: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    th { background: #1e293b; color: #fff; padding: 6px 8px; text-align: left; border: 1px solid #1e293b; }
+    th { background: #0B8A3E; color: #fff; padding: 6px 8px; text-align: left; border: 1px solid #0B8A3E; }
     td { padding: 6px 8px; border: 1px solid #cbd5e1; }
   </style>
 </head>
 <body>
-  <div class="top">
-    ${schoolInfo.logo ? `<img class="logo" src="${escHtml(schoolInfo.logo)}" alt="logo" />` : `<div style="width:58px"></div>`}
-    <div class="hdr">
-      <h1>${escHtml(schoolInfo.name)}</h1>
-      ${contactLine ? `<p>${escHtml(contactLine)}</p>` : ""}
-      <h2>Exam Marks Report</h2>
-    </div>
-    <div style="width:58px"></div>
-  </div>
+  ${renderSchoolPrintHeaderHtml(schoolInfo, { docTitle: "Exam Marks Report" })}
   <div class="meta">
     <span>Class: ${escHtml(classLabel)} | Section: ${escHtml(secText)}</span>
     <span>Print Date: ${new Date().toLocaleDateString("en-GB")}</span>

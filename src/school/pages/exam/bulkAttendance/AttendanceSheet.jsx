@@ -2,6 +2,7 @@ import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from "
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
 import * as XLSX from "xlsx";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../../utils/schoolPrintHeader";
 import {
   Alert, Box, Button, Checkbox, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle,
   Divider, Grid, InputAdornment, LinearProgress, ListItemIcon, ListItemText, Menu, MenuItem,
@@ -494,12 +495,14 @@ export default function AttendanceSheet({ theme, optionList, notify, canLock, op
     const m = sheet.meta;
     const body = evaluated.map(({ row, ev }, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(row.rollNumber)}</td><td>${escapeHtml(row.admissionNo)}</td><td style="text-align:left">${escapeHtml(row.studentName)}</td><td>${ev.working ?? ""}</td><td>${row.presentDays ?? ""}</td><td>${ev.absent ?? ""}</td><td style="${ev.pct !== null && ev.pct < threshold ? "color:#b91c1c;font-weight:700" : ""}">${ev.pct ?? ""}${ev.pct !== null ? "%" : ""}</td><td style="text-align:left">${escapeHtml(row.remark)}</td></tr>`).join("");
     w.document.write(`<!doctype html><html><head><title>Attendance - ${escapeHtml(classLabel)}</title><style>
-      body{font-family:Arial,sans-serif;font-size:12px;color:#0f172a;margin:24px}h2{margin:0 0 4px}p{margin:0 0 12px;color:#475569}
-      table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:5px 6px;text-align:center}th{background:#f1f5f9;font-size:11px;text-transform:uppercase}
-      .sum{display:flex;gap:24px;margin:10px 0 14px}.sum b{font-size:14px}.sign{display:flex;justify-content:space-between;margin-top:60px}
+      body{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#0f172a;margin:20px}
+      ${getSchoolPrintHeaderCss()}
+      p.meta-line{margin:0 0 10px;color:#334155;text-align:center}
+      table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:5px 6px;text-align:center}th{background:#0B8A3E;color:#fff;font-size:11px;text-transform:uppercase}
+      .sum{display:flex;gap:24px;margin:10px 0 14px;justify-content:center}.sum b{font-size:14px}.sign{display:flex;justify-content:space-between;margin-top:60px}
       </style></head><body>
-      <h2>Exam Attendance Sheet</h2>
-      <p>Class: <b>${escapeHtml(classLabel)}${m.section ? ` - ${escapeHtml(m.section)}` : ""}</b> &nbsp;|&nbsp; Term: <b>${escapeHtml(m.term)}</b> &nbsp;|&nbsp; Session: <b>${escapeHtml(m.session)}</b> &nbsp;|&nbsp; Total Working Days: <b>${totalWorkingDays || "-"}</b></p>
+      ${renderSchoolPrintHeaderHtml(null, { docTitle: "Exam Attendance Sheet" })}
+      <p class="meta-line">Class: <b>${escapeHtml(classLabel)}${m.section ? ` - ${escapeHtml(m.section)}` : ""}</b> &nbsp;|&nbsp; Term: <b>${escapeHtml(m.term)}</b> &nbsp;|&nbsp; Session: <b>${escapeHtml(m.session)}</b> &nbsp;|&nbsp; Total Working Days: <b>${totalWorkingDays || "-"}</b></p>
       <div class="sum"><span>Students: <b>${stats.total}</b></span><span>Filled: <b>${stats.filled}</b></span><span>Average: <b>${stats.avg}%</b></span><span>Below ${threshold}%: <b>${stats.shortage}</b></span></div>
       <table><thead><tr><th>#</th><th>Roll</th><th>Adm No</th><th>Student</th><th>Working</th><th>Present</th><th>Absent</th><th>%</th><th>Remark</th></tr></thead><tbody>${body}</tbody></table>
       <div class="sign"><span>Class Teacher</span><span>Exam Coordinator</span><span>Principal</span></div>

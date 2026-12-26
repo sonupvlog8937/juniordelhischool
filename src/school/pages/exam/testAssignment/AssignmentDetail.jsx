@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import * as XLSX from "xlsx";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../../utils/schoolPrintHeader";
 import {
   Alert, Box, Button, Checkbox, Chip, CircularProgress, Dialog, DialogActions, DialogContent,
   DialogTitle, Divider, Grid, IconButton, InputAdornment, LinearProgress, ListItemIcon, ListItemText,
@@ -292,11 +293,13 @@ export default function AssignmentDetail({ theme, assignmentId, optionList, onBa
       <td>${escapeHtml(a.status)}</td><td>${a.score ?? "-"}</td>
     </tr>`).join("");
     w.document.write(`<!doctype html><html><head><title>${escapeHtml(data.title)} - Test Links</title><style>
-      body{font-family:Arial,sans-serif;font-size:12px;color:#0f172a;margin:24px}h2{margin:0 0 4px}p{margin:0 0 12px;color:#475569}
-      table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px;text-align:center}th{background:#f1f5f9;font-size:11px;text-transform:uppercase}
+      body{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#0f172a;margin:20px}
+      ${getSchoolPrintHeaderCss()}
+      p.meta-line{margin:0 0 12px;color:#334155;text-align:center}
+      table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px;text-align:center}th{background:#0B8A3E;color:#fff;font-size:11px;text-transform:uppercase}
     </style></head><body>
-      <h2>${escapeHtml(data.title)} (${escapeHtml(data.testCode)})</h2>
-      <p>Class: <b>${escapeHtml(data.className)}${data.section ? ` - ${escapeHtml(data.section)}` : ""}</b> | Subject: <b>${escapeHtml(data.subject || "-")}</b> | Duration: <b>${data.durationMinutes || 30} min</b> | Total Marks: <b>${data.totalMarks || "-"}</b></p>
+      ${renderSchoolPrintHeaderHtml(null, { docTitle: `${data.title} (${data.testCode})` })}
+      <p class="meta-line">Class: <b>${escapeHtml(data.className)}${data.section ? ` - ${escapeHtml(data.section)}` : ""}</b> | Subject: <b>${escapeHtml(data.subject || "-")}</b> | Duration: <b>${data.durationMinutes || 30} min</b> | Total Marks: <b>${data.totalMarks || "-"}</b></p>
       <table><thead><tr><th>#</th><th>Roll</th><th>Adm No</th><th>Student</th><th>Unique Personalized Test Link</th><th>Status</th><th>Score</th></tr></thead><tbody>${rowsHtml}</tbody></table>
       <script>window.onload=function(){window.print();}</script></body></html>`);
     w.document.close();

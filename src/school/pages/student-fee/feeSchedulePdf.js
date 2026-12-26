@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 import * as XLSX from "xlsx";
 import { baseUrl } from "../../../environment";
+import { PRINT_BRAND, resolvePrintSchool } from "../../../utils/schoolPrintHeader";
 
 const fmtAmount = (value) => {
   const num = Number(value) || 0;
@@ -112,11 +113,15 @@ export async function downloadClassFeeSchedulePdf(schedule) {
   const termTotals = schedule.termTotals || {};
   const grandTotal = Number(schedule.grandTotal) || 0;
   const dueDates = Array.isArray(schedule.dueDates) ? schedule.dueDates : [];
-  const school = schedule.school || {};
+  const school = resolvePrintSchool(schedule.school || {});
 
-  // Brand top bar
-  doc.setFillColor(234, 88, 12); // #ea580c
-  doc.rect(0, 0, pageWidth, 3, "F");
+  // Tri-tone brand top bar (Green -> Gold -> Red)
+  doc.setFillColor(...PRINT_BRAND.nameRgb);
+  doc.rect(0, 0, pageWidth * 0.62, 3.2, "F");
+  doc.setFillColor(...PRINT_BRAND.goldRgb);
+  doc.rect(pageWidth * 0.62, 0, pageWidth * 0.14, 3.2, "F");
+  doc.setFillColor(...PRINT_BRAND.addressRgb);
+  doc.rect(pageWidth * 0.76, 0, pageWidth * 0.24, 3.2, "F");
 
   // School logo (left side, if available)
   const logoInfo = await loadImageDataUrl(school.logo);
@@ -138,12 +143,12 @@ export async function downloadClassFeeSchedulePdf(schedule) {
     headerTextX = marginX + logoBox + 4;
   }
 
-  // School header
+  // School header (Green Name, Red Address)
   let cursorY = logoInfo?.dataUrl ? 12.2 : 12;
   const schoolName = (school.name || "SCHOOL FEE SCHEDULE").toUpperCase();
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(14);
-  doc.setTextColor(15, 23, 42);
+  doc.setFontSize(14.5);
+  doc.setTextColor(...PRINT_BRAND.nameRgb);
   doc.text(schoolName, headerTextX, cursorY);
 
   // Right-aligned session/class badge box
@@ -152,23 +157,29 @@ export async function downloadClassFeeSchedulePdf(schedule) {
   }`;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9.5);
-  doc.setTextColor(234, 88, 12);
+  doc.setTextColor(...PRINT_BRAND.nameRgb);
   doc.text(metaTitle, pageWidth - marginX, cursorY, { align: "right" });
 
-  cursorY += 5;
+  cursorY += 4.8;
+  if (school.address) {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.2);
+    doc.setTextColor(...PRINT_BRAND.addressRgb);
+    const maxAddrWidth = usableWidth - (headerTextX - marginX) - 60;
+    const addrText = doc.splitTextToSize(school.address, Math.max(maxAddrWidth, 80));
+    doc.text(addrText[0], headerTextX, cursorY);
+    cursorY += 3.8;
+  }
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.setTextColor(100, 116, 139);
+  doc.setFontSize(7.6);
+  doc.setTextColor(71, 85, 105);
   const subParts = [
-    school.address,
-    school.phone ? `Phone: ${school.phone}` : "",
+    school.phone ? `Ph: ${school.phone}` : "",
     school.email ? `Email: ${school.email}` : "",
     school.affiliationNo ? `Affiliation No: ${school.affiliationNo}` : "",
   ].filter(Boolean);
   if (subParts.length) {
-    const maxSubWidth = usableWidth - (headerTextX - marginX) - 60;
-    const subText = doc.splitTextToSize(subParts.join("  |  "), Math.max(maxSubWidth, 80));
-    doc.text(subText[0], headerTextX, cursorY);
+    doc.text(subParts.join("  |  "), headerTextX, cursorY);
   }
   const generatedStr = `Generated: ${new Date().toLocaleDateString("en-IN", {
     day: "2-digit",
@@ -177,16 +188,19 @@ export async function downloadClassFeeSchedulePdf(schedule) {
   })}`;
   doc.text(generatedStr, pageWidth - marginX, cursorY, { align: "right" });
 
-  // Divider + Section heading
-  cursorY = logoInfo?.dataUrl ? Math.max(cursorY + 4.5, logoY + logoBox + 2.5) : cursorY + 4.5;
-  doc.setDrawColor(226, 232, 240);
-  doc.setLineWidth(0.35);
-  doc.line(marginX, cursorY, pageWidth - marginX, cursorY);
+  // Tri-tone divider + Section heading
+  cursorY = logoInfo?.dataUrl ? Math.max(cursorY + 3.5, logoY + logoBox + 2.5) : cursorY + 3.5;
+  doc.setFillColor(...PRINT_BRAND.nameRgb);
+  doc.rect(marginX, cursorY, usableWidth * 0.62, 0.8, "F");
+  doc.setFillColor(...PRINT_BRAND.goldRgb);
+  doc.rect(marginX + usableWidth * 0.62, cursorY, usableWidth * 0.14, 0.8, "F");
+  doc.setFillColor(...PRINT_BRAND.addressRgb);
+  doc.rect(marginX + usableWidth * 0.76, cursorY, usableWidth * 0.24, 0.8, "F");
 
-  cursorY += 7;
+  cursorY += 6.5;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
-  doc.setTextColor(234, 88, 12);
+  doc.setTextColor(...PRINT_BRAND.nameRgb);
   doc.text("CLASS-WISE FEE SCHEDULE", marginX, cursorY);
 
   doc.setFont("helvetica", "normal");

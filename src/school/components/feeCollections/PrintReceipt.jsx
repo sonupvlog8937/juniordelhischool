@@ -15,6 +15,7 @@ import {
   CheckCircle as CheckCircleIcon,
   Receipt as ReceiptIcon,
 } from '@mui/icons-material';
+import SchoolPrintHeader from '../../../utils/SchoolPrintHeader.jsx';
 
 /* ════════════════════════════════════════════════════════════════════════════
    Global print styles — injected once into <head>
@@ -202,93 +203,31 @@ const PrintReceipt = forwardRef(({ student, feeAssignments, schoolInfo }, ref) =
       }}
     >
       {/* ══ HEADER ══════════════════════════════════════════════════════════ */}
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          mb: 1.5,
-          pb: 1.5,
-          borderBottom: `3px solid ${P}`,
-        }}
-      >
-        {/* Left — School Identity */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-          <Box
-            sx={{
-              width: 52,
-              height: 52,
-              borderRadius: '12px',
-              flexShrink: 0,
-              background: `linear-gradient(135deg,${PD},${P},#A78BFA)`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              boxShadow: `0 4px 12px rgba(109,40,217,0.4)`,
-            }}
-          >
-            <Typography sx={{ color: '#fff', fontWeight: 900, fontSize: '1.5rem', lineHeight: 1 }}>
-              {(school?.name || 'S').charAt(0).toUpperCase()}
-            </Typography>
-          </Box>
-          <Box>
-            <Typography
-              sx={{
-                fontWeight: 900,
-                color: PD,
-                fontSize: '1.1rem',
-                letterSpacing: 0.3,
-                lineHeight: 1.2,
-                '@media print': { fontSize: '12pt' },
-              }}
-            >
-              {school?.name || 'SCHOOL NAME'}
-            </Typography>
-            <Typography sx={{ color: '#6B7280', fontSize: '0.65rem', mt: '3px', '@media print': { fontSize: '7pt' } }}>
-              {school?.address || 'School Address, City, State - PIN'}
-            </Typography>
-            <Typography sx={{ color: '#6B7280', fontSize: '0.65rem', '@media print': { fontSize: '7pt' } }}>
-              📞 {school?.phone || '+91 XXXXXXXXXX'} · ✉ {school?.email || 'info@school.com'}
-            </Typography>
-          </Box>
-        </Box>
-
-        {/* Right — Receipt Badge */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
+      <SchoolPrintHeader
+        school={school}
+        docTitle="Fee Receipt"
+        subTitle={`#${receiptNo}`}
+        rightSlot={
           <Box
             sx={{
               background: `linear-gradient(135deg,${SUCCESS},#059669)`,
               color: '#fff',
-              px: 2.5,
-              py: '8px',
-              borderRadius: '10px 10px 10px 0',
-              boxShadow: `0 4px 14px rgba(16,185,129,0.4)`,
+              px: 1.1,
+              py: '6px',
+              borderRadius: '6px',
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
-              gap: 0.75,
+              gap: '2px',
             }}
           >
-            <ReceiptIcon sx={{ fontSize: 20 }} />
-            <Typography sx={{ fontWeight: 900, fontSize: '0.85rem', letterSpacing: 2, '@media print': { fontSize: '9pt' } }}>
-              FEE RECEIPT
+            <ReceiptIcon sx={{ fontSize: 16 }} />
+            <Typography sx={{ fontWeight: 900, fontSize: '0.52rem', letterSpacing: 0.8, lineHeight: 1 }}>
+              RECEIPT
             </Typography>
           </Box>
-          <Box
-            sx={{
-              border: `1.5px solid ${PLB}`,
-              bgcolor: PL,
-              px: 1.5,
-              py: '4px',
-              borderRadius: '0 0 8px 8px',
-              textAlign: 'center',
-            }}
-          >
-            <Typography sx={{ fontWeight: 700, color: P, fontSize: '0.65rem', '@media print': { fontSize: '6.5pt' } }}>
-              #{receiptNo}
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+        }
+      />
 
       {/* ══ RECEIPT INFO BAR ════════════════════════════════════════════════ */}
       <Box

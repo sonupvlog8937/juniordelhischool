@@ -1,3 +1,5 @@
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
+
 const escapeHtml = (val) =>
   String(val ?? "")
     .replace(/&/g, "&amp;")
@@ -106,6 +108,7 @@ const openPrintWindow = (title, htmlBody, styles, width = 1150, height = 780) =>
         <title>${escapeHtml(title)}</title>
         <style>
           * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+          ${getSchoolPrintHeaderCss()}
           ${styles}
         </style>
       </head>
@@ -118,18 +121,7 @@ const openPrintWindow = (title, htmlBody, styles, width = 1150, height = 780) =>
   return true;
 };
 
-const renderDualSchoolHead = (school) => `
-  <div class="sch-head">
-    ${school.logo ? `<img class="sch-logo" src="${escapeHtml(school.logo)}" alt="Logo" />` : `<div class="sch-logo-spacer"></div>`}
-    <div class="sch-text">
-      <div class="sch-name">${escapeHtml((school.name || "SCHOOL").toUpperCase())}</div>
-      ${school.address ? `<div class="sch-addr">${escapeHtml(school.address.toUpperCase())}</div>` : ""}
-      ${school.email ? `<div class="sch-sub">Email: ${escapeHtml(school.email)}</div>` : ""}
-      ${school.phone ? `<div class="sch-sub">Ph: ${escapeHtml(school.phone)}</div>` : ""}
-    </div>
-    <div class="sch-logo-spacer"></div>
-  </div>
-`;
+const renderDualSchoolHead = (school) => renderSchoolPrintHeaderHtml(school, { compact: true });
 
 /* ============================================================================
  * 1. PRINT RECEIPT (A4 Landscape — 2-Copy: Store Copy & Customer Copy) [PDF 2]
@@ -318,14 +310,7 @@ export function printThermalReceipt(record, school = {}) {
 
   const body = `
     <div class="thermal">
-      <div class="t-head">
-        ${school.logo ? `<img class="t-logo" src="${escapeHtml(school.logo)}" alt="Logo" />` : ""}
-        <div class="t-sch">${escapeHtml((school.name || "SCHOOL").toUpperCase())}</div>
-        ${school.address ? `<div class="t-addr">${escapeHtml(school.address.toUpperCase())}</div>` : ""}
-        ${school.email ? `<div class="t-sub">Email: ${escapeHtml(school.email)}</div>` : ""}
-        ${school.phone ? `<div class="t-sub">Ph: ${escapeHtml(school.phone)}</div>` : ""}
-      </div>
-      <div class="t-dash"></div>
+      ${renderSchoolPrintHeaderHtml(school, { thermal: true })}
       <div class="t-bill">Bill No : ${escapeHtml(b.billNo)}</div>
       <div class="t-meta">
         <div>Name: ${escapeHtml(b.studentName)}</div>
@@ -427,17 +412,7 @@ export function printFullInvoice(record, school = {}) {
 
   const body = `
     <div class="inv-wrap">
-      <div class="inv-head">
-        ${school.logo ? `<img class="inv-logo" src="${escapeHtml(school.logo)}" alt="Logo" />` : `<div class="inv-logo-sp"></div>`}
-        <div class="inv-sch">
-          <h1>${escapeHtml((school.name || "SCHOOL").toUpperCase())}</h1>
-          ${school.address ? `<p>${escapeHtml(school.address.toUpperCase())}</p>` : ""}
-          ${contactLine ? `<p class="inv-contact">${contactLine}</p>` : ""}
-        </div>
-        <div class="inv-logo-sp"></div>
-      </div>
-
-      <div class="inv-title">Bill / Invoice</div>
+      ${renderSchoolPrintHeaderHtml(school, { docTitle: "Bill / Invoice" })}
 
       <div class="inv-meta">
         <div class="inv-meta-row split">

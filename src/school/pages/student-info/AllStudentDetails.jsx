@@ -251,6 +251,34 @@ FieldCellEditor.propTypes = {
   onChange: PropTypes.func.isRequired, onEnter: PropTypes.func, dirty: PropTypes.bool, inputRef: PropTypes.func,
 };
 
+const extractNumericSortKey = (val) => {
+  const m = String(val ?? '').trim().match(/\d+/);
+  if (!m) return Number.POSITIVE_INFINITY;
+  const n = Number(m[0]);
+  return Number.isFinite(n) ? n : Number.POSITIVE_INFINITY;
+};
+
+const sortStudentsByAdmissionNoAsc = (list = []) => (
+  [...list].sort((a, b) => {
+    const ka = extractNumericSortKey(a.admissionNo);
+    const kb = extractNumericSortKey(b.admissionNo);
+    const aMissing = ka === Number.POSITIVE_INFINITY;
+    const bMissing = kb === Number.POSITIVE_INFINITY;
+    if (aMissing !== bMissing) return aMissing ? 1 : -1;
+    if (ka !== kb) return ka - kb;
+
+    const admA = String(a.admissionNo ?? '').trim();
+    const admB = String(b.admissionNo ?? '').trim();
+    if (admA !== admB) return admA.localeCompare(admB, undefined, { numeric: true });
+
+    const nameA = studentFullName(a).toLowerCase();
+    const nameB = studentFullName(b).toLowerCase();
+    if (nameA !== nameB) return nameA.localeCompare(nameB);
+
+    return String(a._id || '').localeCompare(String(b._id || ''));
+  })
+);
+
 export default function AllStudentDetails() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -342,10 +370,10 @@ export default function AllStudentDetails() {
   const loadStudents = useCallback(async () => {
     setLoading(true);
     try {
-      const raw = { ...appliedFilters, statusMode, page: 1, limit: 5000, sortBy: 'createdAt', sortOrder: 'desc' };
+      const raw = { ...appliedFilters, statusMode, page: 1, limit: 5000, sortBy: 'admissionNo', sortOrder: 'asc' };
       const params = Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== '' && v !== null && v !== undefined));
       const res = await axios.get('/api/students/all', { params });
-      const list = res.data?.data || [];
+      const list = sortStudentsByAdmissionNoAsc(res.data?.data || []);
       setStudents(list);
       setTotalCount(res.data?.pagination?.total || list.length);
       setSavedIds(new Set());

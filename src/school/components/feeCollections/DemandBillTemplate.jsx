@@ -8,6 +8,7 @@ import PrintIcon from '@mui/icons-material/Print';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import ErrorIcon from '@mui/icons-material/Error';
 import WarningIcon from '@mui/icons-material/Warning';
+import SchoolPrintHeader from '../../../utils/SchoolPrintHeader.jsx';
 
 /* ════════════════════════════════════════════════════════════════════════════
    Global print styles — injected once into <head>
@@ -222,61 +223,23 @@ const DemandBillTemplate = React.forwardRef(({ billData, schoolInfo }, ref) => {
       }}
     >
       {/* ══ HEADER ══════════════════════════════════════════════════════════ */}
-      <Box sx={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        mb: 1.25, pb: 1.25, borderBottom: `2.5px solid ${P}`,
-      }}>
-        {/* Left — school identity */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}>
-          <Box sx={{
-            width: 46, height: 46, borderRadius: '10px', flexShrink: 0,
-            background: `linear-gradient(135deg,${PD},${P},#A78BFA)`,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: `0 3px 10px rgba(109,40,217,0.45)`,
-          }}>
-            <Typography sx={{ color: '#fff', fontWeight: 900, fontSize: '1.3rem', lineHeight: 1 }}>
-              {(schoolInfo?.name || 'S').charAt(0).toUpperCase()}
-            </Typography>
-          </Box>
-          <Box>
-            <Typography sx={{
-              fontWeight: 900, color: PD, fontSize: '0.98rem',
-              letterSpacing: 0.2, lineHeight: 1.2,
-              '@media print': { fontSize: '11pt' },
-            }}>
-              {schoolInfo?.name || 'SCHOOL NAME'}
-            </Typography>
-            <Typography sx={{ color: '#6B7280', fontSize: '0.6rem', mt: '2px', '@media print': { fontSize: '6.5pt' } }}>
-              {schoolInfo?.address || 'School Address, City, State - PIN'}
-            </Typography>
-            <Typography sx={{ color: '#6B7280', fontSize: '0.6rem', '@media print': { fontSize: '6.5pt' } }}>
-              📞 {schoolInfo?.phone || '+91 XXXXXXXXXX'}&nbsp;·&nbsp;✉ {schoolInfo?.email || 'info@school.com'}
-            </Typography>
-          </Box>
-        </Box>
-
-        {/* Right — bill badge */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
+      <SchoolPrintHeader
+        school={schoolInfo}
+        docTitle="Fee Demand Bill"
+        subTitle={`#${billData.billNumber || `DB-${student.admissionNo || 'XXXX'}-${new Date().getFullYear()}`}`}
+        rightSlot={
           <Box sx={{
             background: `linear-gradient(135deg,${PD},${P})`,
-            color: '#fff', px: 2, py: '7px',
-            borderRadius: '8px 8px 8px 0',
-            boxShadow: `0 3px 12px rgba(109,40,217,0.4)`,
+            color: '#fff', px: 1.1, py: '5px',
+            borderRadius: '6px',
+            textAlign: 'center',
           }}>
-            <Typography sx={{ fontWeight: 900, fontSize: '0.78rem', letterSpacing: 2.5, '@media print': { fontSize: '8.5pt' } }}>
-              FEE DEMAND BILL
+            <Typography sx={{ fontWeight: 900, fontSize: '0.58rem', letterSpacing: 1, lineHeight: 1.2 }}>
+              DEMAND BILL
             </Typography>
           </Box>
-          <Box sx={{
-            border: `1px solid ${PLB}`, bgcolor: PL, px: 1.5, py: '3px',
-            borderRadius: '0 0 6px 6px', textAlign: 'center',
-          }}>
-            <Typography sx={{ fontWeight: 700, color: P, fontSize: '0.62rem', '@media print': { fontSize: '6.5pt' } }}>
-              #{billData.billNumber || `DB-${student.admissionNo || 'XXXX'}-${new Date().getFullYear()}`}
-            </Typography>
-          </Box>
-        </Box>
-      </Box>
+        }
+      />
 
       {/* ══ META STRIP ══════════════════════════════════════════════════════ */}
       <Box sx={{

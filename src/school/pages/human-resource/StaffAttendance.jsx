@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import {
   Alert,
   Box,
@@ -230,47 +231,21 @@ export default function StaffAttendance() {
           <style>
             @page { size: A4 portrait; margin: 12mm; }
             * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            body { font-family: Arial, sans-serif; color: #111827; margin: 0; padding: 12px; }
-            .school-header {
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              gap: 14px;
-              border-bottom: 2px solid #ea580c;
-              padding-bottom: 10px;
-              margin-bottom: 14px;
-            }
-            .school-logo {
-              width: 60px;
-              height: 60px;
-              object-fit: contain;
-              border-radius: 6px;
-              flex-shrink: 0;
-            }
-            .school-info { text-align: center; }
-            .school-header h2 { margin: 0; font-size: 19px; color: #ea580c; text-transform: uppercase; letter-spacing: 0.4px; }
-            .school-header p { margin: 3px 0 0; font-size: 11.5px; color: #374151; line-height: 1.4; }
-            .school-header .contact { font-size: 11px; color: #4b5563; font-weight: 600; margin-top: 3px; }
-            .title { text-align: center; font-size: 14px; font-weight: 700; margin-bottom: 4px; color: #0f172a; }
-            .sub { text-align: center; font-size: 12px; font-weight: 600; margin-bottom: 14px; color: #334155; }
+            body { font-family: 'Segoe UI', Arial, sans-serif; color: #111827; margin: 0; padding: 12px; }
+            ${getSchoolPrintHeaderCss()}
+            .sub { text-align: center; font-size: 11.5px; font-weight: 700; margin-bottom: 12px; color: #334155; }
             table { width: 100%; border-collapse: collapse; font-size: 11px; }
-            th, td { border: 1px solid #e5e7eb; padding: 7px 8px; text-align: left; }
-            th { background: #2b82d9; color: #fff; font-weight: 700; }
+            th, td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: left; }
+            th { background: #0B8A3E; color: #fff; font-weight: 700; }
             tr:nth-child(even) td { background: #f8fafc; }
             .footer { margin-top: 18px; font-size: 11px; font-weight: 700; }
           </style>
         </head>
         <body>
-          <div class="school-header">
-            ${schoolLogo ? `<img class="school-logo" src="${escapeHtml(schoolLogo)}" alt="School Logo" />` : ""}
-            <div class="school-info">
-              <h2>${escapeHtml(schoolName)}</h2>
-              ${schoolAddress ? `<p>${escapeHtml(schoolAddress)}</p>` : ""}
-              ${contactLine ? `<p class="contact">${contactLine}</p>` : ""}
-            </div>
-          </div>
-          <div class="title">STAFF DAILY ATTENDANCE REPORT</div>
-          <div class="sub">Date: ${escapeHtml(formatDashDate(date))}</div>
+          ${renderSchoolPrintHeaderHtml({ name: schoolName, address: schoolAddress, logo: schoolLogo }, {
+            docTitle: "Staff Daily Attendance Report",
+            subTitle: `Date: ${formatDashDate(date)}`,
+          })}
           <table>
             <thead>
               <tr>

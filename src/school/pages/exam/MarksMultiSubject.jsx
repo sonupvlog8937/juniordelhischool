@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import * as XLSX from "xlsx";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import {
   Alert,
   Box,
@@ -556,20 +557,18 @@ export default function MarksMultiSubject() {
   <style>
     @page { size: A4 landscape; margin: 12mm; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; }
-    .hdr { text-align: center; margin-bottom: 10px; }
-    .hdr h2 { margin: 0; font-size: 16px; font-weight: 800; }
-    .hdr p { margin: 3px 0; font-size: 12px; color: #334155; }
+    ${getSchoolPrintHeaderCss()}
     .meta { text-align: right; font-size: 10px; color: #475569; margin-bottom: 6px; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    th, td { border: 1px solid #334155; padding: 5px 7px; text-align: center; }
-    th { background: #f1f5f9; font-weight: 700; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: center; }
+    th { background: #0B8A3E; color: #fff; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="hdr">
-    <h2>${escHtml(filters.examType)} - Marks Report</h2>
-    <p>Class: ${escHtml(classLabel)} | Section: ${escHtml(filters.section)}${defaultSession ? ` | Session: "${escHtml(defaultSession)}"` : ""}</p>
-  </div>
+  ${renderSchoolPrintHeaderHtml(null, {
+    docTitle: `${filters.examType} - Marks Report`,
+    subTitle: `Class: ${classLabel} | Section: ${filters.section}${defaultSession ? ` | Session: ${defaultSession}` : ""}`,
+  })}
   <div class="meta">Print Date: ${new Date().toLocaleDateString("en-GB")}</div>
   <table>
     <thead>

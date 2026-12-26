@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from '../../../utils/schoolPrintHeader';
 
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -140,13 +141,8 @@ export const printLeavingCertificate = (cert, school = {}, template = null) => {
   <style>
     @page { size: ${paperSize} ${orientation}; margin: 12mm 14mm; }
     * { box-sizing: border-box; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; font-size: 11.5px; line-height: 1.4; }
-    .hdr { display: flex; align-items: center; gap: 14px; border-bottom: 1.5px solid #111827; padding-bottom: 10px; margin-bottom: 10px; }
-    .logo { width: 64px; height: 64px; object-fit: contain; flex-shrink: 0; }
-    .logo-fallback { width: 62px; height: 62px; border-radius: 50%; border: 2px solid #92400e; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; color: #92400e; flex-shrink: 0; }
-    .hdr-center { flex: 1; text-align: center; padding-right: 64px; }
-    .hdr-center h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; }
-    .hdr-center p { margin: 2px 0; font-size: 11px; color: #1f2937; }
+    body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #111827; margin: 0; font-size: 11.5px; line-height: 1.4; }
+    ${getSchoolPrintHeaderCss()}
 
     .title-bar { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 12px; }
     .title-bar .side { font-size: 11.5px; min-width: 150px; }
@@ -179,15 +175,7 @@ export const printLeavingCertificate = (cert, school = {}, template = null) => {
   </style>
 </head>
 <body>
-  <div class="hdr">
-    ${visibleLogoHtml}
-    <div class="hdr-center">
-      <h1>${esc(schoolName)}</h1>
-      ${schoolAddr ? `<p>${esc(schoolAddr)}</p>` : ''}
-      ${schoolEmail ? `<p>Email : ${esc(schoolEmail)}</p>` : ''}
-      ${schoolPhone ? `<p>Ph : ${esc(schoolPhone)}</p>` : ''}
-    </div>
-  </div>
+  ${renderSchoolPrintHeaderHtml(school, { showLogo })}
 
   ${templateHeader ? `<div style="text-align:center;font-weight:700;margin:8px 0">${templateHeader}</div>` : ''}
 

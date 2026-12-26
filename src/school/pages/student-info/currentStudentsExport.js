@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from '../../../utils/schoolPrintHeader';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -90,7 +91,6 @@ export function exportStudentsExcel(students = [], selectedKeys = DEFAULT_EXPORT
 export function printStudentList(students = [], extraCols = {}, school = null) {
   const w = window.open('', '_blank', 'width=1100,height=740');
   if (!w) return false;
-  const schoolAddress = school?.schoolInfoAddress ?? school?.address ?? '';
 
   const cols = [
     { label: 'S.No', val: (_, i) => i + 1 },
@@ -118,23 +118,17 @@ export function printStudentList(students = [], extraCols = {}, school = null) {
   const body = students.map((s, i) => `<tr>${cols.map((c) => `<td${c.left ? ' style="text-align:left"' : ''}>${esc(c.val(s, i))}</td>`).join('')}</tr>`).join('');
 
   w.document.write(`<!doctype html><html><head><title>Student List</title><style>
-    @page{size:A4 landscape;margin:12mm}
-    body{font-family:Arial,sans-serif;color:#0f172a;font-size:11px;margin:0}
-    .hdr{text-align:center;border-bottom:2px solid #1e293b;padding-bottom:8px;margin-bottom:10px}
-    .hdr h2{margin:0;font-size:17px;text-transform:uppercase;letter-spacing:.5px}
-    .hdr p{margin:2px 0 0;font-size:11px;color:#475569}
-    .meta{display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px;font-weight:700}
+    @page{size:A4 landscape;margin:10mm 12mm}
+    body{font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;font-size:11px;margin:0;background:#fff}
+    ${getSchoolPrintHeaderCss()}
+    .meta{display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px;font-weight:700;color:#1e293b}
     table{width:100%;border-collapse:collapse}
-    th,td{border:1px solid #cbd5e1;padding:4px 6px;text-align:center}
-    th{background:#f1f5f9;font-size:10px;text-transform:uppercase;font-weight:700}
-    tr:nth-child(even){background:#fafbfc}
+    th,td{border:1px solid #cbd5e1;padding:5px 6px;text-align:center}
+    th{background:#0B8A3E;color:#fff;font-size:10px;text-transform:uppercase;font-weight:700;letter-spacing:.3px}
+    tr:nth-child(even){background:#f8fafc}
   </style></head><body>
-    <div class="hdr">
-      <h2>${esc(school?.name || 'STUDENT LIST')}</h2>
-      ${schoolAddress ? `<p>${esc(schoolAddress)}</p>` : ''}
-      ${school?.email || school?.phone ? `<p>${[school.email && `Email: ${school.email}`, school.phone && `Ph: ${school.phone}`].filter(Boolean).join(' | ')}</p>` : ''}
-    </div>
-    <div class="meta"><span>Student List (${students.length} record${students.length === 1 ? '' : 's'})</span><span>Printed: ${esc(fmtDateDash(new Date()))}</span></div>
+    ${renderSchoolPrintHeaderHtml(school, { docTitle: 'Student List' })}
+    <div class="meta"><span>Total Students: ${students.length}</span><span>Printed: ${esc(fmtDateDash(new Date()))}</span></div>
     <table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>
     <script>window.onload=function(){window.print();}</script>
   </body></html>`);
@@ -146,7 +140,6 @@ export function printStudentList(students = [], extraCols = {}, school = null) {
 export function printStudentProfiles(students = [], school = null, { showAffiliation = true } = {}) {
   const w = window.open('', '_blank', 'width=920,height=800');
   if (!w) return false;
-  const schoolAddress = school?.schoolInfoAddress ?? school?.address ?? '';
 
   const pairRow = (l1, v1, l2, v2) => `
     <tr>
@@ -161,20 +154,13 @@ export function printStudentProfiles(students = [], school = null, { showAffilia
 
   const pages = students.map((s) => {
     const isRte = String(s.studentType || '').toUpperCase() === 'RTE';
+    const photoHtml = s.photo ? `<img class="sph-stu-photo" src="${esc(s.photo)}" alt="Student" />` : '';
     return `<div class="page">
-      <div class="school-hdr">
-        <div class="logo-box">${school?.logo ? `<img src="${esc(school.logo)}" alt="Logo" />` : ''}</div>
-        <div class="school-meta">
-          <h1>${esc(school?.name || 'SCHOOL NAME')}</h1>
-          ${schoolAddress ? `<div class="sub">${esc(schoolAddress)}</div>` : ''}
-          ${showAffiliation && school?.affiliationNo ? `<div class="sub">Affiliation No. ${esc(school.affiliationNo)}</div>` : ''}
-          ${school?.email ? `<div class="sub">Email: ${esc(school.email)}</div>` : ''}
-          ${school?.phone ? `<div class="sub">Ph: ${esc(school.phone)}</div>` : ''}
-        </div>
-        <div class="photo-box">${s.photo ? `<img src="${esc(s.photo)}" alt="Student" />` : ''}</div>
-      </div>
-
-      <div class="title">Admission Details</div>
+      ${renderSchoolPrintHeaderHtml(school, {
+        rightHtml: photoHtml,
+        docTitle: 'Admission Details',
+        showAffiliation,
+      })}
 
       <table class="info">
         ${pairRow('Session', s.admissionSession, 'Username', studentUsername(s))}
@@ -201,32 +187,30 @@ export function printStudentProfiles(students = [], school = null, { showAffilia
       </table>
 
       <div class="sigs">
-        <div>Parent's Signature</div>
-        <div>Student's Signature</div>
-        <div>Authorized Signature<br/><span>(with Seal)</span></div>
+        <div class="sig-item"><div class="sig-line">Parent's Signature</div></div>
+        <div class="sig-item"><div class="sig-line">Student's Signature</div></div>
+        <div class="sig-item"><div class="sig-line">Authorized Signature<br/><span>(with Seal)</span></div></div>
       </div>
     </div>`;
   }).join('');
 
   w.document.write(`<!doctype html><html><head><title>Admission Details</title><style>
-    @page{size:A4 portrait;margin:12mm 14mm}
-    body{font-family:Arial,Helvetica,sans-serif;color:#111827;margin:0;background:#fff}
-    .page{page-break-after:always;padding-bottom:10px}
-    .page:last-child{page-break-after:auto}
-    .school-hdr{display:grid;grid-template-columns:80px 1fr 80px;align-items:center;border-bottom:1.5px solid #cbd5e1;padding-bottom:10px;margin-bottom:12px}
-    .logo-box img{width:68px;height:68px;object-fit:contain}
-    .photo-box{text-align:right}.photo-box img{width:68px;height:78px;object-fit:cover;border:1px solid #cbd5e1;border-radius:3px}
-    .school-meta{text-align:center}
-    .school-meta h1{margin:0 0 3px;font-size:20px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
-    .school-meta .sub{font-size:11px;color:#334155;line-height:1.45}
-    .title{text-align:center;font-size:15px;font-weight:800;margin:10px 0 14px;color:#0f172a}
-    table.info{width:100%;border-collapse:collapse;font-size:11.8px}
-    table.info td{padding:5.5px 4px;vertical-align:top}
+    @page{size:A4 portrait;margin:10mm 12mm}
+    body{font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#111827;margin:0;background:#fff}
+    ${getSchoolPrintHeaderCss()}
+    .page{page-break-after:always;border:1px solid #cbd5e1;border-top:4px solid #0B8A3E;border-radius:4px;padding:14px 18px 18px;margin-bottom:10px}
+    .page:last-child{page-break-after:auto;margin-bottom:0}
+    table.info{width:100%;border-collapse:collapse;font-size:11.3px;margin-top:6px;border:1px solid #e2e8f0}
+    table.info tr:nth-child(even){background:#f8fafc}
+    table.info td{padding:5.5px 7px;vertical-align:top;border-bottom:1px solid #eef2f7}
     table.info td.lbl{width:20%;font-weight:700;color:#0f172a;white-space:nowrap}
-    table.info td.sep{width:2%;font-weight:700;text-align:center}
-    table.info td.val{width:28%;color:#1e293b}
-    .sigs{display:flex;justify-content:space-between;margin-top:68px;font-size:12px;font-weight:700;text-align:center}
-    .sigs span{font-weight:600;font-size:11px}
+    table.info td.sep{width:2%;font-weight:700;text-align:center;color:#64748b}
+    table.info td.val{width:28%;color:#1e293b;font-weight:500}
+    .sigs{display:flex;justify-content:space-between;gap:24px;margin-top:58px;font-size:11.5px;font-weight:700;text-align:center}
+    .sig-item{flex:1;max-width:190px}
+    .sig-line{border-top:1.5px solid #334155;padding-top:6px;color:#0f172a}
+    .sigs span{font-weight:600;font-size:10px;color:#475569}
+    @media print { .page{border:1px solid #cbd5e1;border-top:4px solid #0B8A3E;} }
   </style></head><body>${pages}<script>window.onload=function(){window.print();}</script></body></html>`);
   w.document.close();
   return true;

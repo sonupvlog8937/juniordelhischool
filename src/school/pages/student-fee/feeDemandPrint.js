@@ -1,3 +1,5 @@
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
+
 const esc = (str = "") =>
   String(str ?? "")
     .replace(/&/g, "&amp;")
@@ -99,19 +101,7 @@ export function buildDemandNoticeStandardHtml({ school, students, feeTypeColumns
         const classSec = [st.className, st.section].filter(Boolean).join("/") || "-";
 
         return `<div class="slip">
-          <div class="top-row">
-            <div class="logo-col">${schoolLogoHtml(school, 60)}</div>
-            <div class="school-col">
-              <div class="school-name">${esc(school?.school_name || "SCHOOL")}</div>
-              ${school?.address ? `<div class="school-sub">${esc(school.address)}</div>` : ""}
-              <div class="school-meta">
-                ${school?.email ? `<div>Email: ${esc(school.email)}</div>` : ""}
-                ${school?.phone ? `<div>Ph: ${esc(school.phone)}</div>` : ""}
-              </div>
-              <div class="doc-title">Fee Demand Notice</div>
-            </div>
-            <div class="logo-col"></div>
-          </div>
+          ${renderSchoolPrintHeaderHtml(school, { compact: true, docTitle: "Fee Demand Notice" })}
 
           <div class="info-grid">
             <div class="info-col">
@@ -161,6 +151,7 @@ export function buildDemandNoticeStandardHtml({ school, students, feeTypeColumns
     @page { size: A4 portrait; margin: 10mm 12mm; }
     * { box-sizing: border-box; font-family: Arial, 'Noto Sans Devanagari', sans-serif; color: #111827; }
     body { margin: 0; padding: 14px; font-size: 11px; background: #e2e8f0; }
+    ${getSchoolPrintHeaderCss()}
     .page { background: #fff; max-width: 780px; margin: 0 auto 16px; padding: 20px 24px; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); page-break-after: always; }
     .page:last-child { page-break-after: auto; margin-bottom: 0; }
     .slip { padding: 6px 4px 10px; }
@@ -216,14 +207,7 @@ export function buildDemandNoticeThermalHtml({ school, students, feeTypeColumns,
       const classSec = [st.className, st.section].filter(Boolean).join("/") || "-";
 
       return `<div class="thermal-page">
-        <div class="center">${schoolLogoHtml(school, 48)}</div>
-        <div class="school-name">${esc(school?.school_name || "SCHOOL")}</div>
-        ${school?.address ? `<div class="school-sub">${esc(school.address)}</div>` : ""}
-        <div class="school-meta">
-          ${school?.email ? `<div>Email: ${esc(school.email)}</div>` : ""}
-          ${school?.phone ? `<div>Ph: ${esc(school.phone)}</div>` : ""}
-        </div>
-        <div class="doc-title">Fee Demand Notice</div>
+        ${renderSchoolPrintHeaderHtml(school, { thermal: true, docTitle: "Fee Demand Notice" })}
 
         <div class="meta-lines">
           <div class="flex-between"><span>Ledger Folio No.: ${esc(st.ledgerFolioNo || st.admissionNo || "-")}</span><span>Date: ${esc(dateStr)}</span></div>
@@ -257,6 +241,7 @@ export function buildDemandNoticeThermalHtml({ school, students, feeTypeColumns,
     @page { size: 80mm auto; margin: 4mm; }
     * { box-sizing: border-box; font-family: Arial, 'Noto Sans Devanagari', sans-serif; color: #111827; }
     body { margin: 0; padding: 14px; background: #e2e8f0; }
+    ${getSchoolPrintHeaderCss()}
     .thermal-page { width: 78mm; background: #fff; padding: 12px; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); margin: 0 auto 16px; page-break-after: always; font-size: 10px; }
     .thermal-page:last-child { page-break-after: auto; margin-bottom: 0; }
     .center { text-align: center; margin-bottom: 4px; }
@@ -301,19 +286,7 @@ export function buildDemandNoticeNewHtml({ school, students, feeTypeColumns, sel
         const classSec = [st.className, st.section].filter(Boolean).join("/") || "-";
 
         return `<div class="slip">
-          <div class="top-row">
-            <div class="logo-col">${schoolLogoHtml(school, 60)}</div>
-            <div class="school-col">
-              <div class="school-name">${esc(school?.school_name || "SCHOOL")}</div>
-              ${school?.address ? `<div class="school-sub">${esc(school.address)}</div>` : ""}
-              <div class="school-meta">
-                ${school?.email ? `<div>Email: ${esc(school.email)}</div>` : ""}
-                ${school?.phone ? `<div>Ph: ${esc(school.phone)}</div>` : ""}
-              </div>
-              <div class="doc-title">Fee Demand Notice</div>
-            </div>
-            <div class="logo-col"></div>
-          </div>
+          ${renderSchoolPrintHeaderHtml(school, { compact: true, docTitle: "Fee Demand Notice" })}
 
           <div class="info-grid">
             <div class="info-col">
@@ -358,6 +331,7 @@ export function buildDemandNoticeNewHtml({ school, students, feeTypeColumns, sel
     @page { size: A4 portrait; margin: 10mm 12mm; }
     * { box-sizing: border-box; font-family: Arial, 'Noto Sans Devanagari', sans-serif; color: #111827; }
     body { margin: 0; padding: 14px; font-size: 11px; background: #e2e8f0; }
+    ${getSchoolPrintHeaderCss()}
     .page { background: #fff; max-width: 780px; margin: 0 auto 16px; padding: 20px 24px; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); page-break-after: always; }
     .page:last-child { page-break-after: auto; margin-bottom: 0; }
     .slip { padding: 6px 4px 10px; }
@@ -444,16 +418,7 @@ export function buildTermwiseStandardHtml({ school, students, noticesPerPage = 1
           .join(" | ");
 
         return `<div class="slip ${perPage > 2 ? "compact" : ""}">
-          <div class="top-row">
-            <div class="logo-col">${schoolLogoHtml(school, perPage > 2 ? 46 : 58)}</div>
-            <div class="school-col">
-              <div class="school-name">${esc(school?.school_name || "SCHOOL")}</div>
-              ${school?.address ? `<div class="school-sub">${esc(school.address)}</div>` : ""}
-              ${metaLine ? `<div class="school-meta">${metaLine}</div>` : ""}
-              <div class="doc-title">Fee Demand Notice</div>
-            </div>
-            <div class="logo-col"></div>
-          </div>
+          ${renderSchoolPrintHeaderHtml(school, { compact: true, docTitle: "Fee Demand Notice" })}
 
           <div class="info-grid">
             <div class="info-col">
@@ -502,6 +467,7 @@ export function buildTermwiseStandardHtml({ school, students, noticesPerPage = 1
     @page { size: A4 portrait; margin: 10mm 12mm; }
     * { box-sizing: border-box; font-family: Arial, 'Noto Sans Devanagari', sans-serif; color: #111827; }
     body { margin: 0; padding: 14px; font-size: 11px; background: #e2e8f0; }
+    ${getSchoolPrintHeaderCss()}
     .page { background: #fff; max-width: 790px; margin: 0 auto 16px; padding: 20px 24px; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); page-break-after: always; }
     .page:last-child { page-break-after: auto; margin-bottom: 0; }
     .slip { padding: 4px 2px 10px; }
@@ -560,14 +526,7 @@ export function buildTermwiseThermalHtml({ school, students, note, noteInHindi }
       const classSec = [st.className, st.section].filter(Boolean).join("/") || "-";
 
       return `<div class="thermal-page">
-        <div class="center">${schoolLogoHtml(school, 46)}</div>
-        <div class="school-name">${esc(school?.school_name || "SCHOOL")}</div>
-        ${school?.address ? `<div class="school-sub">${esc(school.address)}</div>` : ""}
-        <div class="school-meta">
-          ${school?.email ? `<div>Email: ${esc(school.email)}</div>` : ""}
-          ${school?.phone ? `<div>Ph: ${esc(school.phone)}</div>` : ""}
-        </div>
-        <div class="doc-title">Fee Demand Notice</div>
+        ${renderSchoolPrintHeaderHtml(school, { thermal: true, docTitle: "Fee Demand Notice" })}
 
         <div class="meta-lines">
           <div class="flex-between"><span>Ledger Folio No.: ${esc(st.ledgerFolioNo || st.admissionNo || "-")}</span><span>Date: ${esc(dateStr)}</span></div>
@@ -604,6 +563,7 @@ export function buildTermwiseThermalHtml({ school, students, note, noteInHindi }
     @page { size: 80mm auto; margin: 4mm; }
     * { box-sizing: border-box; font-family: Arial, 'Noto Sans Devanagari', sans-serif; color: #111827; }
     body { margin: 0; padding: 14px; background: #e2e8f0; }
+    ${getSchoolPrintHeaderCss()}
     .thermal-page { width: 82mm; background: #fff; padding: 12px; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); margin: 0 auto 16px; page-break-after: always; font-size: 9.6px; }
     .thermal-page:last-child { page-break-after: auto; margin-bottom: 0; }
     .center { text-align: center; margin-bottom: 4px; }

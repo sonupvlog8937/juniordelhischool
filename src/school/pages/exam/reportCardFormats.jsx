@@ -1,5 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
+import { PRINT_BRAND } from "../../../utils/schoolPrintHeader";
 
 /* ═══════════ Report Card & Progress Report — shared renderers ═══════════
    All formats render one A4 page per student inside .rc-page (print page-break).
@@ -218,23 +219,24 @@ export function RCHeader({ payload, title, theme, session, classLabel, children 
   ].filter(Boolean).join("  |  ");
   return (
     <div style={{ marginBottom: 10 }}>
-      <div style={{ background: theme.headerBg, color: theme.headerText, borderRadius: 4, padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <div style={{ width: 54, display: "flex", justifyContent: "flex-start" }}>
-          {logo ? <img src={logo} alt="logo" style={{ height: 46, width: 46, objectFit: "contain", background: "#fff", borderRadius: 4, padding: 2 }} /> : null}
+      <div style={{ background: "#ffffff", borderRadius: "4px 4px 0 0", padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+        <div style={{ width: 64, display: "flex", justifyContent: "flex-start" }}>
+          {logo ? <img src={logo} alt="logo" style={{ height: 56, width: 56, objectFit: "contain", borderRadius: "50%", border: "2px solid #e2e8f0", background: "#fff", padding: 2 }} /> : null}
         </div>
         <div style={{ flex: 1, textAlign: "center" }}>
-          <div style={{ fontSize: 17, fontWeight: 800, color: theme.headerText, letterSpacing: 0.5 }}>{d.schoolName || school.name || "School"}</div>
-          <div style={{ fontSize: 10, color: theme.headerSubtext }}>{d.address || school.address || ""}</div>
-          <div style={{ fontSize: 9.5, color: theme.headerSubtext }}>
+          <div style={{ fontSize: 18, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.5, textTransform: "uppercase", lineHeight: 1.2 }}>{d.schoolName || school.name || "School"}</div>
+          <div style={{ fontSize: 10.5, fontWeight: 700, color: PRINT_BRAND.addressColor, marginTop: 2 }}>{d.address || school.address || ""}</div>
+          <div style={{ fontSize: 9.5, fontWeight: 600, color: PRINT_BRAND.metaColor, marginTop: 2 }}>
             {[d.phone || school.phone ? `Ph: ${d.phone || school.phone}` : "", d.email || school.email ? `Email: ${d.email || school.email}` : ""].filter(Boolean).join("  |  ")}
           </div>
-          {schoolDetails ? <div style={{ fontSize: 9.5, color: theme.headerSubtext, marginTop: 2 }}>{schoolDetails}</div> : null}
+          {schoolDetails ? <div style={{ fontSize: 9.5, fontWeight: 600, color: PRINT_BRAND.metaColor, marginTop: 2 }}>{schoolDetails}</div> : null}
         </div>
-        <div style={{ width: 54, display: "flex", justifyContent: "flex-end" }}>
-          {boardLogo ? <img src={boardLogo} alt="board" style={{ height: 40, width: 40, objectFit: "contain", background: "#fff", borderRadius: 4, padding: 2 }} /> : null}
+        <div style={{ width: 64, display: "flex", justifyContent: "flex-end" }}>
+          {boardLogo ? <img src={boardLogo} alt="board" style={{ height: 48, width: 48, objectFit: "contain", background: "#fff", borderRadius: 4, padding: 2 }} /> : null}
         </div>
       </div>
-      <div style={{ textAlign: "center", borderBottom: `2px solid ${theme.accent}`, padding: "5px 0 4px" }}>
+      <div style={{ height: 3, background: PRINT_BRAND.stripeGradient, borderRadius: 2, marginBottom: 6 }} />
+      <div style={{ textAlign: "center", borderBottom: `2px solid ${PRINT_BRAND.nameColor}`, padding: "4px 0 4px" }}>
         <div style={{ fontSize: 14, fontWeight: 800, color: theme.text, letterSpacing: 1 }}>{title}</div>
         <div style={{ fontSize: 10.5, fontWeight: 600, color: theme.subtext }}>
           {classLabel}{session ? ` · Session ${session}` : ""}{children}
@@ -561,25 +563,26 @@ export function FormatCBSE({ payload, student, theme, classLabel, exams }) {
       }}
     >
       {/* Header: Logo left, School Info + Progress Report centered, Board logo right */}
-      <div style={{ display: "grid", gridTemplateColumns: "82px 1fr 82px", alignItems: "start", marginBottom: 14 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "82px 1fr 82px", alignItems: "center", marginBottom: 8 }}>
         <div style={{ display: "flex", justifyContent: "flex-start" }}>
-          {schoolLogo ? <img src={schoolLogo} alt="School Logo" style={{ width: 68, height: 68, objectFit: "contain" }} /> : null}
+          {schoolLogo ? <img src={schoolLogo} alt="School Logo" style={{ width: 68, height: 68, objectFit: "contain", borderRadius: "50%", border: "2px solid #e2e8f0", padding: 2 }} /> : null}
         </div>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 16.5, fontWeight: 700, color: "#000", letterSpacing: 0.3, lineHeight: 1.2 }}>{schoolName}</div>
+          <div style={{ fontSize: 18, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.5, lineHeight: 1.2 }}>{schoolName}</div>
           {schoolAddress ? (
-            <div style={{ fontSize: 10.5, color: "#000", marginTop: 3, lineHeight: 1.35 }}>{schoolAddress}</div>
+            <div style={{ fontSize: 10.5, fontWeight: 700, color: PRINT_BRAND.addressColor, marginTop: 3, lineHeight: 1.35 }}>{schoolAddress}</div>
           ) : null}
           {contactLine ? (
-            <div style={{ fontSize: 10, color: "#000", marginTop: 6 }}>{contactLine}</div>
+            <div style={{ fontSize: 9.8, fontWeight: 600, color: PRINT_BRAND.metaColor, marginTop: 4 }}>{contactLine}</div>
           ) : null}
           {os.affiliationNumber && school.affiliationNo ? (
-            <div style={{ fontSize: 9.5, color: "#000", marginTop: 2 }}>Affiliation No: {school.affiliationNo}</div>
+            <div style={{ fontSize: 9.5, fontWeight: 600, color: PRINT_BRAND.metaColor, marginTop: 2 }}>Affiliation No: {school.affiliationNo}</div>
           ) : null}
           {os.registrationDescription && school.registrationDescription ? (
-            <div style={{ fontSize: 9.5, color: "#000", marginTop: 2 }}>{school.registrationDescription}</div>
+            <div style={{ fontSize: 9.5, fontWeight: 600, color: PRINT_BRAND.metaColor, marginTop: 2 }}>{school.registrationDescription}</div>
           ) : null}
-          <div style={{ fontSize: 13.5, fontWeight: 700, color: "#000", marginTop: 8 }}>Progress Report</div>
+          <div style={{ height: 3, background: PRINT_BRAND.stripeGradient, borderRadius: 2, margin: "8px 0 6px" }} />
+          <div style={{ fontSize: 13.5, fontWeight: 800, color: "#0f172a", marginTop: 4, textTransform: "uppercase", letterSpacing: 0.5 }}>Progress Report</div>
           {classText ? (
             <div style={{ fontSize: 10.5, fontWeight: 700, color: "#000", marginTop: 4 }}>Class : {classText}</div>
           ) : null}
@@ -1175,41 +1178,42 @@ export function FormatStandard({ payload, student, theme, classLabel, exams, for
       {/* Top Modern Design Header Banner */}
       <div
         style={{
-          background: theme.headerBg || "#1a4a7c",
-          color: theme.headerText || "#ffffff",
+          background: "#ffffff",
+          borderBottom: `3px solid transparent`,
+          borderImage: `${PRINT_BRAND.stripeGradient} 1`,
           padding: "10px 16px",
           display: "grid",
-          gridTemplateColumns: "68px 1fr 68px",
+          gridTemplateColumns: "72px 1fr 72px",
           alignItems: "center",
           gap: 10,
         }}
       >
         <div style={{ display: "flex", justifyContent: "flex-start" }}>
           {schoolLogo ? (
-            <img src={schoolLogo} alt="School Logo" style={{ width: 58, height: 58, objectFit: "contain", borderRadius: "50%", background: "#fff", padding: 2 }} />
+            <img src={schoolLogo} alt="School Logo" style={{ width: 62, height: 62, objectFit: "contain", borderRadius: "50%", background: "#fff", border: "2px solid #e2e8f0", padding: 2 }} />
           ) : null}
         </div>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 18, fontWeight: 700, color: theme.headerText || "#ffffff", letterSpacing: 0.4, lineHeight: 1.2 }}>
+          <div style={{ fontSize: 19, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.5, lineHeight: 1.2 }}>
             {schoolName}
           </div>
           {schoolAddress ? (
-            <div style={{ fontSize: 10, color: theme.headerSubtext || "#e0e0e0", marginTop: 3 }}>
+            <div style={{ fontSize: 10.5, fontWeight: 700, color: PRINT_BRAND.addressColor, marginTop: 3 }}>
               {schoolAddress}
             </div>
           ) : null}
           {contactBanner ? (
-            <div style={{ fontSize: 9.5, color: theme.headerSubtext || "#e0e0e0", marginTop: 2 }}>
+            <div style={{ fontSize: 9.5, fontWeight: 600, color: PRINT_BRAND.metaColor, marginTop: 2 }}>
               {contactBanner}
             </div>
           ) : null}
           {os.affiliationNumber && school.affiliationNo ? (
-            <div style={{ fontSize: 9, color: theme.headerSubtext || "#e0e0e0", marginTop: 2 }}>
+            <div style={{ fontSize: 9, fontWeight: 600, color: PRINT_BRAND.metaColor, marginTop: 2 }}>
               Affiliation No: {school.affiliationNo}
             </div>
           ) : null}
           {os.registrationDescription && school.registrationDescription ? (
-            <div style={{ fontSize: 9, color: theme.headerSubtext || "#e0e0e0", marginTop: 2 }}>
+            <div style={{ fontSize: 9, fontWeight: 600, color: PRINT_BRAND.metaColor, marginTop: 2 }}>
               {school.registrationDescription}
             </div>
           ) : null}
@@ -1963,39 +1967,40 @@ export function FormatGeneral({ payload, student, theme, classLabel, exams }) {
         {/* 1. Vibrant Gradient School Header Banner */}
         <div
           style={{
-            background: `linear-gradient(135deg, ${primary} 0%, #1d4ed8 58%, ${accent} 100%)`,
-            color: headerText,
+            background: "#ffffff",
+            borderBottom: "3px solid transparent",
+            borderImage: `${PRINT_BRAND.stripeGradient} 1`,
             borderRadius: "5px 5px 0 0",
             padding: dense ? "7px 12px" : "9px 14px",
             display: "grid",
-            gridTemplateColumns: "54px 1fr 54px",
+            gridTemplateColumns: "62px 1fr 62px",
             alignItems: "center",
             gap: 8,
           }}
         >
           <div style={{ display: "flex", justifyContent: "flex-start" }}>
             {schoolLogo ? (
-              <div style={{ width: 48, height: 48, borderRadius: "50%", background: "#fff", padding: 2.5, display: "flex", alignItems: "center", justifyContent: "center", border: `2px solid ${goldAccent}` }}>
+              <div style={{ width: 54, height: 54, borderRadius: "50%", background: "#fff", padding: 2, display: "flex", alignItems: "center", justifyContent: "center", border: "2px solid #e2e8f0" }}>
                 <img src={schoolLogo} alt="School Logo" style={{ width: "100%", height: "100%", objectFit: "contain", borderRadius: "50%" }} />
               </div>
             ) : null}
           </div>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 15.5, fontWeight: 800, color: headerText, letterSpacing: 0.7, lineHeight: 1.15 }}>
+            <div style={{ fontSize: 17, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.6, lineHeight: 1.15 }}>
               {schoolName}
             </div>
             {schoolAddress ? (
-              <div style={{ fontSize: 9, color: headerSubtext, marginTop: 2, lineHeight: 1.25 }}>
+              <div style={{ fontSize: 9.8, fontWeight: 700, color: PRINT_BRAND.addressColor, marginTop: 2, lineHeight: 1.25 }}>
                 {schoolAddress}
               </div>
             ) : null}
             {contactLine ? (
-              <div style={{ fontSize: 8.6, color: headerSubtext, marginTop: 1.5 }}>
+              <div style={{ fontSize: 8.8, fontWeight: 600, color: PRINT_BRAND.metaColor, marginTop: 2 }}>
                 {contactLine}
               </div>
             ) : null}
             {metaLine ? (
-              <div style={{ fontSize: 8.2, color: headerSubtext, marginTop: 1 }}>
+              <div style={{ fontSize: 8.5, fontWeight: 600, color: PRINT_BRAND.metaColor, marginTop: 1 }}>
                 {metaLine}
               </div>
             ) : null}

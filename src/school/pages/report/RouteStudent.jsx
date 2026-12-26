@@ -20,6 +20,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import PrintIcon from "@mui/icons-material/Print";
 import FileDownloadIcon from "@mui/icons-material/FileDownload";
 import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
@@ -256,6 +257,7 @@ export default function RouteStudent() {
         <head>
           <title>Route Student Report</title>
           <style>
+    ${getSchoolPrintHeaderCss()}
             body {
               font-family: Arial, Helvetica, sans-serif;
               margin: 24px;
@@ -322,15 +324,7 @@ export default function RouteStudent() {
           </style>
         </head>
         <body>
-          <div class="school-header">
-            ${logoUrl ? `<img class="school-logo" src="${escapeHtml(logoUrl)}" alt="School Logo" />` : ""}
-            <div class="school-meta">
-              <div class="school-name">${escapeHtml(school?.school_name || "SCHOOL")}</div>
-              ${school?.address ? `<div class="school-line">${escapeHtml(school.address)}</div>` : ""}
-              ${school?.email ? `<div class="school-line">Email: ${escapeHtml(school.email)}</div>` : ""}
-              ${school?.phone ? `<div class="school-line">Ph: ${escapeHtml(school.phone)}</div>` : ""}
-            </div>
-          </div>
+          ${renderSchoolPrintHeaderHtml(null)}
           <div class="report-title">Route Student Report</div>
           <table>
             <thead>

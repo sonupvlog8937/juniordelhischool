@@ -22,6 +22,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import {
   Check,
   Close,
@@ -251,6 +252,7 @@ export default function TermWiseFee() {
 <head>
   <title>Term Wise Fee Report</title>
   <style>
+    ${getSchoolPrintHeaderCss()}
     body { font-family: Arial, sans-serif; margin: 24px; color: #111; }
     .header { display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 10px; }
     .logo { position: absolute; left: 0; top: 0; width: 60px; height: 60px; object-fit: contain; }
@@ -267,15 +269,7 @@ export default function TermWiseFee() {
   </style>
 </head>
 <body>
-  <div class="header">
-    ${logoUrl ? `<img class="logo" src="${logoUrl}" alt="Logo" />` : ""}
-    <div class="school-info">
-      <h2>${(school.school_name || "SCHOOL NAME").toUpperCase()}</h2>
-      ${school.address ? `<p>${school.address}</p>` : ""}
-      ${school.email ? `<p>Email: ${school.email}</p>` : ""}
-      ${school.phone ? `<p>Ph: ${school.phone}</p>` : ""}
-    </div>
-  </div>
+  ${renderSchoolPrintHeaderHtml(school)}
   <div class="title">Term Wise Fee Report</div>
   <table>
     <thead>

@@ -51,6 +51,24 @@ const ACCENTS = ["#6366f1", "#14b8a6", "#f59e0b", "#f43f5e", "#8b5cf6", "#06b6d4
 const DialogTransition = (props) => <Grow {...props} timeout={280} />;
 const SlideUpTransition = (props) => <Slide direction="up" {...props} />;
 
+const getTeacherId = (row) => {
+  if (!row?.teacher) return "";
+  if (typeof row.teacher === "object") return row.teacher._id || "";
+  return String(row.teacher);
+};
+
+const getTeacherName = (row, teachers = []) => {
+  if (row?.teacher && typeof row.teacher === "object" && row.teacher.name) {
+    return row.teacher.name;
+  }
+  const teacherId = getTeacherId(row);
+  if (teacherId) {
+    const matched = teachers.find((t) => String(t._id) === String(teacherId));
+    if (matched?.name) return matched.name;
+  }
+  return "-";
+};
+
 export default function AssignClassTeacher() {
   const dispatch = useDispatch();
   const theme = useTheme();
@@ -102,7 +120,7 @@ export default function AssignClassTeacher() {
     setFormData({
       class: record.class?._id || "",
       sections: record.sections?.map((s) => s._id) || [],
-      teacher: record.teacher?._id || "",
+      teacher: getTeacherId(record),
       status: record.status || "Active",
     });
     setEditing(record);
@@ -293,7 +311,7 @@ export default function AssignClassTeacher() {
                     </Box>
 
                     <Typography sx={{ fontSize: 11.5, color: "#64748b", mb: 0.5 }}>
-                      Teacher: <b style={{ color: "#334155" }}>{row.teacher?.name || "-"}</b>
+                      Teacher: <b style={{ color: "#334155" }}>{getTeacherName(row, teachers)}</b>
                     </Typography>
 
                     {row.sections?.length > 0 && (
@@ -377,7 +395,7 @@ export default function AssignClassTeacher() {
                             ))
                           : "-"}
                       </TableCell>
-                      <TableCell sx={{ fontSize: 11.5 }}>{row.teacher?.name || "-"}</TableCell>
+                      <TableCell sx={{ fontSize: 11.5, fontWeight: 600, color: "#1e293b" }}>{getTeacherName(row, teachers)}</TableCell>
                       <TableCell sx={{ fontSize: 11.5 }}>
                         <Box sx={{ display: "flex", alignItems: "center" }}>
                           <Switch

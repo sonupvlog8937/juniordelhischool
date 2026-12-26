@@ -1,6 +1,7 @@
 import React, { useCallback, useContext, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import * as XLSX from "xlsx";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import {
   Alert,
   Box,
@@ -604,16 +605,7 @@ function StudentRegistration() {
 
       return `
         <article class="sheet">
-          <header class="school-header">
-            <img class="school-logo" src="${escapeHtml(schoolLogo)}" alt="School logo" />
-            <div class="school-copy">
-              <h1>${escapeHtml(String(schoolName).toUpperCase())}</h1>
-              <div class="school-meta">${schoolMeta}</div>
-            </div>
-            <div class="header-spacer"></div>
-          </header>
-          <div class="color-rule"></div>
-          <div class="title">Student Registration Details</div>
+          ${renderSchoolPrintHeaderHtml({ name: schoolName, logo: schoolLogo }, { docTitle: "Student Registration Details" })}
           <div class="details-grid">
             <div class="details-column">${leftDetails.map(([label, value]) => printDetailRow(label, value)).join("")}</div>
             <div class="details-column">${rightDetails.map(([label, value]) => printDetailRow(label, value)).join("")}</div>
@@ -633,7 +625,8 @@ function StudentRegistration() {
       <style>
         *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
         body{margin:0;padding:16px;background:#e5e7eb;color:#111827;font:12px "Segoe UI","Helvetica Neue",Arial,sans-serif}
-        .sheet{display:flex;flex-direction:column;max-width:820px;min-height:277mm;margin:0 auto 16px;padding:24px;background:#fff;break-after:page;page-break-after:always}
+        ${getSchoolPrintHeaderCss()}
+        .sheet{display:flex;flex-direction:column;max-width:820px;min-height:277mm;margin:0 auto 16px;padding:24px;background:#fff;border-top:4px solid #0B8A3E;break-after:page;page-break-after:always}
         .sheet:last-child{break-after:auto;page-break-after:auto}
         .school-header{display:grid;grid-template-columns:62px 1fr 62px;align-items:center;gap:10px;text-align:center}
         .school-logo{width:54px;height:54px;object-fit:contain}

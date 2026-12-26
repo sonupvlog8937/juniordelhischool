@@ -29,6 +29,7 @@ import { ArrowDownward, ArrowUpward, InboxOutlined, UnfoldMore } from "@mui/icon
 import { useDispatch, useSelector } from "react-redux";
 import { Link as RouterLink } from "react-router-dom";
 import * as XLSX from "xlsx";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import {
   clearAccountNotice,
   fetchOverallSummary,
@@ -250,24 +251,22 @@ export default function OverallSummary() {
   <title>Overall Accounts Summary</title>
   <style>
     @page { size: A4 landscape; margin: 10mm; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 0; }
-    .header { display: flex; justify-content: space-between; border-bottom: 2px solid #f05a28; padding-bottom: 6px; margin-bottom: 10px; }
-    .title { font-size: 16px; font-weight: 700; color: #f05a28; margin: 0; }
+    body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 0; }
+    ${getSchoolPrintHeaderCss()}
+    .meta-bar { display: flex; justify-content: flex-end; font-size: 11px; color: #4b5563; margin-bottom: 8px; font-weight: 600; }
     .kpis { display: flex; gap: 32px; margin-bottom: 14px; font-size: 13px; }
-    .kpi strong { font-size: 16px; display: block; }
+    .kpi strong { font-size: 16px; display: block; color: #0B8A3E; }
     h3 { font-size: 13px; margin: 14px 0 6px; color: #1f2937; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 12px; }
-    th, td { border: 1px solid #c7d2fe; padding: 5px 7px; text-align: left; }
-    th { background: #f3f4f6; font-weight: 700; }
+    th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; }
+    th { background: #0B8A3E; color: #ffffff; font-weight: 700; }
     .num { text-align: right; }
-    .total td { background: #fff7ed; font-weight: 700; }
+    .total td { background: #f0fdf4; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1 class="title">OVERALL ACCOUNTS SUMMARY</h1>
-    <div style="font-size:11px;color:#4b5563">Printed: ${escapeHtml(new Date().toLocaleString("en-IN"))}</div>
-  </div>
+  ${renderSchoolPrintHeaderHtml(null, { docTitle: "Overall Accounts Summary" })}
+  <div class="meta-bar">Printed: ${escapeHtml(new Date().toLocaleString("en-IN"))}</div>
   <div class="kpis">
     <div class="kpi"><strong>₹ ${Number(totals.totalIncome || 0).toLocaleString("en-IN")}</strong>Total Income</div>
     <div class="kpi"><strong>₹ ${Number(totals.totalExpense || 0).toLocaleString("en-IN")}</strong>Total Expense</div>

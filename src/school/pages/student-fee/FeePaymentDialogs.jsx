@@ -10,6 +10,7 @@ import {
   Tune, WarningAmber,
 } from "@mui/icons-material";
 import * as XLSX from "xlsx";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 
 const PAYMENT_MODES = ["Cash", "UPI", "Bank Transfer", "Cheque", "Card", "DD"];
 
@@ -52,18 +53,17 @@ function openPrintWindow(title, bodyHtml) {
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
     body { margin: 18px; color: #0f172a; font-size: 12px; }
-    .box { border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 16px; }
-    .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #4f46e5; padding-bottom: 10px; margin-bottom: 12px; }
-    .school { font-size: 18px; font-weight: 800; color: #1e1b4b; }
-    .sub { font-size: 11px; color: #475569; margin-top: 2px; }
-    .badge { display: inline-block; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; border-radius: 4px; padding: 3px 8px; font-weight: 700; font-size: 11px; }
+    ${getSchoolPrintHeaderCss()}
+    .box { border: 1.5px solid #cbd5e1; border-top: 4px solid #0B8A3E; border-radius: 6px; padding: 16px; }
+    .meta-strip { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 11px; color: #334155; }
+    .badge { display: inline-block; background: #ecfdf5; color: #0B8A3E; border: 1px solid #86efac; border-radius: 4px; padding: 3px 9px; font-weight: 800; font-size: 11px; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; background: #f8fafc; padding: 10px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
     .kv b { color: #334155; font-weight: 700; }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; }
     th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; font-size: 11px; }
-    th { background: #eef2ff; color: #1e1b4b; font-weight: 700; }
+    th { background: #0B8A3E; color: #ffffff; font-weight: 700; }
     .right { text-align: right; }
-    .tot-row td { background: #f1f5f9; font-weight: 800; }
+    .tot-row td { background: #f0fdf4; font-weight: 800; }
     .footer { display: flex; justify-content: space-between; margin-top: 26px; padding-top: 10px; border-top: 1px dashed #cbd5e1; font-size: 11px; color: #475569; }
     @media print { body { margin: 0; } .no-print { display: none; } }
   </style>
@@ -567,15 +567,10 @@ export function PrintReceiptDialog({ open, onClose, receipt, student, school, su
     openPrintWindow(
       `Fee Receipt #${receipt.receiptNo}`,
       `<div class="box">
-        <div class="header">
-          <div>
-            <div class="school">${school?.school_name || "SCHOOL FEE RECEIPT"}</div>
-            <div class="sub">${school?.address || ""} ${school?.phone ? `· Ph: ${school.phone}` : ""}</div>
-          </div>
-          <div style="text-align:right">
-            <div class="badge">FEE RECEIPT #${receipt.receiptNo}</div>
-            <div class="sub">Date: ${fmtDate(receipt.datePaid)} · Session: ${receipt.session || "-"}</div>
-          </div>
+        ${renderSchoolPrintHeaderHtml(school, { docTitle: `Fee Receipt #${receipt.receiptNo}` })}
+        <div class="meta-strip">
+          <span><b>Date:</b> ${fmtDate(receipt.datePaid)}</span>
+          <span class="badge">Session: ${receipt.session || "-"}</span>
         </div>
         <div class="grid">
           <div class="kv"><b>Student:</b> ${student?.name || receipt.studentName || "-"}</div>
@@ -703,15 +698,10 @@ export function FeeCardDialog({ open, onClose, dashboard }) {
     openPrintWindow(
       `Fee Card - ${student.name}`,
       `<div class="box">
-        <div class="header">
-          <div>
-            <div class="school">${school?.school_name || "STUDENT FEE CARD"}</div>
-            <div class="sub">${school?.address || ""} ${school?.phone ? `· Ph: ${school.phone}` : ""}</div>
-          </div>
-          <div style="text-align:right">
-            <div class="badge">STUDENT FEE CARD (${session || ""})</div>
-            <div class="sub">Generated: ${fmtDate(new Date())}</div>
-          </div>
+        ${renderSchoolPrintHeaderHtml(school, { docTitle: `Student Fee Card${session ? ` (${session})` : ""}` })}
+        <div class="meta-strip">
+          <span><b>Student:</b> ${student.name || "-"}</span>
+          <span class="badge">Generated: ${fmtDate(new Date())}</span>
         </div>
         <div class="grid">
           <div class="kv"><b>Name:</b> ${student.name}</div>

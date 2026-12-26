@@ -27,6 +27,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import {
   AddBoxOutlined,
   Check,
@@ -413,6 +414,7 @@ export default function FeeCollected() {
 <head>
   <title>Account Wise Fee Collected Report</title>
   <style>
+    ${getSchoolPrintHeaderCss()}
     body { font-family: Arial, sans-serif; margin: 22px; color: #111; }
     .header { display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 8px; }
     .logo { position: absolute; left: 0; top: 0; width: 60px; height: 60px; object-fit: contain; }
@@ -429,13 +431,7 @@ export default function FeeCollected() {
   </style>
 </head>
 <body>
-  <div class="header">
-    ${logoUrl ? `<img class="logo" src="${logoUrl}" alt="Logo" />` : ""}
-    <div class="school-info">
-      <h2>${(school.school_name || "SCHOOL NAME").toUpperCase()}</h2>
-      <p>${[school.address, school.email ? `Email: ${school.email}` : "", school.phone ? `Ph: ${school.phone}` : ""].filter(Boolean).join(" | ")}</p>
-    </div>
-  </div>
+  ${renderSchoolPrintHeaderHtml(school)}
   <div class="title">Account Wise Fee Collected Report</div>
   <div class="meta">
     <div>From: ${startDate || "-"} To: ${endDate || "-"}</div>
@@ -525,6 +521,7 @@ export default function FeeCollected() {
 <head>
   <title>Fee Collected Report</title>
   <style>
+    ${getSchoolPrintHeaderCss()}
     body { font-family: Arial, sans-serif; margin: 20px; color: #111; }
     .header { display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 10px; }
     .logo { position: absolute; left: 0; top: 0; width: 60px; height: 60px; object-fit: contain; }
@@ -539,15 +536,7 @@ export default function FeeCollected() {
   </style>
 </head>
 <body>
-  <div class="header">
-    ${logoUrl ? `<img class="logo" src="${logoUrl}" alt="Logo" />` : ""}
-    <div class="school-info">
-      <h2>${(school.school_name || "SCHOOL NAME").toUpperCase()}</h2>
-      ${school.address ? `<p>${school.address}</p>` : ""}
-      ${school.email ? `<p>Email: ${school.email}</p>` : ""}
-      ${school.phone ? `<p>Ph: ${school.phone}</p>` : ""}
-    </div>
-  </div>
+  ${renderSchoolPrintHeaderHtml(school)}
   <div class="title">Fee Collected Report</div>
   <div class="meta">
     <div>From Date: ${startDate || ""}<br/>Print Date: ${printDate}</div>

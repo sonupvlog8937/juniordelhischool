@@ -17,6 +17,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import PrintIcon from "@mui/icons-material/Print";
 import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
 import { useDispatch, useSelector } from "react-redux";
@@ -222,6 +223,7 @@ export default function HobbyClubReport() {
         <head>
           <title>Students By Hobby Club</title>
           <style>
+    ${getSchoolPrintHeaderCss()}
             body {
               font-family: Arial, Helvetica, sans-serif;
               margin: 24px;
@@ -291,15 +293,7 @@ export default function HobbyClubReport() {
           </style>
         </head>
         <body>
-          <div class="school-header">
-            ${logoUrl ? `<img class="school-logo" src="${escapeHtml(logoUrl)}" alt="School Logo" />` : ""}
-            <div class="school-meta">
-              <div class="school-name">${escapeHtml(schoolInfo?.school_name || "SCHOOL")}</div>
-              ${schoolInfo?.address ? `<div class="school-line">${escapeHtml(schoolInfo.address)}</div>` : ""}
-              ${schoolInfo?.email ? `<div class="school-line">Email: ${escapeHtml(schoolInfo.email)}</div>` : ""}
-              ${schoolInfo?.phone ? `<div class="school-line">Ph: ${escapeHtml(schoolInfo.phone)}</div>` : ""}
-            </div>
-          </div>
+          ${renderSchoolPrintHeaderHtml(schoolInfo)}
           <div class="report-title">Students By Hobby Club</div>
           <table>
             <thead>

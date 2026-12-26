@@ -28,6 +28,7 @@ import { InboxOutlined } from "@mui/icons-material";
 import { useDispatch, useSelector } from "react-redux";
 import { Link as RouterLink } from "react-router-dom";
 import * as XLSX from "xlsx";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import { clearAccountNotice, fetchDailyMonthlyReport } from "../../../state/accountSlice";
 
 const PRIMARY_ORANGE = "#f05a28";
@@ -212,23 +213,20 @@ export default function DailyMonthlyReport() {
   <title>Daily/Monthly Accounts Report</title>
   <style>
     @page { size: A4 landscape; margin: 10mm; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 0; }
-    .header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; border-bottom: 2px solid #f05a28; padding-bottom: 6px; }
-    .title { font-size: 16px; font-weight: 700; color: #f05a28; margin: 0; }
-    .meta { font-size: 11px; color: #4b5563; }
+    body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 0; }
+    ${getSchoolPrintHeaderCss()}
+    .meta-bar { display: flex; justify-content: flex-end; font-size: 11px; color: #4b5563; margin-bottom: 8px; font-weight: 600; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; }
-    th, td { border: 1px solid #c7d2fe; padding: 6px 7px; text-align: left; }
-    th { background: #f3f4f6; font-weight: 700; color: #1f2937; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px 7px; text-align: left; }
+    th { background: #0B8A3E; font-weight: 700; color: #ffffff; }
     .num { text-align: right; }
     .bold { font-weight: 700; }
-    .total-row td { background: #fff7ed; font-weight: 700; }
+    .total-row td { background: #f0fdf4; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1 class="title">DAILY/MONTHLY ACCOUNTS REPORT (${mode === "monthly" ? "MONTHLY" : "DAILY"})</h1>
-    <div class="meta">Selected: ${selectedRows.length} | Printed: ${escapeHtml(new Date().toLocaleString("en-IN"))}</div>
-  </div>
+  ${renderSchoolPrintHeaderHtml(null, { docTitle: `Daily/Monthly Accounts Report (${mode === "monthly" ? "Monthly" : "Daily"})` })}
+  <div class="meta-bar">Selected: ${selectedRows.length} &nbsp;|&nbsp; Printed: ${escapeHtml(new Date().toLocaleString("en-IN"))}</div>
   <table>
     <thead>
       <tr>

@@ -19,6 +19,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import * as XLSX from "xlsx";
@@ -253,6 +254,7 @@ export default function StudentAttendance() {
         <head>
           <title>Student Attendance Report</title>
           <style>
+    ${getSchoolPrintHeaderCss()}
             @page { size: landscape; margin: 10mm; }
             body {
               font-family: Arial, Helvetica, sans-serif;
@@ -337,15 +339,7 @@ export default function StudentAttendance() {
           </style>
         </head>
         <body>
-          <div class="school-header">
-            ${logoUrl ? `<img class="school-logo" src="${escapeHtml(logoUrl)}" alt="School Logo" />` : ""}
-            <div class="school-meta">
-              <div class="school-name">${escapeHtml(schoolInfo?.school_name || "SCHOOL")}</div>
-              ${schoolInfo?.address ? `<div class="school-line">${escapeHtml(schoolInfo.address)}</div>` : ""}
-              ${schoolInfo?.email ? `<div class="school-line">Email: ${escapeHtml(schoolInfo.email)}</div>` : ""}
-              ${schoolInfo?.phone ? `<div class="school-line">Ph: ${escapeHtml(schoolInfo.phone)}</div>` : ""}
-            </div>
-          </div>
+          ${renderSchoolPrintHeaderHtml(schoolInfo)}
           <div class="divider"></div>
           <div class="report-title">STUDENT ATTENDANCE REPORT - ${escapeHtml(monthName)} ${escapeHtml(loadedYear)}</div>
           <div class="report-subtitle">Class: ${escapeHtml(className)} | Section: ${escapeHtml(loadedSection)}</div>

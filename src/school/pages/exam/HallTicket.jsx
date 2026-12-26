@@ -21,6 +21,7 @@ import {
 } from "@mui/material";
 import InboxOutlinedIcon from "@mui/icons-material/InboxOutlined";
 import PrintIcon from "@mui/icons-material/Print";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import SmsOutlinedIcon from "@mui/icons-material/SmsOutlined";
 import SearchIcon from "@mui/icons-material/Search";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
@@ -468,19 +469,18 @@ export default function HallTicket() {
         cfg.showInvigilatorSign ? "Authorized Signature" : null,
       ].filter(Boolean);
 
+      const photoHtml = cfg.showStudentImage && stu.studentImage
+        ? `<img class="sph-stu-photo" src="${escHtml(stu.studentImage)}" alt="student" />`
+        : "";
+
       return `
       <div class="card-box" style="${(idx + 1) % perPage === 0 && idx < selectedList.length - 1 ? "page-break-after:always;" : ""}">
-        <div class="top-hdr">
-          ${schoolInfo.logo ? `<img class="logo" src="${escHtml(schoolInfo.logo)}" alt="logo" />` : `<div class="logo-ph"></div>`}
-          <div class="school-meta">
-            <h1>${escHtml(schoolInfo.name)}</h1>
-            ${schoolInfo.address ? `<p>${escHtml(schoolInfo.address)}</p>` : ""}
-            ${contactParts.length ? `<p>${escHtml(contactParts.join(" | "))}</p>` : ""}
-            <h2>${escHtml(examTitle)} - Admit Card</h2>
-            ${defaultSession ? `<div class="session">Session: "${escHtml(defaultSession)}"</div>` : ""}
-          </div>
-          ${cfg.showStudentImage && stu.studentImage ? `<img class="stu-photo" src="${escHtml(stu.studentImage)}" alt="student" />` : `<div class="logo-ph"></div>`}
-        </div>
+        ${renderSchoolPrintHeaderHtml(schoolInfo, {
+          rightHtml: photoHtml,
+          docTitle: `${examTitle} - Admit Card`,
+          subTitle: defaultSession ? `Session: ${defaultSession}` : "",
+          compact: perPage > 1,
+        })}
 
         <div class="info-grid">
           <div class="col">
@@ -517,23 +517,15 @@ export default function HallTicket() {
   <style>
     @page { size: A4 portrait; margin: 10mm; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; }
-    .card-box { border: 1px solid #334155; padding: 14px 16px; margin-bottom: 14px; }
-    .top-hdr { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-    .logo { width: 70px; height: 70px; object-fit: contain; }
-    .stu-photo { width: 68px; height: 78px; object-fit: cover; border: 1px solid #cbd5e1; }
-    .logo-ph { width: 70px; }
-    .school-meta { text-align: center; flex: 1; }
-    .school-meta h1 { margin: 0; font-size: 16px; font-weight: 800; }
-    .school-meta p { margin: 2px 0; font-size: 10.5px; color: #334155; }
-    .school-meta h2 { margin: 6px 0 2px; font-size: 13px; font-weight: 700; }
-    .school-meta .session { font-size: 11px; font-weight: 600; }
-    .info-grid { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; margin-bottom: 10px; line-height: 1.7; }
+    ${getSchoolPrintHeaderCss()}
+    .card-box { border: 1.5px solid #cbd5e1; border-top: 4px solid #0B8A3E; border-radius: 4px; padding: 14px 16px; margin-bottom: 14px; }
+    .info-grid { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; margin-bottom: 10px; line-height: 1.7; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; }
     .info-grid .col { flex: 1; }
     table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-bottom: 12px; }
-    th { background: #3b495e; color: #fff; padding: 6px 8px; text-align: left; border: 1px solid #334155; }
-    td { padding: 6px 8px; border: 1px solid #64748b; }
+    th { background: #0B8A3E; color: #fff; padding: 6px 8px; text-align: left; border: 1px solid #0B8A3E; }
+    td { padding: 6px 8px; border: 1px solid #cbd5e1; }
     .note { font-size: 10.5px; margin-bottom: 14px; }
-    .sign-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; margin-top: 26px; padding-top: 4px; }
+    .sign-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-top: 28px; padding-top: 6px; border-top: 1px dashed #cbd5e1; }
   </style>
 </head>
 <body>${cardsHtml.join("")}</body>

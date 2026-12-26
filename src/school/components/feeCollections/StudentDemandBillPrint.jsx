@@ -27,6 +27,7 @@ import BadgeIcon from '@mui/icons-material/Badge';
 import FamilyRestroomIcon from '@mui/icons-material/FamilyRestroom';
 import { getStudentDemandBill } from '../../../state/feeCollectionSlice';
 import { useReactToPrint } from 'react-to-print';
+import SchoolPrintHeader from '../../../utils/SchoolPrintHeader.jsx';
 
 // ─── Tokens ───────────────────────────────────────────────────────────────────
 const C = {
@@ -241,58 +242,13 @@ const StudentDemandBillPrint = () => {
           ...exactColors,
         }}
       >
-        {/* Colour strip */}
-        <Box
-          sx={{
-            height: 5,
-            backgroundSize: '200% 100%',
-            backgroundImage: `linear-gradient(90deg, ${C.violet}, ${C.sky}, ${C.emerald}, ${C.amber}, ${C.pink}, ${C.violet})`,
-            animation: `${flow} 6s linear infinite`,
-            ...exactColors,
-          }}
-        />
-
-        {/* Header */}
-        <Box
-          sx={{
-            textAlign: 'center',
-            py: 3,
-            px: 3,
-            background: `linear-gradient(120deg, ${alpha(C.violet, 0.09)}, ${alpha(C.sky, 0.08)}, ${alpha(C.pink, 0.08)})`,
-            ...exactColors,
-          }}
-        >
-          <Typography
-            sx={{
-              fontWeight: 800,
-              fontSize: '1.6rem',
-              letterSpacing: 3,
-              backgroundImage: `linear-gradient(90deg, ${C.violetDark}, ${C.indigo}, ${C.pink})`,
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              animation: `${pop} .5s ease`,
-            }}
-          >
-            DEMAND BILL
-          </Typography>
-          <Typography
-            sx={{
-              display: 'inline-block',
-              mt: 0.8,
-              px: 1.6,
-              py: 0.3,
-              fontSize: '0.7rem',
-              fontWeight: 600,
-              letterSpacing: 1,
-              textTransform: 'uppercase',
-              color: C.violetDark,
-              bgcolor: alpha(C.violet, 0.12),
-              borderRadius: '4px',
-              ...exactColors,
-            }}
-          >
-            Fee Payment Notice
-          </Typography>
+        {/* School Branded Header */}
+        <Box sx={{ px: { xs: 2, md: 3.5 }, pt: 2.5, pb: 0.5, bgcolor: '#fff' }}>
+          <SchoolPrintHeader
+            school={demandBillDetails?.school || null}
+            docTitle="Demand Bill"
+            subTitle="Fee Payment Notice"
+          />
         </Box>
 
         <Box sx={{ p: { xs: 2, md: 3.5 } }}>

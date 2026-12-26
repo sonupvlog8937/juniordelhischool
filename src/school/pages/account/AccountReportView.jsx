@@ -38,6 +38,7 @@ import {
 import { useDispatch, useSelector } from "react-redux";
 import { Link as RouterLink } from "react-router-dom";
 import * as XLSX from "xlsx";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import { clearAccountNotice, fetchAccountReport } from "../../../state/accountSlice";
 
 const PRIMARY_ORANGE = "#f05a28";
@@ -298,21 +299,18 @@ export default function AccountReportView({ resource, title, breadcrumbLabel, gr
   <title>${escapeHtml(title)}</title>
   <style>
     @page { size: A4 landscape; margin: 12mm; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 0; }
-    .header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; border-bottom: 2px solid #f05a28; padding-bottom: 8px; }
-    .title { font-size: 18px; font-weight: 700; color: #f05a28; margin: 0; }
-    .meta { font-size: 12px; color: #4b5563; }
+    body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 0; }
+    ${getSchoolPrintHeaderCss()}
+    .meta-bar { display: flex; justify-content: flex-end; font-size: 11.5px; color: #4b5563; margin-bottom: 8px; font-weight: 600; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th, td { border: 1px solid #c7d2fe; padding: 7px 10px; text-align: left; }
-    th { background: #f3f4f6; font-weight: 700; color: #1f2937; }
-    .total-row td { background: #fff7ed; font-weight: 700; color: #111827; }
+    th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
+    th { background: #0B8A3E; font-weight: 700; color: #ffffff; }
+    .total-row td { background: #f0fdf4; font-weight: 700; color: #111827; }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1 class="title">${escapeHtml(title)}</h1>
-    <div class="meta">Selected Records: ${selectedRows.length} | Printed: ${escapeHtml(new Date().toLocaleString("en-IN"))}</div>
-  </div>
+  ${renderSchoolPrintHeaderHtml(null, { docTitle: title })}
+  <div class="meta-bar">Selected Records: ${selectedRows.length} &nbsp;|&nbsp; Printed: ${escapeHtml(new Date().toLocaleString("en-IN"))}</div>
   <table>
     <thead>${tableHeader}</thead>
     <tbody>${tableRows}${totalRow}</tbody>

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import {
   Alert,
   Avatar,
@@ -413,26 +414,17 @@ export default function ManageStaff() {
           <title>Staff List</title>
           <style>
             @page { size: A4 landscape; margin: 10mm; }
-            body { font-family: Arial, sans-serif; color: #111827; margin: 0; padding: 12px; }
-            .school-header { text-align: center; margin-bottom: 10px; }
-            .school-header h2 { margin: 0; font-size: 18px; }
-            .school-header p { margin: 3px 0; font-size: 11.5px; color: #374151; }
-            .title { text-align: center; font-size: 14px; font-weight: 700; margin: 10px 0 12px; }
+            body { font-family: 'Segoe UI', Arial, sans-serif; color: #111827; margin: 0; padding: 12px; }
+            ${getSchoolPrintHeaderCss()}
             table { width: 100%; border-collapse: collapse; font-size: 11px; }
-            th, td { border: 1px solid #d1d5db; padding: 6px 7px; }
-            th { background: #2c3e50; color: #fff; font-weight: 700; text-align: left; }
+            th, td { border: 1px solid #cbd5e1; padding: 6px 7px; }
+            th { background: #0B8A3E; color: #fff; font-weight: 700; text-align: left; }
             tr:nth-child(even) td { background: #f8fafc; }
             @media print { th { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
           </style>
         </head>
         <body>
-          <div class="school-header">
-            <h2>${schoolName}</h2>
-            ${schoolAddress ? `<p>${schoolAddress}</p>` : ""}
-            ${schoolEmail ? `<p>Email: ${schoolEmail}</p>` : ""}
-            ${schoolPhone ? `<p>Ph: ${schoolPhone}</p>` : ""}
-          </div>
-          <div class="title">Staff List</div>
+          ${renderSchoolPrintHeaderHtml({ name: schoolName, address: schoolAddress, email: schoolEmail, phone: schoolPhone }, { docTitle: "Staff List" })}
           <table>
             <thead>
               <tr>
@@ -521,20 +513,15 @@ export default function ManageStaff() {
           <title>Experience Certificate - ${escHtml(d.name || "")}</title>
           <style>
             @page { size: A4 portrait; margin: 18mm; }
-            body { font-family: Georgia, serif; color: #111827; padding: 30px; border: 4px double #f05a28; min-height: 92vh; box-sizing: border-box; }
-            .head { text-align: center; border-bottom: 2px solid #f05a28; padding-bottom: 14px; margin-bottom: 28px; }
-            .head h1 { margin: 0; font-size: 22px; color: #f05a28; }
-            .head p { margin: 5px 0 0; font-size: 13px; color: #4b5563; }
-            .cert-title { text-align: center; font-size: 20px; font-weight: bold; text-decoration: underline; margin-bottom: 30px; letter-spacing: 1px; }
+            body { font-family: Georgia, serif; color: #111827; padding: 30px; border: 4px double #0B8A3E; min-height: 92vh; box-sizing: border-box; }
+            ${getSchoolPrintHeaderCss()}
+            .cert-title { text-align: center; font-size: 20px; font-weight: bold; text-decoration: underline; margin: 18px 0 28px; letter-spacing: 1px; color: #0f172a; }
             .content { font-size: 15px; line-height: 1.9; text-align: justify; margin-bottom: 50px; }
             .footer { display: flex; justify-content: space-between; margin-top: 80px; font-size: 14px; }
           </style>
         </head>
         <body>
-          <div class="head">
-            <h1>${schoolName}</h1>
-            ${schoolAddress ? `<p>${schoolAddress}</p>` : ""}
-          </div>
+          ${renderSchoolPrintHeaderHtml({ name: schoolName, address: schoolAddress })}
           <div class="cert-title">EXPERIENCE CERTIFICATE</div>
           <div class="content">
             <p>To Whom It May Concern,</p>

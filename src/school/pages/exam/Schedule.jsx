@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
+import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Alert,
@@ -986,29 +987,19 @@ export default function Schedule() {
   <meta charset="utf-8" />
   <title>${escHtml(titleLine)}</title>
   <style>
-    @page { size: A4 landscape; margin: 14mm; }
+    @page { size: A4 landscape; margin: 12mm; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; }
-    .hdr { text-align: center; margin-bottom: 14px; }
-    .hdr h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 0.4px; }
-    .hdr p { margin: 3px 0; font-size: 12px; color: #334155; }
-    .subhdr { text-align: center; margin: 10px 0 14px; }
-    .subhdr h2 { margin: 0; font-size: 14px; font-weight: 700; }
-    .subhdr span { font-size: 12px; color: #475569; }
+    ${getSchoolPrintHeaderCss()}
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th { background: #1d82c4; color: #fff; text-align: left; padding: 8px 10px; font-weight: 700; }
+    th { background: #0B8A3E; color: #fff; text-align: left; padding: 8px 10px; font-weight: 700; }
     td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }
   </style>
 </head>
 <body>
-  <div class="hdr">
-    <h1>${escHtml(schoolInfo.name || "SCHOOL")}</h1>
-    ${schoolInfo.address ? `<p>${escHtml(schoolInfo.address)}</p>` : ""}
-    ${contactParts.length ? `<p>${escHtml(contactParts.join(" | "))}</p>` : ""}
-  </div>
-  <div class="subhdr">
-    <h2>${escHtml(titleLine)}</h2>
-    ${sessionLine ? `<span>${escHtml(sessionLine)}</span>` : ""}
-  </div>
+  ${renderSchoolPrintHeaderHtml(schoolInfo, {
+    docTitle: titleLine,
+    subTitle: sessionLine || "",
+  })}
   <table>
     <thead>
       <tr>
