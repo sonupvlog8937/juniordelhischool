@@ -75,24 +75,41 @@ export default function SchoolPrintHeader({
         </Box>
 
         <Box sx={{ textAlign: 'center', minWidth: 0 }}>
-          <Typography
-            sx={{
-              m: 0,
-              fontSize: compact ? '14.5px' : '20px',
-              fontWeight: 900,
-              color: PRINT_BRAND.nameColor,
-              letterSpacing: compact ? '0.4px' : '0.6px',
-              textTransform: 'uppercase',
-              lineHeight: 1.18,
-              '@media print': {
-                color: `${PRINT_BRAND.nameColor} !important`,
-                fontSize: compact ? '11.5pt' : '15.5pt',
-              },
-              ...exactColors,
-            }}
-          >
-            {s.name}
-          </Typography>
+          {s.wordmark ? (
+            <Box
+              component="img"
+              src={s.wordmark}
+              alt={s.name}
+              sx={{
+                display: 'block',
+                mx: 'auto',
+                mb: '3px',
+                maxHeight: compact ? 36 : 52,
+                maxWidth: '100%',
+                width: 'auto',
+                objectFit: 'contain',
+              }}
+            />
+          ) : (
+            <Typography
+              sx={{
+                m: 0,
+                fontSize: compact ? '14.5px' : '20px',
+                fontWeight: 900,
+                color: PRINT_BRAND.nameColor,
+                letterSpacing: compact ? '0.4px' : '0.6px',
+                textTransform: 'uppercase',
+                lineHeight: 1.18,
+                '@media print': {
+                  color: `${PRINT_BRAND.nameColor} !important`,
+                  fontSize: compact ? '11.5pt' : '15.5pt',
+                },
+                ...exactColors,
+              }}
+            >
+              {s.name}
+            </Typography>
+          )}
           {s.address ? (
             <Typography
               sx={{

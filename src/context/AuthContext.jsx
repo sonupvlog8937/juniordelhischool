@@ -98,13 +98,6 @@ export const AuthProvider = ({ children }) => {
     initAuth();
   }, [dispatch]);
 
-  useEffect(() => {
-    if (!authenticated) return undefined;
-    const refreshPermissions = () => dispatch(fetchMyPermissions());
-    window.addEventListener("focus", refreshPermissions);
-    return () => window.removeEventListener("focus", refreshPermissions);
-  }, [authenticated, dispatch]);
-
   // Login function
   const login = (credentials) => {
     dispatch(clearMyPermissions());

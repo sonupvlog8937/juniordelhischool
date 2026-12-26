@@ -11,14 +11,10 @@ import { registerSW } from 'virtual:pwa-register';
 
 setupAxios();
 
-// Register service worker only in production; clear stale dev service workers
+// Register service worker only in production without forcing auto-reloads; clear stale dev service workers silently
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  const updateSW = registerSW({
-    onNeedRefresh() {
-      if (confirm('New version available! Click OK to update.')) {
-        updateSW(true);
-      }
-    },
+  registerSW({
+    immediate: false,
     onOfflineReady() {
       console.log('App ready to work offline');
     },
@@ -27,18 +23,12 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   (async () => {
     try {
       const registrations = await navigator.serviceWorker.getRegistrations();
-      let unregisteredAny = false;
       for (const registration of registrations) {
-        const result = await registration.unregister();
-        if (result) unregisteredAny = true;
+        await registration.unregister();
       }
       if ('caches' in window) {
         const cacheNames = await window.caches.keys();
         await Promise.all(cacheNames.map((name) => window.caches.delete(name)));
-      }
-      if (unregisteredAny && !sessionStorage.getItem('jds_sw_cleaned')) {
-        sessionStorage.setItem('jds_sw_cleaned', '1');
-        window.location.reload();
       }
     } catch (err) {
       console.warn('SW cleanup skipped:', err);

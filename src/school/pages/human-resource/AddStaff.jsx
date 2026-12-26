@@ -58,13 +58,8 @@ export default function AddStaff() {
   const [localError, setLocalError] = useState("");
 
   useEffect(() => {
-    const load = () => {
-      dispatch(fetchAddStaffOptions());
-      dispatch(fetchAllMasterSettings());
-    };
-    load();
-    window.addEventListener("focus", load);
-    return () => window.removeEventListener("focus", load);
+    dispatch(fetchAddStaffOptions());
+    dispatch(fetchAllMasterSettings());
   }, [dispatch]);
 
   const shifts = Array.from(new Set([

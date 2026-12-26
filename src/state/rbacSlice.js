@@ -240,11 +240,12 @@ const rbacSlice = createSlice({
       })
       .addCase(fetchMyPermissions.rejected, (state, action) => {
         if (state.myPermissionsRequestId !== action.meta.requestId) return;
-        state.myPermissions = null;
         state.myPermissionsLoaded = true;
         state.myPermissionsRequestId = null;
-        state.myPermissionsError =
-          action.payload || "Failed to verify your permissions. Please try again.";
+        if (!state.myPermissions) {
+          state.myPermissionsError =
+            action.payload || "Failed to verify your permissions. Please try again.";
+        }
       })
       .addCase(fetchRbacBootstrap.pending, (state) => {
         state.loading = true;

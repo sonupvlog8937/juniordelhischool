@@ -7,10 +7,10 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       // Disable notification prompts
-      injectRegister: 'auto',
+      injectRegister: null,
       manifest: {
         name: 'Junior Delhi School, Paibigha (Gaya)',
         short_name: 'JDS Paibigha',
@@ -43,9 +43,9 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp}'],
         // Exclude large uploaded images from precaching
         globIgnores: ['**/images/uploaded/**'],
-        // Disable push notifications
-        skipWaiting: true,
-        clientsClaim: true,
+        // Do not force-activate new service workers mid-session (prevents unexpected auto-reloads)
+        skipWaiting: false,
+        clientsClaim: false,
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

@@ -23,6 +23,14 @@ export const escPrint = (v) =>
     "'": '&#39;',
   }[c]));
 
+export function getSchoolWordmarkUrl(schoolName = '') {
+  if (/junior\s+delhi\s+school/i.test(String(schoolName || ''))) {
+    const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : '';
+    return `${origin}/images/jds/logo-alt.jpg`;
+  }
+  return '';
+}
+
 export function resolveSchoolLogoUrl(rawLogo) {
   const val = String(rawLogo || '').trim();
   if (!val) return '';
@@ -101,7 +109,8 @@ export function resolvePrintSchool(explicitSchool = null) {
     ''
   ).trim();
 
-  const logo = resolveSchoolLogoUrl(
+  const origin = typeof window !== 'undefined' && window.location?.origin ? window.location.origin : '';
+  const rawLogoResolved = resolveSchoolLogoUrl(
     exp.logo ||
     exp.school_image ||
     exp.schoolImage ||
@@ -111,6 +120,8 @@ export function resolvePrintSchool(explicitSchool = null) {
     ls.school?.school_image ||
     ''
   );
+  const logo = rawLogoResolved || (/junior\s+delhi\s+school/i.test(name) ? `${origin}/images/jds/logo-circle.jpg` : '');
+  const wordmark = getSchoolWordmarkUrl(name);
 
   const affiliationNo = String(exp.affiliationNo || rx.affiliationNo || '').trim();
   const principalSignature = resolveSchoolLogoUrl(
@@ -123,7 +134,7 @@ export function resolvePrintSchool(explicitSchool = null) {
     name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('')
   ).trim().toUpperCase();
 
-  return { name, address, email, phone, logo, affiliationNo, principalSignature, shortCode };
+  return { name, address, email, phone, logo, wordmark, affiliationNo, principalSignature, shortCode };
 }
 
 export function getSchoolPrintHeaderCss(options = {}) {
@@ -194,6 +205,22 @@ export function getSchoolPrintHeaderCss(options = {}) {
     .sph-center {
       text-align: center;
       min-width: 0;
+    }
+    .sph-wordmark {
+      display: block;
+      margin: 0 auto 3px;
+      max-height: 52px;
+      max-width: 100%;
+      width: auto;
+      object-fit: contain;
+    }
+    .sph-compact .sph-wordmark {
+      max-height: 36px;
+      margin-bottom: 2px;
+    }
+    .sph-thermal-wrap .sph-wordmark {
+      max-height: 32px;
+      margin-bottom: 2px;
     }
     .sph-name {
       margin: 0;
@@ -376,11 +403,15 @@ export function renderSchoolPrintHeaderHtml(explicitSchool = null, options = {})
        </div>`
     : '';
 
+  const titleBrandHtml = s.wordmark
+    ? `<img class="sph-wordmark" src="${escPrint(s.wordmark)}" alt="${escPrint(s.name)}" />`
+    : `<h1 class="sph-name">${escPrint(s.name)}</h1>`;
+
   if (thermal) {
     return `
       <div class="sph-thermal-wrap">
         ${logoHtml}
-        <h1 class="sph-name">${escPrint(s.name)}</h1>
+        ${titleBrandHtml}
         ${s.address ? `<div class="sph-address">${escPrint(s.address)}</div>` : ''}
         ${contactLine ? `<div class="sph-contact">${contactLine}</div>` : ''}
         <div class="sph-divider"></div>
@@ -394,7 +425,7 @@ export function renderSchoolPrintHeaderHtml(explicitSchool = null, options = {})
       <div class="sph-header${compact ? ' sph-compact' : ''}">
         <div class="sph-logo-col">${logoHtml}</div>
         <div class="sph-center">
-          <h1 class="sph-name">${escPrint(s.name)}</h1>
+          ${titleBrandHtml}
           ${s.address ? `<div class="sph-address">${escPrint(s.address)}</div>` : ''}
           ${contactLine ? `<div class="sph-contact">${contactLine}</div>` : ''}
         </div>

@@ -1,7 +1,7 @@
 import { jsPDF } from "jspdf";
 import * as XLSX from "xlsx";
 import { baseUrl } from "../../../environment";
-import { PRINT_BRAND, resolvePrintSchool } from "../../../utils/schoolPrintHeader";
+import { PRINT_BRAND, getSchoolWordmarkUrl, resolvePrintSchool } from "../../../utils/schoolPrintHeader";
 
 const fmtAmount = (value) => {
   const num = Number(value) || 0;
@@ -143,13 +143,27 @@ export async function downloadClassFeeSchedulePdf(schedule) {
     headerTextX = marginX + logoBox + 4;
   }
 
-  // School header (Green Name, Red Address)
+  // School header (JDS wordmark when applicable, otherwise Green Name + Red Address)
   let cursorY = logoInfo?.dataUrl ? 12.2 : 12;
   const schoolName = (school.name || "SCHOOL FEE SCHEDULE").toUpperCase();
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(14.5);
-  doc.setTextColor(...PRINT_BRAND.nameRgb);
-  doc.text(schoolName, headerTextX, cursorY);
+  const wordmarkUrl = school.wordmark || getSchoolWordmarkUrl(school.name);
+  const wordmarkInfo = wordmarkUrl ? await loadImageDataUrl(wordmarkUrl) : null;
+  if (wordmarkInfo?.dataUrl) {
+    const wmRatio = wordmarkInfo.width && wordmarkInfo.height ? wordmarkInfo.width / wordmarkInfo.height : 4;
+    let wmW = 72;
+    let wmH = wmW / wmRatio;
+    if (wmH > 10) {
+      wmH = 10;
+      wmW = wmH * wmRatio;
+    }
+    doc.addImage(wordmarkInfo.dataUrl, "PNG", headerTextX, 5.5, wmW, wmH);
+    cursorY = Math.max(cursorY, 5.5 + wmH + 3.2);
+  } else {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14.5);
+    doc.setTextColor(...PRINT_BRAND.nameRgb);
+    doc.text(schoolName, headerTextX, cursorY);
+  }
 
   // Right-aligned session/class badge box
   const metaTitle = `Session: ${schedule.session || "-"}  |  Class: ${schedule.className || "-"}${
@@ -158,9 +172,9 @@ export async function downloadClassFeeSchedulePdf(schedule) {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9.5);
   doc.setTextColor(...PRINT_BRAND.nameRgb);
-  doc.text(metaTitle, pageWidth - marginX, cursorY, { align: "right" });
+  doc.text(metaTitle, pageWidth - marginX, wordmarkInfo?.dataUrl ? 11.5 : cursorY, { align: "right" });
 
-  cursorY += 4.8;
+  cursorY += wordmarkInfo?.dataUrl ? 0.8 : 4.8;
   if (school.address) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8.2);

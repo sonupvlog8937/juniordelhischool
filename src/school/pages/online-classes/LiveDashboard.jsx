@@ -138,10 +138,6 @@ export default function LiveDashboard() {
 
   useEffect(() => {
     dispatch(fetchOnlineClass(RESOURCE));
-    const timer = setInterval(() => {
-      dispatch(fetchOnlineClass(RESOURCE));
-    }, 30000);
-    return () => clearInterval(timer);
   }, [dispatch]);
 
   const filteredRecords = useMemo(() => {
@@ -202,7 +198,7 @@ export default function LiveDashboard() {
                   Live classes
                 </Typography>
                 <Typography sx={{ fontSize: "11.5px", color: MUTED }}>
-                  Classes running right now. Refreshes every 30 seconds.
+                  Classes running right now. Click refresh to update.
                 </Typography>
               </Box>
             </Stack>

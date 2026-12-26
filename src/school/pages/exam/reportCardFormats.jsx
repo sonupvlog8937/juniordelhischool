@@ -1,6 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { PRINT_BRAND } from "../../../utils/schoolPrintHeader";
+import { PRINT_BRAND, getSchoolWordmarkUrl } from "../../../utils/schoolPrintHeader";
 
 /* ═══════════ Report Card & Progress Report — shared renderers ═══════════
    All formats render one A4 page per student inside .rc-page (print page-break).
@@ -224,7 +224,15 @@ export function RCHeader({ payload, title, theme, session, classLabel, children 
           {logo ? <img src={logo} alt="logo" style={{ height: 56, width: 56, objectFit: "contain", borderRadius: "50%", border: "2px solid #e2e8f0", background: "#fff", padding: 2 }} /> : null}
         </div>
         <div style={{ flex: 1, textAlign: "center" }}>
-          <div style={{ fontSize: 18, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.5, textTransform: "uppercase", lineHeight: 1.2 }}>{d.schoolName || school.name || "School"}</div>
+          {getSchoolWordmarkUrl(d.schoolName || school.name || "") ? (
+            <img
+              src={getSchoolWordmarkUrl(d.schoolName || school.name || "")}
+              alt={d.schoolName || school.name || "School"}
+              style={{ display: "block", margin: "0 auto 2px", maxHeight: 46, maxWidth: "100%", width: "auto", objectFit: "contain" }}
+            />
+          ) : (
+            <div style={{ fontSize: 18, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.5, textTransform: "uppercase", lineHeight: 1.2 }}>{d.schoolName || school.name || "School"}</div>
+          )}
           <div style={{ fontSize: 10.5, fontWeight: 700, color: PRINT_BRAND.addressColor, marginTop: 2 }}>{d.address || school.address || ""}</div>
           <div style={{ fontSize: 9.5, fontWeight: 600, color: PRINT_BRAND.metaColor, marginTop: 2 }}>
             {[d.phone || school.phone ? `Ph: ${d.phone || school.phone}` : "", d.email || school.email ? `Email: ${d.email || school.email}` : ""].filter(Boolean).join("  |  ")}
@@ -568,7 +576,15 @@ export function FormatCBSE({ payload, student, theme, classLabel, exams }) {
           {schoolLogo ? <img src={schoolLogo} alt="School Logo" style={{ width: 68, height: 68, objectFit: "contain", borderRadius: "50%", border: "2px solid #e2e8f0", padding: 2 }} /> : null}
         </div>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 18, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.5, lineHeight: 1.2 }}>{schoolName}</div>
+          {getSchoolWordmarkUrl(schoolName) ? (
+            <img
+              src={getSchoolWordmarkUrl(schoolName)}
+              alt={schoolName}
+              style={{ display: "block", margin: "0 auto 2px", maxHeight: 46, maxWidth: "100%", width: "auto", objectFit: "contain" }}
+            />
+          ) : (
+            <div style={{ fontSize: 18, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.5, lineHeight: 1.2 }}>{schoolName}</div>
+          )}
           {schoolAddress ? (
             <div style={{ fontSize: 10.5, fontWeight: 700, color: PRINT_BRAND.addressColor, marginTop: 3, lineHeight: 1.35 }}>{schoolAddress}</div>
           ) : null}
@@ -1194,9 +1210,17 @@ export function FormatStandard({ payload, student, theme, classLabel, exams, for
           ) : null}
         </div>
         <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 19, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.5, lineHeight: 1.2 }}>
-            {schoolName}
-          </div>
+          {getSchoolWordmarkUrl(schoolName) ? (
+            <img
+              src={getSchoolWordmarkUrl(schoolName)}
+              alt={schoolName}
+              style={{ display: "block", margin: "0 auto 2px", maxHeight: 46, maxWidth: "100%", width: "auto", objectFit: "contain" }}
+            />
+          ) : (
+            <div style={{ fontSize: 19, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.5, lineHeight: 1.2 }}>
+              {schoolName}
+            </div>
+          )}
           {schoolAddress ? (
             <div style={{ fontSize: 10.5, fontWeight: 700, color: PRINT_BRAND.addressColor, marginTop: 3 }}>
               {schoolAddress}
@@ -1986,9 +2010,17 @@ export function FormatGeneral({ payload, student, theme, classLabel, exams }) {
             ) : null}
           </div>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 17, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.6, lineHeight: 1.15 }}>
-              {schoolName}
-            </div>
+            {getSchoolWordmarkUrl(schoolName) ? (
+              <img
+                src={getSchoolWordmarkUrl(schoolName)}
+                alt={schoolName}
+                style={{ display: "block", margin: "0 auto 2px", maxHeight: 40, maxWidth: "100%", width: "auto", objectFit: "contain" }}
+              />
+            ) : (
+              <div style={{ fontSize: 17, fontWeight: 900, color: PRINT_BRAND.nameColor, letterSpacing: 0.6, lineHeight: 1.15 }}>
+                {schoolName}
+              </div>
+            )}
             {schoolAddress ? (
               <div style={{ fontSize: 9.8, fontWeight: 700, color: PRINT_BRAND.addressColor, marginTop: 2, lineHeight: 1.25 }}>
                 {schoolAddress}
