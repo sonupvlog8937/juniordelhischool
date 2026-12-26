@@ -987,9 +987,9 @@ export default function Schedule() {
   <meta charset="utf-8" />
   <title>${escHtml(titleLine)}</title>
   <style>
-    @page { size: A4 landscape; margin: 12mm; }
+    @page { size: A4 landscape; margin: 8mm; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; }
-    ${getSchoolPrintHeaderCss()}
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th { background: #0B8A3E; color: #fff; text-align: left; padding: 8px 10px; font-weight: 700; }
     td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; }

@@ -250,9 +250,9 @@ export default function OverallSummary() {
   <meta charset="utf-8" />
   <title>Overall Accounts Summary</title>
   <style>
-    @page { size: A4 landscape; margin: 10mm; }
+    @page { size: A4 landscape; margin: 8mm; }
     body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 0; }
-    ${getSchoolPrintHeaderCss()}
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
     .meta-bar { display: flex; justify-content: flex-end; font-size: 11px; color: #4b5563; margin-bottom: 8px; font-weight: 600; }
     .kpis { display: flex; gap: 32px; margin-bottom: 14px; font-size: 13px; }
     .kpi strong { font-size: 16px; display: block; color: #0B8A3E; }

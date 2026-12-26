@@ -498,9 +498,9 @@ export default function MarksReport() {
   <meta charset="utf-8" />
   <title>Exam Marks Report</title>
   <style>
-    @page { size: A4 landscape; margin: 12mm; }
+    @page { size: A4 landscape; margin: 8mm; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; }
-    ${getSchoolPrintHeaderCss()}
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
     .meta { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; margin-bottom: 8px; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; }
     th { background: #0B8A3E; color: #fff; padding: 6px 8px; text-align: left; border: 1px solid #0B8A3E; }

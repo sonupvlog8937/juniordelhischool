@@ -139,34 +139,34 @@ export const printLeavingCertificate = (cert, school = {}, template = null) => {
   <meta charset="utf-8" />
   <title>School Leaving Certificate - ${esc(cert.certificateNo || cert.studentName)}</title>
   <style>
-    @page { size: ${paperSize} ${orientation}; margin: 12mm 14mm; }
+    @page { size: ${paperSize} ${orientation}; margin: 8mm 9mm; }
     * { box-sizing: border-box; }
-    body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #111827; margin: 0; font-size: 11.5px; line-height: 1.4; }
+    body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #111827; margin: 0; font-size: 10.8px; line-height: 1.35; }
     ${getSchoolPrintHeaderCss()}
 
-    .title-bar { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 0 12px; }
-    .title-bar .side { font-size: 11.5px; min-width: 150px; }
+    .title-bar { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 10px; gap: 8px; }
+    .title-bar .side { font-size: 10.8px; min-width: 110px; }
     .title-bar .side b { font-weight: 700; }
     .title-bar .side.right { text-align: right; }
-    .title-bar h2 { margin: 0; font-size: 15.5px; font-weight: 800; text-align: center; }
+    .title-bar h2 { margin: 0; font-size: 14.5px; font-weight: 800; text-align: center; }
 
-    .meta-grid { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 6px 12px; margin-bottom: 12px; font-size: 11.2px; }
-    .meta-cell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 4px 10px; margin-bottom: 10px; font-size: 10.5px; }
+    .meta-cell { white-space: normal; word-break: break-word; }
     .meta-cell b { font-weight: 700; }
 
-    .rows { display: flex; flex-direction: column; gap: 6.5px; }
-    .row-single { display: flex; align-items: flex-start; gap: 8px; }
-    .row-single .lbl { width: 225px; flex-shrink: 0; font-weight: 700; }
+    .rows { display: flex; flex-direction: column; gap: 5px; }
+    .row-single { display: flex; align-items: flex-start; gap: 6px; }
+    .row-single .lbl { width: 32%; min-width: 0; flex-shrink: 0; font-weight: 700; }
     .row-single .colon { width: 10px; flex-shrink: 0; font-weight: 700; }
     .row-single .val { flex: 1; font-weight: 500; word-break: break-word; }
 
-    .row-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    .pair-col { display: flex; align-items: flex-start; gap: 6px; }
-    .pair-col .lbl { width: 175px; flex-shrink: 0; font-weight: 700; }
+    .row-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .pair-col { display: flex; align-items: flex-start; gap: 5px; min-width: 0; }
+    .pair-col .lbl { width: 46%; min-width: 0; flex-shrink: 0; font-weight: 700; }
     .pair-col .colon { width: 8px; flex-shrink: 0; font-weight: 700; }
     .pair-col .val { flex: 1; font-weight: 500; word-break: break-word; }
 
-    .certificate-footer { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 12px; margin-top: 38px; break-inside: avoid; }
+    .certificate-footer { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 10px; margin-top: 26px; break-inside: avoid; }
     .issue-date { font-size: 11.2px; font-weight: 700; }
     .seal-box { min-height: 58px; display: flex; align-items: flex-end; justify-content: center; font-size: 11.2px; font-weight: 700; }
     .sign-box { text-align: center; min-width: 195px; }

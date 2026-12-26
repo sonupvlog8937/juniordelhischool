@@ -226,7 +226,7 @@ export default function DiseGenderReport() {
         <head>
           <title>DISE REPORT BY GENDER</title>
           <style>
-    ${getSchoolPrintHeaderCss()}
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
             body {
               font-family: Arial, Helvetica, sans-serif;
               margin: 24px;

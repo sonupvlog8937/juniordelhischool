@@ -38,8 +38,8 @@ const printStyles = {
     "*": { WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" },
     "body *": { visibility: "hidden" },
     ".print-area, .print-area *": { visibility: "visible" },
-    ".print-area": { position: "absolute", left: 0, top: 0, width: "100%", padding: "2mm", boxShadow: "none" },
-    ".rc-page": { pageBreakAfter: "always" },
+    ".print-area": { position: "absolute", left: 0, top: 0, width: "100%", maxWidth: "100%", boxSizing: "border-box", padding: 0, boxShadow: "none" },
+    ".rc-page": { width: "100% !important", maxWidth: "100% !important", boxSizing: "border-box !important", overflow: "hidden !important", pageBreakAfter: "always", breakAfter: "page" },
     ".rc-page:last-child": { pageBreakAfter: "auto" },
   },
 };

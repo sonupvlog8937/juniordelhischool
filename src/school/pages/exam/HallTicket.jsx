@@ -515,10 +515,10 @@ export default function HallTicket() {
   <meta charset="utf-8" />
   <title>Admit Cards</title>
   <style>
-    @page { size: A4 portrait; margin: 10mm; }
+    @page { size: A4 portrait; margin: 8mm; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; }
-    ${getSchoolPrintHeaderCss()}
-    .card-box { border: 1.5px solid #cbd5e1; border-top: 4px solid #0B8A3E; border-radius: 4px; padding: 14px 16px; margin-bottom: 14px; }
+    ${getSchoolPrintHeaderCss({ page: "A4 portrait", margin: "8mm" })}
+    .card-box { width: 100%; max-width: 100%; border: 1.5px solid #cbd5e1; border-top: 4px solid #0B8A3E; border-radius: 4px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid; }
     .info-grid { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; margin-bottom: 10px; line-height: 1.7; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; }
     .info-grid .col { flex: 1; }
     table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-bottom: 12px; }

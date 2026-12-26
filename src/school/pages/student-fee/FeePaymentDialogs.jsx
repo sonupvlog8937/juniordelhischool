@@ -53,8 +53,8 @@ function openPrintWindow(title, bodyHtml) {
   <style>
     * { box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
     body { margin: 18px; color: #0f172a; font-size: 12px; }
-    ${getSchoolPrintHeaderCss()}
-    .box { border: 1.5px solid #cbd5e1; border-top: 4px solid #0B8A3E; border-radius: 6px; padding: 16px; }
+    ${getSchoolPrintHeaderCss({ page: "A4 portrait", margin: "8mm" })}
+    .box { width: 100%; max-width: 100%; border: 1.5px solid #cbd5e1; border-top: 4px solid #0B8A3E; border-radius: 6px; padding: 12px 14px; }
     .meta-strip { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 11px; color: #334155; }
     .badge { display: inline-block; background: #ecfdf5; color: #0B8A3E; border: 1px solid #86efac; border-radius: 4px; padding: 3px 9px; font-weight: 800; font-size: 11px; }
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 14px; background: #f8fafc; padding: 10px; border-radius: 6px; margin-bottom: 12px; border: 1px solid #e2e8f0; }

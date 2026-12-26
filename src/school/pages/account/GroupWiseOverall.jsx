@@ -184,7 +184,7 @@ export default function GroupWiseOverall() {
   <style>
     @page { size: A4 landscape; margin: 12mm; }
     body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 0; }
-    ${getSchoolPrintHeaderCss()}
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
     .meta-bar { display: flex; justify-content: flex-end; font-size: 11px; color: #4b5563; margin-bottom: 8px; font-weight: 600; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }

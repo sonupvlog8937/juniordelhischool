@@ -229,7 +229,7 @@ export default function StaffAttendance() {
         <head>
           <title>Staff Daily Attendance Report</title>
           <style>
-            @page { size: A4 portrait; margin: 12mm; }
+            @page { size: A4 portrait; margin: 8mm; }
             * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             body { font-family: 'Segoe UI', Arial, sans-serif; color: #111827; margin: 0; padding: 12px; }
             ${getSchoolPrintHeaderCss()}

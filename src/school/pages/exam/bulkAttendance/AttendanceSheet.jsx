@@ -496,7 +496,7 @@ export default function AttendanceSheet({ theme, optionList, notify, canLock, op
     const body = evaluated.map(({ row, ev }, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(row.rollNumber)}</td><td>${escapeHtml(row.admissionNo)}</td><td style="text-align:left">${escapeHtml(row.studentName)}</td><td>${ev.working ?? ""}</td><td>${row.presentDays ?? ""}</td><td>${ev.absent ?? ""}</td><td style="${ev.pct !== null && ev.pct < threshold ? "color:#b91c1c;font-weight:700" : ""}">${ev.pct ?? ""}${ev.pct !== null ? "%" : ""}</td><td style="text-align:left">${escapeHtml(row.remark)}</td></tr>`).join("");
     w.document.write(`<!doctype html><html><head><title>Attendance - ${escapeHtml(classLabel)}</title><style>
       body{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#0f172a;margin:20px}
-      ${getSchoolPrintHeaderCss()}
+      ${getSchoolPrintHeaderCss({ page: "A4 portrait", margin: "8mm" })}
       p.meta-line{margin:0 0 10px;color:#334155;text-align:center}
       table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:5px 6px;text-align:center}th{background:#0B8A3E;color:#fff;font-size:11px;text-transform:uppercase}
       .sum{display:flex;gap:24px;margin:10px 0 14px;justify-content:center}.sum b{font-size:14px}.sign{display:flex;justify-content:space-between;margin-top:60px}

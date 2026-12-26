@@ -283,7 +283,7 @@ export default function TransportStoppageFee() {
         <head>
           <title>Transport Stoppage Fee Report</title>
           <style>
-    ${getSchoolPrintHeaderCss()}
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
             body {
               font-family: Arial, Helvetica, sans-serif;
               margin: 24px;

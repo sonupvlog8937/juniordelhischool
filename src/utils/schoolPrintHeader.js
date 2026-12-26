@@ -126,19 +126,31 @@ export function resolvePrintSchool(explicitSchool = null) {
   return { name, address, email, phone, logo, affiliationNo, principalSignature, shortCode };
 }
 
-export function getSchoolPrintHeaderCss() {
+export function getSchoolPrintHeaderCss(options = {}) {
+  const { page = '', margin = '8mm' } = options || {};
+  const isLandscape = /landscape/i.test(page);
+  const pageRule = page ? `@page { size: ${page}; margin: ${margin}; }` : '';
+  const landscapeTableRule = isLandscape
+    ? `table { font-size: 9.8px !important; } th, td { padding: 4px 5px !important; }`
+    : '';
+
   return `
-    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-    .sph-wrap { width: 100%; margin-bottom: 10px; }
+    ${pageRule}
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .sph-wrap { width: 100%; max-width: 100%; margin-bottom: 8px; }
     .sph-header {
       display: grid;
-      grid-template-columns: 78px 1fr 78px;
+      grid-template-columns: 70px 1fr 70px;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       width: 100%;
     }
     .sph-header.sph-compact {
-      grid-template-columns: 58px 1fr 58px;
+      grid-template-columns: 56px 1fr 56px;
       gap: 8px;
     }
     .sph-logo-col {
@@ -147,8 +159,8 @@ export function getSchoolPrintHeaderCss() {
       justify-content: flex-start;
     }
     .sph-logo {
-      width: 70px;
-      height: 70px;
+      width: 62px;
+      height: 62px;
       object-fit: contain;
       border-radius: 50%;
       border: 2px solid #e2e8f0;
@@ -157,12 +169,12 @@ export function getSchoolPrintHeaderCss() {
       display: block;
     }
     .sph-compact .sph-logo {
-      width: 52px;
-      height: 52px;
+      width: 50px;
+      height: 50px;
     }
     .sph-logo-fallback {
-      width: 66px;
-      height: 66px;
+      width: 60px;
+      height: 60px;
       border-radius: 50%;
       border: 2px solid ${PRINT_BRAND.nameColor};
       background: #ecfdf5;
@@ -171,12 +183,12 @@ export function getSchoolPrintHeaderCss() {
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 19px;
+      font-size: 18px;
       letter-spacing: 0.5px;
     }
     .sph-compact .sph-logo-fallback {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       font-size: 14px;
     }
     .sph-center {
@@ -185,38 +197,41 @@ export function getSchoolPrintHeaderCss() {
     }
     .sph-name {
       margin: 0;
-      font-size: 20px;
+      font-size: 18.5px;
       font-weight: 900;
       color: ${PRINT_BRAND.nameColor} !important;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
       line-height: 1.18;
+      word-break: break-word;
     }
     .sph-compact .sph-name {
-      font-size: 14.5px;
-      letter-spacing: 0.4px;
+      font-size: 14px;
+      letter-spacing: 0.35px;
     }
     .sph-address {
       margin: 3px 0 0;
-      font-size: 11.2px;
+      font-size: 10.6px;
       font-weight: 700;
       color: ${PRINT_BRAND.addressColor} !important;
-      letter-spacing: 0.25px;
-      line-height: 1.35;
+      letter-spacing: 0.2px;
+      line-height: 1.32;
+      word-break: break-word;
     }
     .sph-compact .sph-address {
-      font-size: 9.5px;
+      font-size: 9.2px;
       margin-top: 2px;
     }
     .sph-contact {
-      margin: 3px 0 0;
-      font-size: 10.2px;
+      margin: 2px 0 0;
+      font-size: 9.8px;
       font-weight: 600;
       color: ${PRINT_BRAND.metaColor} !important;
-      line-height: 1.4;
+      line-height: 1.35;
+      word-break: break-word;
     }
     .sph-compact .sph-contact {
-      font-size: 8.8px;
+      font-size: 8.6px;
       margin-top: 2px;
     }
     .sph-right {
@@ -226,8 +241,8 @@ export function getSchoolPrintHeaderCss() {
     }
     .sph-right img.sph-stu-photo,
     .sph-stu-photo {
-      width: 68px;
-      height: 78px;
+      width: 64px;
+      height: 74px;
       object-fit: cover;
       border: 1.5px solid #cbd5e1;
       border-radius: 4px;
@@ -235,76 +250,97 @@ export function getSchoolPrintHeaderCss() {
       display: block;
     }
     .sph-compact .sph-stu-photo {
-      width: 50px;
-      height: 58px;
+      width: 48px;
+      height: 56px;
     }
     .sph-divider {
       height: 3px;
       width: 100%;
       background: ${PRINT_BRAND.stripeGradient} !important;
       border-radius: 2px;
-      margin: 9px 0 10px;
+      margin: 7px 0 8px;
     }
     .sph-compact .sph-divider {
       height: 2.5px;
-      margin: 6px 0 7px;
+      margin: 5px 0 6px;
     }
     .sph-doc-title-wrap {
       text-align: center;
-      margin: 4px 0 10px;
+      margin: 3px 0 8px;
     }
     .sph-doc-title {
       display: inline-block;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       color: #0f172a;
       text-transform: uppercase;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.55px;
       padding: 3px 14px;
       border-bottom: 2px solid ${PRINT_BRAND.nameColor};
       background: #f0fdf4 !important;
       border-radius: 3px 3px 0 0;
     }
     .sph-compact .sph-doc-title {
-      font-size: 11px;
+      font-size: 10.8px;
       padding: 2px 10px;
     }
     .sph-doc-subtitle {
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       color: #334155;
-      margin-top: 3px;
+      margin-top: 2px;
     }
     .sph-thermal-wrap {
       text-align: center;
       margin-bottom: 6px;
     }
     .sph-thermal-wrap .sph-logo {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       margin: 0 auto 4px;
     }
     .sph-thermal-wrap .sph-logo-fallback {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       font-size: 13px;
       margin: 0 auto 4px;
     }
     .sph-thermal-wrap .sph-name {
-      font-size: 13px;
-      letter-spacing: 0.35px;
+      font-size: 12.8px;
+      letter-spacing: 0.3px;
     }
     .sph-thermal-wrap .sph-address {
-      font-size: 9px;
+      font-size: 8.8px;
       margin-top: 2px;
     }
     .sph-thermal-wrap .sph-contact {
-      font-size: 8.5px;
+      font-size: 8.4px;
       margin-top: 2px;
     }
     .sph-thermal-wrap .sph-divider {
       height: 2px;
       margin: 5px 0 6px;
+    }
+    @media print {
+      html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+      table {
+        width: 100% !important;
+        max-width: 100% !important;
+        border-collapse: collapse;
+      }
+      th, td {
+        word-break: break-word;
+        overflow-wrap: break-word;
+      }
+      img { max-width: 100%; }
+      ${landscapeTableRule}
     }
   `;
 }

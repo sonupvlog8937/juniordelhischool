@@ -243,7 +243,7 @@ export default function TotalAdmissionCurrentAcy() {
         <head>
           <title>Total Admission in Current Year</title>
           <style>
-    ${getSchoolPrintHeaderCss()}
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
             body {
               font-family: Arial, Helvetica, sans-serif;
               margin: 24px;

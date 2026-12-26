@@ -251,7 +251,7 @@ export default function DatewiseFeeCollected() {
 <head>
   <title>Datewise Fee Collected Report</title>
   <style>
-    ${getSchoolPrintHeaderCss()}
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
     body { font-family: Arial, sans-serif; margin: 22px; color: #111; }
     .header { display: flex; align-items: center; justify-content: center; position: relative; margin-bottom: 10px; }
     .logo { position: absolute; left: 0; top: 0; width: 60px; height: 60px; object-fit: contain; }

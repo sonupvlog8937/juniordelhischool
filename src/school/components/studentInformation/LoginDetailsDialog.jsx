@@ -165,8 +165,9 @@ const LoginDetailsDialog = ({ open, onClose, studentName, loginCredentials }) =>
     const esc = (s) => String(s || '-').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     w.document.write(`<!doctype html><html><head><title>Login Credentials - ${esc(studentName)}</title><style>
       body{font-family:'Segoe UI',Arial,sans-serif;padding:24px;color:#0f172a;background:#fff}
-      ${getSchoolPrintHeaderCss()}
-      .card{border:1px solid #cbd5e1;border-top:4px solid #0B8A3E;border-radius:6px;padding:18px 22px;max-width:600px;margin:0 auto}
+      ${getSchoolPrintHeaderCss({ page: 'A4 portrait', margin: '10mm' })}
+      .card{width:100%;border:1px solid #cbd5e1;border-top:4px solid #0B8A3E;border-radius:6px;padding:18px 22px;max-width:600px;margin:0 auto}
+      @media print { .card{max-width:100% !important;} }
       p.stu-line{margin:0 0 12px;font-size:12.5px;color:#334155;text-align:center}
       table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #cbd5e1;padding:8px 10px;text-align:left}
       th{background:#0B8A3E;color:#fff;font-size:11px;text-transform:uppercase}.mono{font-family:monospace;font-weight:700}

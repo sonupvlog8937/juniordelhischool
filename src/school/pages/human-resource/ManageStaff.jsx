@@ -413,9 +413,9 @@ export default function ManageStaff() {
         <head>
           <title>Staff List</title>
           <style>
-            @page { size: A4 landscape; margin: 10mm; }
+            @page { size: A4 landscape; margin: 8mm; }
             body { font-family: 'Segoe UI', Arial, sans-serif; color: #111827; margin: 0; padding: 12px; }
-            ${getSchoolPrintHeaderCss()}
+            ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
             table { width: 100%; border-collapse: collapse; font-size: 11px; }
             th, td { border: 1px solid #cbd5e1; padding: 6px 7px; }
             th { background: #0B8A3E; color: #fff; font-weight: 700; text-align: left; }
@@ -512,8 +512,8 @@ export default function ManageStaff() {
         <head>
           <title>Experience Certificate - ${escHtml(d.name || "")}</title>
           <style>
-            @page { size: A4 portrait; margin: 18mm; }
-            body { font-family: Georgia, serif; color: #111827; padding: 30px; border: 4px double #0B8A3E; min-height: 92vh; box-sizing: border-box; }
+            @page { size: A4 portrait; margin: 10mm; }
+            body { font-family: Georgia, serif; color: #111827; padding: 20px 24px; border: 4px double #0B8A3E; min-height: auto; box-sizing: border-box; }
             ${getSchoolPrintHeaderCss()}
             .cert-title { text-align: center; font-size: 20px; font-weight: bold; text-decoration: underline; margin: 18px 0 28px; letter-spacing: 1px; color: #0f172a; }
             .content { font-size: 15px; line-height: 1.9; text-align: justify; margin-bottom: 50px; }

@@ -294,7 +294,7 @@ export default function AssignmentDetail({ theme, assignmentId, optionList, onBa
     </tr>`).join("");
     w.document.write(`<!doctype html><html><head><title>${escapeHtml(data.title)} - Test Links</title><style>
       body{font-family:'Segoe UI',Arial,sans-serif;font-size:12px;color:#0f172a;margin:20px}
-      ${getSchoolPrintHeaderCss()}
+      ${getSchoolPrintHeaderCss({ page: "A4 portrait", margin: "8mm" })}
       p.meta-line{margin:0 0 12px;color:#334155;text-align:center}
       table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px;text-align:center}th{background:#0B8A3E;color:#fff;font-size:11px;text-transform:uppercase}
     </style></head><body>

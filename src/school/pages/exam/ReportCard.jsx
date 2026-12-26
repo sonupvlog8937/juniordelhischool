@@ -96,6 +96,10 @@ const printStyles = {
     ".report-print-root, .report-print-root *": { visibility: "visible !important" },
     "*": { WebkitPrintColorAdjust: "exact", printColorAdjust: "exact" },
     ".rc-page": {
+      width: "100% !important",
+      maxWidth: "100% !important",
+      boxSizing: "border-box !important",
+      overflow: "hidden !important",
       pageBreakAfter: "always",
       breakAfter: "page",
       pageBreakInside: "avoid",

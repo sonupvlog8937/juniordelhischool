@@ -555,9 +555,9 @@ export default function MarksMultiSubject() {
   <meta charset="utf-8" />
   <title>Marks - ${escHtml(filters.examType)}</title>
   <style>
-    @page { size: A4 landscape; margin: 12mm; }
+    @page { size: A4 landscape; margin: 8mm; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; }
-    ${getSchoolPrintHeaderCss()}
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
     .meta { text-align: right; font-size: 10px; color: #475569; margin-bottom: 6px; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; }
     th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: center; }

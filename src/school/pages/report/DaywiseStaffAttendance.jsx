@@ -222,7 +222,7 @@ export default function DaywiseStaffAttendance() {
         <head>
           <title>Daywise Staff Attendance Report</title>
           <style>
-    ${getSchoolPrintHeaderCss()}
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
             body {
               font-family: Arial, Helvetica, sans-serif;
               margin: 24px;

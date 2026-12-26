@@ -254,8 +254,7 @@ export default function StudentAttendance() {
         <head>
           <title>Student Attendance Report</title>
           <style>
-    ${getSchoolPrintHeaderCss()}
-            @page { size: landscape; margin: 10mm; }
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
             body {
               font-family: Arial, Helvetica, sans-serif;
               margin: 18px;

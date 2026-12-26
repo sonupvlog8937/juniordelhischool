@@ -234,7 +234,7 @@ export default function Payroll() {
         <head>
           <title>Salary Slip - ${escapeHtml(d.name || "")}</title>
           <style>
-            @page { size: A4 portrait; margin: 14mm; }
+            @page { size: A4 portrait; margin: 8mm; }
             * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             body { font-family: 'Segoe UI', Arial, sans-serif; color: #111827; padding: 20px; margin: 0; }
             ${getSchoolPrintHeaderCss()}

@@ -21,15 +21,17 @@ const injectPrintStyles = () => {
   el.textContent = `
     @page {
       size: A4 portrait;
-      margin: 8mm 10mm;
+      margin: 8mm;
     }
     @media print {
       *,*::before,*::after { 
         box-sizing: border-box; 
       }
       html, body {
-        width: 210mm !important;
-        height: 297mm !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
         background: white !important;

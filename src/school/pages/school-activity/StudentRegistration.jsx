@@ -644,8 +644,8 @@ function StudentRegistration() {
         .signature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:auto;padding-top:45px;text-align:center}
         .signature-row span{padding-top:7px;border-top:1px solid #475569;color:#334155;font-size:10.5px;font-weight:600;line-height:1.4}
         .footer{margin-top:15px;color:#64748b;text-align:center;font-size:8.5px;letter-spacing:.15px}
-        @page{size:A4 portrait;margin:10mm}
-        @media print{body{padding:0;background:#fff}.sheet{width:100%;max-width:none;height:277mm;min-height:277mm;margin:0;padding:0}}
+        @page{size:A4 portrait;margin:8mm}
+        @media print{body{padding:0;background:#fff}.sheet{width:100% !important;max-width:100% !important;height:auto !important;min-height:auto !important;margin:0 !important;padding:8px 10px !important}}
         @media screen and (max-width:650px){body{padding:8px}.sheet{min-height:0;padding:16px}.school-header{grid-template-columns:48px 1fr 48px}.school-logo{width:42px;height:42px}.school-copy h1{font-size:16px}.details-grid{grid-template-columns:1fr;gap:0}.signature-row{padding-top:35px}}
       </style></head><body>${pages}<script>window.addEventListener("load",function(){window.focus();window.print();});</script></body></html>`);
     printWindow.document.close();

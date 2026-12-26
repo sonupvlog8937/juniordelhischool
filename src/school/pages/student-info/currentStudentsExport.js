@@ -118,13 +118,13 @@ export function printStudentList(students = [], extraCols = {}, school = null) {
   const body = students.map((s, i) => `<tr>${cols.map((c) => `<td${c.left ? ' style="text-align:left"' : ''}>${esc(c.val(s, i))}</td>`).join('')}</tr>`).join('');
 
   w.document.write(`<!doctype html><html><head><title>Student List</title><style>
-    @page{size:A4 landscape;margin:10mm 12mm}
-    body{font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;font-size:11px;margin:0;background:#fff}
-    ${getSchoolPrintHeaderCss()}
-    .meta{display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px;font-weight:700;color:#1e293b}
+    @page{size:A4 landscape;margin:8mm}
+    body{font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;font-size:10px;margin:0;background:#fff}
+    ${getSchoolPrintHeaderCss({ page: 'A4 landscape', margin: '8mm' })}
+    .meta{display:flex;justify-content:space-between;margin-bottom:6px;font-size:10.5px;font-weight:700;color:#1e293b}
     table{width:100%;border-collapse:collapse}
-    th,td{border:1px solid #cbd5e1;padding:5px 6px;text-align:center}
-    th{background:#0B8A3E;color:#fff;font-size:10px;text-transform:uppercase;font-weight:700;letter-spacing:.3px}
+    th,td{border:1px solid #cbd5e1;padding:4px 5px;text-align:center;word-break:break-word}
+    th{background:#0B8A3E;color:#fff;font-size:9.5px;text-transform:uppercase;font-weight:700;letter-spacing:.25px}
     tr:nth-child(even){background:#f8fafc}
   </style></head><body>
     ${renderSchoolPrintHeaderHtml(school, { docTitle: 'Student List' })}
@@ -195,22 +195,22 @@ export function printStudentProfiles(students = [], school = null, { showAffilia
   }).join('');
 
   w.document.write(`<!doctype html><html><head><title>Admission Details</title><style>
-    @page{size:A4 portrait;margin:10mm 12mm}
+    @page{size:A4 portrait;margin:8mm}
     body{font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#111827;margin:0;background:#fff}
-    ${getSchoolPrintHeaderCss()}
-    .page{page-break-after:always;border:1px solid #cbd5e1;border-top:4px solid #0B8A3E;border-radius:4px;padding:14px 18px 18px;margin-bottom:10px}
+    ${getSchoolPrintHeaderCss({ page: 'A4 portrait', margin: '8mm' })}
+    .page{width:100%;max-width:100%;page-break-after:always;page-break-inside:avoid;break-inside:avoid;border:1px solid #cbd5e1;border-top:4px solid #0B8A3E;border-radius:4px;padding:12px 14px 14px;margin:0 0 10px}
     .page:last-child{page-break-after:auto;margin-bottom:0}
-    table.info{width:100%;border-collapse:collapse;font-size:11.3px;margin-top:6px;border:1px solid #e2e8f0}
+    table.info{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10.6px;margin-top:4px;border:1px solid #e2e8f0}
     table.info tr:nth-child(even){background:#f8fafc}
-    table.info td{padding:5.5px 7px;vertical-align:top;border-bottom:1px solid #eef2f7}
-    table.info td.lbl{width:20%;font-weight:700;color:#0f172a;white-space:nowrap}
+    table.info td{padding:4.6px 6px;vertical-align:top;border-bottom:1px solid #eef2f7;word-break:break-word;overflow-wrap:anywhere}
+    table.info td.lbl{width:21%;font-weight:700;color:#0f172a;white-space:normal}
     table.info td.sep{width:2%;font-weight:700;text-align:center;color:#64748b}
-    table.info td.val{width:28%;color:#1e293b;font-weight:500}
-    .sigs{display:flex;justify-content:space-between;gap:24px;margin-top:58px;font-size:11.5px;font-weight:700;text-align:center}
-    .sig-item{flex:1;max-width:190px}
-    .sig-line{border-top:1.5px solid #334155;padding-top:6px;color:#0f172a}
-    .sigs span{font-weight:600;font-size:10px;color:#475569}
-    @media print { .page{border:1px solid #cbd5e1;border-top:4px solid #0B8A3E;} }
+    table.info td.val{width:27%;color:#1e293b;font-weight:500}
+    .sigs{display:flex;justify-content:space-between;gap:20px;margin-top:42px;font-size:11px;font-weight:700;text-align:center}
+    .sig-item{flex:1;max-width:180px}
+    .sig-line{border-top:1.5px solid #334155;padding-top:5px;color:#0f172a}
+    .sigs span{font-weight:600;font-size:9.5px;color:#475569}
+    @media print { .page{width:100% !important;max-width:100% !important;margin:0 !important;border:1px solid #cbd5e1;border-top:4px solid #0B8A3E;} }
   </style></head><body>${pages}<script>window.onload=function(){window.print();}</script></body></html>`);
   w.document.close();
   return true;

@@ -212,9 +212,9 @@ export default function DailyMonthlyReport() {
   <meta charset="utf-8" />
   <title>Daily/Monthly Accounts Report</title>
   <style>
-    @page { size: A4 landscape; margin: 10mm; }
+    @page { size: A4 landscape; margin: 8mm; }
     body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #111827; margin: 0; padding: 0; }
-    ${getSchoolPrintHeaderCss()}
+    ${getSchoolPrintHeaderCss({ page: "A4 landscape", margin: "8mm" })}
     .meta-bar { display: flex; justify-content: flex-end; font-size: 11px; color: #4b5563; margin-bottom: 8px; font-weight: 600; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; }
     th, td { border: 1px solid #cbd5e1; padding: 6px 7px; text-align: left; }

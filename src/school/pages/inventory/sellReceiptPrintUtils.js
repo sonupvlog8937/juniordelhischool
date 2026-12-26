@@ -242,10 +242,10 @@ export function printDualReceipt(record, school = {}) {
   };
 
   const styles = `
-    @page { size: A4 landscape; margin: 8mm; }
+    @page { size: A4 landscape; margin: 6mm; }
     body { margin: 0; font-family: Arial, sans-serif; color: #111827; background: #fff; }
-    .dual-wrap { display: flex; width: 100%; min-height: 190mm; }
-    .copy-col { width: 50%; padding: 8px 16px; }
+    .dual-wrap { display: flex; width: 100%; min-height: auto; }
+    .copy-col { width: 50%; padding: 4px 10px; }
     .copy-col:first-child { border-right: 1.5px dashed #9ca3af; }
     .sch-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #111827; padding-bottom: 8px; margin-bottom: 8px; gap: 8px; }
     .sch-logo { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; flex-shrink: 0; }
@@ -487,9 +487,9 @@ export function printFullInvoice(record, school = {}) {
     </div>`;
 
   const styles = `
-    @page { size: A4 portrait; margin: 12mm; }
+    @page { size: A4 portrait; margin: 8mm; }
     body { margin: 0; font-family: Arial, sans-serif; color: #111827; background: #fff; }
-    .inv-wrap { max-width: 780px; margin: 0 auto; padding: 6px 12px; }
+    .inv-wrap { width: 100%; max-width: 100%; margin: 0 auto; padding: 0; }
     .inv-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #1f2937; padding-bottom: 10px; margin-bottom: 10px; gap: 12px; }
     .inv-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 50%; flex-shrink: 0; }
     .inv-logo-sp { width: 64px; flex-shrink: 0; }
@@ -582,10 +582,10 @@ export function printDeliveryChallan(record, school = {}) {
   };
 
   const styles = `
-    @page { size: A4 landscape; margin: 8mm; }
+    @page { size: A4 landscape; margin: 6mm; }
     body { margin: 0; font-family: Arial, sans-serif; color: #111827; background: #fff; }
-    .dual-wrap { display: flex; width: 100%; min-height: 190mm; }
-    .copy-col { width: 50%; padding: 8px 16px; }
+    .dual-wrap { display: flex; width: 100%; min-height: auto; }
+    .copy-col { width: 50%; padding: 4px 10px; }
     .copy-col:first-child { border-right: 1.5px dashed #9ca3af; }
     .sch-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #111827; padding-bottom: 8px; margin-bottom: 8px; gap: 8px; }
     .sch-logo { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; flex-shrink: 0; }
