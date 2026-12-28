@@ -16,12 +16,12 @@ export const SCHOOL_INFO = {
   secondaryPhoneDisplay: '+91 74887 71539',
   secondaryPhoneLink: 'tel:+917488771539',
   phonesCombined: '93049 93724 / 74887 71539',
-  whatsappNumber: '917488771639',
-  whatsappLink: `https://wa.me/917488771639?text=${encodeURIComponent(
+  whatsappNumber: '917488771539',
+  whatsappLink: `https://wa.me/917488771539?text=${encodeURIComponent(
     'Namaste! Main Junior Delhi School, Paibigha (Gaya) ke Admission 2027-28, Hostel Facilities aur fees ke baare me jaankari lena chahta/chahti hoon. Kripya details share karein.\n\nHello! I would like to enquire about Admission 2027-28, Hostel Facilities, and fee structure at Junior Delhi School, Paibigha (Gaya).'
   )}`,
-  email: 'paibigha@juniordelhischool.com',
-  emailLink: 'mailto:paibigha@juniordelhischool.com',
+  email: 'jdspaibigha@gmail.com',
+  emailLink: 'mailto:jdspaibigha@gmail.com',
   timings: 'Mon – Sat · 8:30 AM – 2:00 PM',
   established: 'Grand Opening · 16 Jan 2026',
   session: '2027–28',
