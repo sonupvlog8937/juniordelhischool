@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyWalletView from "./MyWalletView";
 import {
   Alert, Box, Button, Card, Chip, CircularProgress, InputAdornment,
   Link as MuiLink, MenuItem, Snackbar, Stack, Table, TableBody, TableCell, TableContainer,
@@ -68,7 +70,7 @@ const initialFilters = (session = "") => ({
   from: "", to: "", session, type: "", purpose: "", paymentMethod: "", search: "",
 });
 
-export default function Transactions() {
+function AdminTransactions() {
   const dispatch = useDispatch();
   const {
     transactionReport, transactionSummary, sessions, defaultSession, loadingReport, error, success,
@@ -298,4 +300,22 @@ export default function Transactions() {
       </Box>
     </ThemeProvider>
   );
+}
+
+export default function Transactions() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+
+  if (isStudentOrParent) {
+    return <MyWalletView />;
+  }
+  return <AdminTransactions />;
 }

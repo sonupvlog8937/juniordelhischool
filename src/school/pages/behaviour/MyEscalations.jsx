@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyBehaviourTicketsView from "./MyBehaviourTicketsView";
 import { useDispatch, useSelector } from "react-redux";
 import {
   clearBehaviourNotice,
@@ -353,7 +355,7 @@ const DetailRow = ({ label, children }) => (
   </Box>
 );
 
-export default function MyEscalations() {
+function StaffMyEscalations() {
   const dispatch = useDispatch();
   const { myEscalationsList, myEscalationsLoading, error, success } = useSelector(
     (state) => state.behaviour
@@ -558,4 +560,22 @@ export default function MyEscalations() {
       <Notice error={error} success={success} onClose={() => dispatch(clearBehaviourNotice())} />
     </Box>
   );
+}
+
+export default function MyEscalations() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+
+  if (isStudentOrParent) {
+    return <MyBehaviourTicketsView />;
+  }
+  return <StaffMyEscalations />;
 }

@@ -1,54 +1,47 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  Alert, Box, Button, CircularProgress, Dialog, DialogActions, DialogContent,
-  DialogTitle, IconButton, InputAdornment, MenuItem, Snackbar, Stack, TextField, Typography,
+  Alert,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  CircularProgress,
+  Grid,
+  IconButton,
+  InputAdornment,
+  Snackbar,
+  Stack,
+  TextField,
+  Tooltip,
+  Typography,
 } from "@mui/material";
 import {
-  Close as CloseIcon,
+  AccessTime as ClockIcon,
+  BadgeOutlined as StaffIcon,
+  GroupsOutlined as GroupsIcon,
   InboxOutlined as InboxIcon,
+  Refresh as RefreshIcon,
   Search as SearchIcon,
   Videocam as VideoIcon,
 } from "@mui/icons-material";
 import { useDispatch, useSelector } from "react-redux";
 import {
   clearOnlineClassNotice,
-  createOnlineClass,
-  fetchCourseOptions,
+  clearSessionDetails,
+  fetchLiveSessionDetails,
   fetchOnlineClass,
+  prepareClassroomSession,
 } from "../../../state/onlineClassSlice";
+import BroadcastRoomView from "./BroadcastRoomView";
 
-const ACCENT = "#7c3aed";
+const ACCENT = "#ef5a29";
+const INDIGO = "#4f46e5";
+const INK = "#1e293b";
+const MUTED = "#64748b";
+const RADIUS = "3px";
 const RESOURCE = "my-classrooms";
-const RADIUS = "4px";
 
-// Har card ko alag colour milta hai
-const PALETTE = [
-  { main: "#2563eb", soft: "#eff6ff" },
-  { main: "#7c3aed", soft: "#f5f3ff" },
-  { main: "#059669", soft: "#ecfdf5" },
-  { main: "#db2777", soft: "#fdf2f8" },
-  { main: "#0284c7", soft: "#ecfeff" },
-  { main: "#0891b2", soft: "#ecfeff" },
-];
-
-const fieldSx = {
-  "& .MuiOutlinedInput-root": {
-    borderRadius: RADIUS,
-    fontSize: "12.5px",
-    backgroundColor: "#fff",
-    "&.Mui-focused fieldset": { borderColor: ACCENT },
-  },
-};
-
-const buttonSx = {
-  textTransform: "none",
-  fontSize: "12px",
-  fontWeight: 600,
-  borderRadius: RADIUS,
-  boxShadow: "none",
-};
-
-// Local date (toISOString UTC date deta hai, India me subah galat aa sakta hai)
 const getTodayISO = () => {
   const d = new Date();
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -62,360 +55,438 @@ const formatCardDate = (isoDate) => {
   return d.toLocaleDateString("en-GB", { weekday: "short", day: "2-digit", month: "short" });
 };
 
+const formatDisplayDate = (isoDate) => {
+  if (!isoDate) return "";
+  const d = new Date(`${isoDate}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return isoDate;
+  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+};
+
+const formatTimeShort = (value) => {
+  if (!value) return "-";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "-";
+  return d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true }).toLowerCase();
+};
+
 export default function MyClassrooms() {
   const dispatch = useDispatch();
   const {
     recordsByResource = {},
-    options = { subjects: [], coordinators: [] },
+    myClassroomScheduled = [],
+    preparingClassroom = false,
     loading = false,
-    saving = false,
     error = null,
     success = null,
   } = useSelector((state) => state.onlineClass || {});
 
-  const classrooms = recordsByResource[RESOURCE] || [];
-  const subjects = options.subjects || [];
-  const coordinators = options.coordinators || [];
+  const classrooms = useMemo(() => recordsByResource[RESOURCE] || [], [recordsByResource]);
 
   const [selectedDate, setSelectedDate] = useState(getTodayISO());
   const [showAllDates, setShowAllDates] = useState(false);
   const [search, setSearch] = useState("");
-  const [startTarget, setStartTarget] = useState(null);
-  const [meetingLink, setMeetingLink] = useState("");
-  const [subjectId, setSubjectId] = useState("");
-  const [coordinatorId, setCoordinatorId] = useState("");
-  const [durationMins, setDurationMins] = useState(45);
+  const [activeRoomId, setActiveRoomId] = useState("");
+  const [startingKey, setStartingKey] = useState("");
 
-  useEffect(() => {
-    dispatch(fetchOnlineClass(RESOURCE));
-    dispatch(fetchCourseOptions());
-  }, [dispatch]);
-
-  const filteredClassrooms = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return classrooms;
-    return classrooms.filter((item) =>
-      `${item.title || ""} ${item.className || ""}`.toLowerCase().includes(q)
-    );
-  }, [classrooms, search]);
-
-  const closeDialog = () => !saving && setStartTarget(null);
-  const clearNotice = () => dispatch(clearOnlineClassNotice());
-
-  const openStartDialog = (classroom) => {
-    setStartTarget(classroom);
-    setMeetingLink(classroom.activeSession?.data?.meetingLink || "https://meet.google.com/");
-    setSubjectId(subjects[0]?._id || "");
-    setCoordinatorId(coordinators[0]?._id || "");
-    setDurationMins(45);
-  };
-
-  const handleLaunchClass = async (e) => {
-    e.preventDefault();
-    if (!startTarget) return;
-
-    const now = new Date();
-    const startDate = selectedDate
-      ? new Date(`${selectedDate}T${now.toTimeString().slice(0, 5)}`)
-      : now;
-    const endDate = new Date(startDate.getTime() + (Number(durationMins) || 45) * 60000);
-    const subject = subjects.find((s) => s._id === subjectId);
-    const coordinator = coordinators.find((c) => c._id === coordinatorId);
-
-    const result = await dispatch(
-      createOnlineClass({
-        resource: "live-class",
-        data: {
-          meetingName: startTarget.title,
-          classType: "External link (Zoom / Google Meet)",
-          meetingLink: meetingLink.trim() || "https://meet.google.com/",
-          startDateTime: startDate.toISOString(),
-          endDateTime: endDate.toISOString(),
-          coordinatorIds: coordinatorId ? [coordinatorId] : ["default"],
-          coordinatorNames: coordinator ? [coordinator.name || coordinator.label] : ["Teacher"],
-          classId: startTarget.classId,
-          className: startTarget.className,
-          subjectId: subjectId || "default",
-          subjectName: subject?.subject_name || "General",
-          sectionIds: startTarget.sectionId ? [startTarget.sectionId] : ["default"],
-          sectionNames: startTarget.sectionName ? [startTarget.sectionName] : [],
-          isActive: true,
-          status: "Active",
+  const loadData = useCallback(() => {
+    dispatch(
+      fetchOnlineClass({
+        resource: RESOURCE,
+        params: {
+          date: selectedDate,
+          showAllDates: showAllDates ? "true" : "false",
+          ...(search.trim() ? { search: search.trim() } : {}),
         },
       })
     );
+  }, [dispatch, selectedDate, showAllDates, search]);
 
-    if (!result.error) {
-      setStartTarget(null);
-      dispatch(fetchOnlineClass(RESOURCE));
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleStartClass = async (classroom) => {
+    setStartingKey(classroom._id);
+    const result = await dispatch(
+      prepareClassroomSession({
+        classId: classroom.classId,
+        className: classroom.className,
+        sectionId: classroom.sectionId || "",
+        sectionName: classroom.sectionName || "",
+        date: selectedDate,
+      })
+    );
+    setStartingKey("");
+
+    if (!result.error && result.payload?._id) {
+      const sessionId = String(result.payload._id);
+      setActiveRoomId(sessionId);
+      dispatch(fetchLiveSessionDetails(sessionId));
     }
   };
+
+  const handleOpenScheduled = (sessionId) => {
+    setActiveRoomId(sessionId);
+    dispatch(fetchLiveSessionDetails(sessionId));
+  };
+
+  const handleBack = () => {
+    setActiveRoomId("");
+    dispatch(clearSessionDetails());
+    loadData();
+  };
+
+  if (activeRoomId) {
+    return <BroadcastRoomView sessionId={activeRoomId} onBack={handleBack} />;
+  }
 
   const dateLabel = showAllDates ? "All Dates" : formatCardDate(selectedDate);
 
   return (
     <Box sx={{ p: { xs: 1.5, md: 2.5 }, bgcolor: "#f4f6fb", minHeight: "calc(100vh - 64px)" }}>
-      {/* Colourful header */}
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
+      <Card
+        elevation={0}
         sx={{
-          p: 2,
-          mb: 1.5,
-          borderRadius: RADIUS,
-          color: "#fff",
-          background: "linear-gradient(100deg, #4f46e5, #7c3aed 55%, #db2777)",
+          borderRadius: "4px",
+          border: "1px solid #e2e8f0",
+          boxShadow: "0 1px 3px rgba(15, 23, 42, 0.05)",
+          overflow: "hidden",
         }}
       >
-        <Box>
-          <Typography sx={{ fontSize: "15px", fontWeight: 700 }}>My Classrooms</Typography>
-          <Typography sx={{ fontSize: "12px", opacity: 0.9 }}>
-            Classroom choose karke class start karein
-          </Typography>
-        </Box>
-        <Box sx={{ textAlign: "right" }}>
-          <Typography sx={{ fontSize: "18px", fontWeight: 700 }}>{filteredClassrooms.length}</Typography>
-          <Typography sx={{ fontSize: "11px", opacity: 0.9 }}>Classrooms</Typography>
-        </Box>
-      </Stack>
-
-      {/* Filters */}
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        spacing={1}
-        sx={{ p: 1.25, mb: 1.5, bgcolor: "#fff", border: "1px solid #e2e8f0", borderRadius: RADIUS }}
-      >
-        <Stack direction="row" spacing={1}>
-          <TextField
-            size="small"
-            type="date"
-            value={selectedDate}
-            inputProps={{ "aria-label": "Class date" }}
-            onChange={(e) => {
-              setSelectedDate(e.target.value);
-              setShowAllDates(false);
-            }}
-            sx={{ ...fieldSx, width: 160 }}
-          />
-          <Button
-            variant={showAllDates ? "contained" : "outlined"}
-            onClick={() => setShowAllDates((prev) => !prev)}
-            sx={{
-              ...buttonSx,
-              borderColor: "#4f46e5",
-              color: showAllDates ? "#fff" : "#4f46e5",
-              bgcolor: showAllDates ? "#4f46e5" : "#eef2ff",
-              "&:hover": {
-                bgcolor: showAllDates ? "#4338ca" : "#e0e7ff",
-                borderColor: "#4338ca",
-                boxShadow: "none",
-              },
-            }}
+        <Box sx={{ height: 3, background: `linear-gradient(90deg, ${ACCENT}, ${INDIGO}, #059669)` }} />
+        <CardContent sx={{ p: { xs: 2, md: 2.5 } }}>
+          {/* Header */}
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            spacing={1.5}
+            sx={{ mb: 2 }}
           >
-            Show all dates
-          </Button>
-        </Stack>
-        <TextField
-          size="small"
-          placeholder="Find a classroom"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          sx={{ ...fieldSx, width: { xs: "100%", sm: 250 } }}
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ fontSize: 17, color: "#db2777" }} />
-              </InputAdornment>
-            ),
-          }}
-        />
-      </Stack>
+            <Box>
+              <Typography sx={{ fontSize: "15px", fontWeight: 800, color: ACCENT, letterSpacing: "0.3px" }}>
+                MY CLASSROOMS
+              </Typography>
+              <Typography sx={{ fontSize: "11.5px", color: MUTED }}>
+                Launch daily class broadcasts or open scheduled online sessions
+              </Typography>
+            </Box>
+            <Tooltip title="Refresh">
+              <span>
+                <IconButton
+                  size="small"
+                  onClick={loadData}
+                  disabled={loading}
+                  aria-label="Refresh"
+                  sx={{ borderRadius: RADIUS, border: "1px solid #e2e8f0", color: MUTED }}
+                >
+                  <RefreshIcon sx={{ fontSize: 17 }} />
+                </IconButton>
+              </span>
+            </Tooltip>
+          </Stack>
 
-      {/* Classroom cards */}
-      {loading ? (
-        <Box sx={{ py: 8, display: "grid", placeItems: "center" }}>
-          <CircularProgress size={28} sx={{ color: ACCENT }} />
-        </Box>
-      ) : filteredClassrooms.length === 0 ? (
-        <Stack alignItems="center" spacing={1} sx={{ py: 8, color: "#64748b" }}>
-          <InboxIcon sx={{ fontSize: 40, color: "#a5b4fc" }} />
-          <Typography sx={{ fontSize: "12.5px" }}>
-            {search ? "No match. Search badal kar dekhein." : "No classrooms found"}
-          </Typography>
-        </Stack>
-      ) : (
-        <Box
-          sx={{
-            display: "grid",
-            gap: 1.5,
-            gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))",
-          }}
-        >
-          {filteredClassrooms.map((classroom, index) => {
-            const color = PALETTE[index % PALETTE.length];
-            return (
-              <Box
-                key={classroom._id}
+          {/* Filters */}
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            justifyContent="space-between"
+            alignItems={{ xs: "stretch", sm: "center" }}
+            spacing={1.25}
+            sx={{ mb: 2.5 }}
+          >
+            <Stack direction="row" spacing={1} alignItems="center">
+              <TextField
+                size="small"
+                type="date"
+                value={selectedDate}
+                inputProps={{ "aria-label": "Class date" }}
+                onChange={(e) => {
+                  setSelectedDate(e.target.value);
+                  setShowAllDates(false);
+                }}
                 sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  p: 1.5,
-                  bgcolor: color.soft,
-                  border: `1px solid ${color.main}33`,
-                  borderTop: `3px solid ${color.main}`,
+                  width: 170,
+                  "& .MuiOutlinedInput-root": { borderRadius: RADIUS, fontSize: "12.5px", bgcolor: "#fff" },
+                }}
+              />
+              <Button
+                variant={showAllDates ? "contained" : "outlined"}
+                onClick={() => setShowAllDates((prev) => !prev)}
+                sx={{
+                  textTransform: "none",
+                  fontSize: "12px",
+                  fontWeight: 600,
                   borderRadius: RADIUS,
-                  transition: "transform .18s, box-shadow .18s",
-                  "&:hover": { transform: "translateY(-2px)", boxShadow: `0 6px 14px ${color.main}26` },
-                  "@media (prefers-reduced-motion: reduce)": { transition: "none" },
+                  boxShadow: "none",
+                  borderColor: showAllDates ? INDIGO : "#cbd5e1",
+                  bgcolor: showAllDates ? INDIGO : "#fff",
+                  color: showAllDates ? "#fff" : "#475569",
+                  "&:hover": {
+                    borderColor: INDIGO,
+                    bgcolor: showAllDates ? "#4338ca" : "#eef2ff",
+                  },
                 }}
               >
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
-                  <Box
-                    sx={{
-                      width: 32, height: 32, flexShrink: 0, display: "grid", placeItems: "center",
-                      bgcolor: color.main, borderRadius: RADIUS,
-                    }}
-                  >
-                    <VideoIcon sx={{ fontSize: 18, color: "#fff" }} />
-                  </Box>
-                  <Box sx={{ minWidth: 0 }}>
-                    <Typography noWrap title={classroom.title} sx={{ fontSize: "12.5px", fontWeight: 700, color: "#1e293b" }}>
-                      {classroom.title}
-                    </Typography>
-                    <Typography noWrap sx={{ fontSize: "11.5px", color: "#475569" }}>
-                      {classroom.className}
-                    </Typography>
-                  </Box>
-                </Stack>
-                <Typography sx={{ fontSize: "11px", fontWeight: 600, color: color.main, mb: 1 }}>
-                  {dateLabel}
-                </Typography>
-                <Button
-                  fullWidth
-                  size="small"
-                  variant="contained"
-                  onClick={() => openStartDialog(classroom)}
-                  sx={{
-                    ...buttonSx,
-                    mt: "auto",
-                    bgcolor: color.main,
-                    "&:hover": { bgcolor: color.main, filter: "brightness(.9)", boxShadow: "none" },
-                  }}
-                >
-                  Start Class
-                </Button>
-              </Box>
-            );
-          })}
-        </Box>
-      )}
-
-      {/* Start class dialog */}
-      <Dialog
-        open={Boolean(startTarget)}
-        onClose={closeDialog}
-        maxWidth="xs"
-        fullWidth
-        PaperProps={{ sx: { borderRadius: RADIUS } }}
-      >
-        <form onSubmit={handleLaunchClass}>
-          <DialogTitle
-            sx={{
-              display: "flex", alignItems: "center", justifyContent: "space-between",
-              py: 1.25, mb: 2, fontSize: "14px", fontWeight: 700, color: "#fff",
-              background: "linear-gradient(100deg, #4f46e5, #db2777)",
-            }}
-          >
-            Start {startTarget?.title}
-            <IconButton size="small" aria-label="Close" onClick={closeDialog} sx={{ color: "#fff" }}>
-              <CloseIcon fontSize="small" />
-            </IconButton>
-          </DialogTitle>
-
-          <DialogContent>
-            <Stack spacing={2} sx={{ pt: 1 }}>
-              <TextField
-                select fullWidth size="small" label="Subject" sx={fieldSx}
-                value={subjectId} onChange={(e) => setSubjectId(e.target.value)}
-                SelectProps={{ displayEmpty: true }} InputLabelProps={{ shrink: true }}
-              >
-                <MenuItem value="">General</MenuItem>
-                {subjects.map((s) => (
-                  <MenuItem key={s._id} value={s._id}>{s.subject_name}</MenuItem>
-                ))}
-              </TextField>
-
-              <TextField
-                select fullWidth size="small" label="Coordinator" sx={fieldSx}
-                value={coordinatorId} onChange={(e) => setCoordinatorId(e.target.value)}
-                SelectProps={{ displayEmpty: true }} InputLabelProps={{ shrink: true }}
-              >
-                <MenuItem value="">Default Teacher</MenuItem>
-                {coordinators.map((c) => (
-                  <MenuItem key={c._id} value={c._id}>{c.label}</MenuItem>
-                ))}
-              </TextField>
-
-              <TextField
-                fullWidth size="small" label="Meeting Link" sx={fieldSx}
-                value={meetingLink} onChange={(e) => setMeetingLink(e.target.value)}
-                placeholder="https://meet.google.com/..."
-              />
-
-              {/* Quick duration buttons */}
-              <Stack direction="row" spacing={0.75}>
-                {[30, 45, 60, 90].map((mins) => (
-                  <Button
-                    key={mins}
-                    fullWidth
-                    size="small"
-                    variant={Number(durationMins) === mins ? "contained" : "outlined"}
-                    onClick={() => setDurationMins(mins)}
-                    sx={buttonSx}
-                  >
-                    {mins} min
-                  </Button>
-                ))}
-              </Stack>
-
-              <TextField
-                fullWidth size="small" type="number" label="Duration (minutes)" sx={fieldSx}
-                inputProps={{ min: 10, max: 240 }}
-                value={durationMins} onChange={(e) => setDurationMins(e.target.value)}
-              />
+                Show all dates
+              </Button>
             </Stack>
-          </DialogContent>
 
-          <DialogActions sx={{ px: 3, pb: 2 }}>
-            <Button onClick={closeDialog} disabled={saving} sx={{ ...buttonSx, color: "#475569" }}>
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              variant="contained"
-              disabled={saving}
-              sx={{ ...buttonSx, backgroundImage: "linear-gradient(135deg, #7c3aed 0%, #db2777 100%)", "&:hover": { backgroundImage: "linear-gradient(135deg, #6d28d9 0%, #be185d 100%)", transform: "translateY(-1px)", boxShadow: "0 4px 12px rgba(124,58,237,0.3)" } }}
-            >
-              {saving ? "Starting..." : "Start Class"}
-            </Button>
-          </DialogActions>
-        </form>
-      </Dialog>
+            <TextField
+              size="small"
+              placeholder="Find a classroom"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              sx={{
+                width: { xs: "100%", sm: 260 },
+                "& .MuiOutlinedInput-root": { borderRadius: RADIUS, fontSize: "12.5px", bgcolor: "#fff" },
+              }}
+              InputProps={{
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <SearchIcon sx={{ fontSize: 17, color: "#94a3b8" }} />
+                  </InputAdornment>
+                ),
+              }}
+            />
+          </Stack>
+
+          {/* START A CLASS Section */}
+          <Typography
+            sx={{ fontSize: "11px", fontWeight: 800, color: MUTED, letterSpacing: "0.4px", mb: 1.25 }}
+          >
+            START A CLASS
+          </Typography>
+
+          {loading && classrooms.length === 0 ? (
+            <Box sx={{ py: 6, display: "grid", placeItems: "center" }}>
+              <CircularProgress size={26} sx={{ color: INDIGO }} />
+            </Box>
+          ) : classrooms.length === 0 ? (
+            <Stack alignItems="center" spacing={0.75} sx={{ py: 5, color: MUTED, border: "1px dashed #cbd5e1", borderRadius: RADIUS, mb: 3 }}>
+              <InboxIcon sx={{ fontSize: 36, color: "#cbd5e1" }} />
+              <Typography sx={{ fontSize: "12.5px" }}>
+                {search.trim() ? "No classrooms match your search." : "No classrooms found in the database."}
+              </Typography>
+            </Stack>
+          ) : (
+            <Grid container spacing={1.75} sx={{ mb: 3.5 }}>
+              {classrooms.map((classroom) => {
+                const isStarting = preparingClassroom && startingKey === classroom._id;
+                return (
+                  <Grid item xs={12} sm={6} md={4} lg={3} key={classroom._id}>
+                    <Card
+                      variant="outlined"
+                      sx={{
+                        height: "100%",
+                        textAlign: "center",
+                        borderRadius: "6px",
+                        borderColor: classroom.isMyClass ? "#fed7aa" : "#e2e8f0",
+                        bgcolor: "#fff",
+                        transition: "transform .18s ease, box-shadow .18s ease",
+                        "&:hover": {
+                          transform: "translateY(-2px)",
+                          boxShadow: "0 8px 20px rgba(15, 23, 42, 0.08)",
+                        },
+                      }}
+                    >
+                      <CardContent sx={{ p: 2.25, "&:last-child": { pb: 2.25 } }}>
+                        <Box
+                          sx={{
+                            width: 54,
+                            height: 54,
+                            mx: "auto",
+                            mb: 1.5,
+                            borderRadius: "50%",
+                            bgcolor: "#eff6ff",
+                            display: "grid",
+                            placeItems: "center",
+                          }}
+                        >
+                          <VideoIcon sx={{ fontSize: 28, color: "#0ea5e9" }} />
+                        </Box>
+
+                        <Stack direction="row" justifyContent="center" spacing={0.6} alignItems="center" flexWrap="wrap">
+                          <Typography sx={{ fontSize: "13.5px", fontWeight: 700, color: INK }}>
+                            {classroom.title}
+                          </Typography>
+                          {classroom.isMyClass ? (
+                            <Chip
+                              size="small"
+                              label="My Class"
+                              sx={{
+                                height: 18,
+                                fontSize: "9px",
+                                fontWeight: 800,
+                                borderRadius: RADIUS,
+                                bgcolor: "#fff7ed",
+                                color: ACCENT,
+                              }}
+                            />
+                          ) : null}
+                        </Stack>
+
+                        <Typography sx={{ fontSize: "11.5px", color: MUTED, mt: 0.35 }}>
+                          {classroom.className}
+                          {classroom.sectionName ? ` · Sec ${classroom.sectionName}` : ""}
+                        </Typography>
+
+                        <Typography
+                          sx={{
+                            fontSize: "11px",
+                            color: "#475569",
+                            mt: 0.35,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 0.4,
+                          }}
+                        >
+                          <GroupsIcon sx={{ fontSize: 13, color: "#0ea5e9" }} />
+                          {classroom.studentCount || 0} students
+                        </Typography>
+
+                        <Typography sx={{ fontSize: "11.5px", color: MUTED, mt: 0.3, mb: 1.5 }}>
+                          {dateLabel}
+                        </Typography>
+
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          disabled={preparingClassroom}
+                          onClick={() => handleStartClass(classroom)}
+                          sx={{
+                            textTransform: "none",
+                            fontSize: "12px",
+                            fontWeight: 600,
+                            borderRadius: RADIUS,
+                            px: 2.25,
+                            borderColor: "#cbd5e1",
+                            color: INK,
+                            "&:hover": {
+                              borderColor: ACCENT,
+                              bgcolor: ACCENT,
+                              color: "#fff",
+                            },
+                          }}
+                        >
+                          {isStarting ? "Opening..." : classroom.activeSession ? "Resume Class" : "Start Class"}
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                );
+              })}
+            </Grid>
+          )}
+
+          {/* SCHEDULED CLASSES Section */}
+          <Typography
+            sx={{ fontSize: "11px", fontWeight: 800, color: MUTED, letterSpacing: "0.4px", mb: 1.25 }}
+          >
+            SCHEDULED CLASSES
+          </Typography>
+
+          {myClassroomScheduled.length === 0 ? (
+            <Stack alignItems="center" spacing={0.75} sx={{ py: 5, color: MUTED }}>
+              <InboxIcon sx={{ fontSize: 40, color: "#cbd5e1" }} />
+              <Typography sx={{ fontSize: "12.5px" }}>
+                {showAllDates
+                  ? "No scheduled classrooms found."
+                  : `No classrooms on ${formatDisplayDate(selectedDate)}.`}
+              </Typography>
+            </Stack>
+          ) : (
+            <Grid container spacing={1.5}>
+              {myClassroomScheduled.map((record) => {
+                const d = record.data || {};
+                const state = record.sessionState || {};
+                const borderColor = state.isLiveNow
+                  ? "#ef4444"
+                  : state.isExpired
+                    ? "#94a3b8"
+                    : INDIGO;
+                const badgeText = state.isLiveNow ? "LIVE" : state.isExpired ? "EXPIRED" : "SCHEDULED";
+                return (
+                  <Grid item xs={12} sm={6} md={4} key={record._id}>
+                    <Card
+                      variant="outlined"
+                      onClick={() => handleOpenScheduled(record._id)}
+                      sx={{
+                        cursor: "pointer",
+                        borderRadius: "6px",
+                        borderColor: "#e2e8f0",
+                        borderLeft: `4px solid ${borderColor}`,
+                        transition: "transform .18s ease, box-shadow .18s ease",
+                        "&:hover": {
+                          transform: "translateY(-2px)",
+                          boxShadow: "0 6px 16px rgba(15, 23, 42, 0.08)",
+                        },
+                      }}
+                    >
+                      <CardContent sx={{ p: 1.75, "&:last-child": { pb: 1.75 } }}>
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
+                          <Chip
+                            size="small"
+                            label={badgeText}
+                            sx={{
+                              height: 19,
+                              fontSize: "9.5px",
+                              fontWeight: 800,
+                              borderRadius: RADIUS,
+                              bgcolor: state.isLiveNow ? "#fee2e2" : state.isExpired ? "#f1f5f9" : "#eef2ff",
+                              color: state.isLiveNow ? "#dc2626" : state.isExpired ? MUTED : INDIGO,
+                            }}
+                          />
+                          <Typography sx={{ fontSize: "10.5px", color: MUTED }}>
+                            {formatDisplayDate(String(d.startDateTime || "").slice(0, 10))}
+                          </Typography>
+                        </Stack>
+                        <Typography sx={{ fontSize: "13.5px", fontWeight: 700, color: INK }}>
+                          {d.meetingName || "-"}
+                        </Typography>
+                        <Typography sx={{ fontSize: "11.5px", color: MUTED, mt: 0.2 }}>
+                          {[d.className, d.sectionNames?.join(", "), d.subjectName].filter(Boolean).join(" · ")}
+                        </Typography>
+                        <Stack direction="row" spacing={1.5} sx={{ mt: 0.9, color: MUTED }}>
+                          <Stack direction="row" spacing={0.4} alignItems="center">
+                            <ClockIcon sx={{ fontSize: 13 }} />
+                            <Typography sx={{ fontSize: "11px" }}>
+                              {formatTimeShort(d.startDateTime)} - {formatTimeShort(d.endDateTime)}
+                            </Typography>
+                          </Stack>
+                          <Stack direction="row" spacing={0.4} alignItems="center">
+                            <StaffIcon sx={{ fontSize: 13 }} />
+                            <Typography noWrap sx={{ fontSize: "11px" }}>
+                              {(d.coordinatorNames || [])[0] || "Teacher"}
+                            </Typography>
+                          </Stack>
+                        </Stack>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                );
+              })}
+            </Grid>
+          )}
+        </CardContent>
+      </Card>
 
       {[
-        { severity: "error", message: error, duration: 4000 },
-        { severity: "success", message: success, duration: 3000 },
-      ].map(({ severity, message, duration }) => (
+        ["error", error, 4000],
+        ["success", success, 3000],
+      ].map(([severity, message, duration]) => (
         <Snackbar
           key={severity}
           open={Boolean(message)}
           autoHideDuration={duration}
-          onClose={clearNotice}
+          onClose={() => dispatch(clearOnlineClassNotice())}
           anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         >
-          <Alert severity={severity} variant="filled" onClose={clearNotice} sx={{ borderRadius: RADIUS }}>
+          <Alert
+            severity={severity}
+            onClose={() => dispatch(clearOnlineClassNotice())}
+            variant="filled"
+            sx={{ borderRadius: RADIUS, fontSize: "12.5px" }}
+          >
             {message}
           </Alert>
         </Snackbar>

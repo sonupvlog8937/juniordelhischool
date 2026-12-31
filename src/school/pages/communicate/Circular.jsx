@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyNotificationsView from "./MyNotificationsView";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
@@ -176,7 +178,7 @@ const StatBox = ({ icon, label, value, color }) => (
   </Stack>
 );
 
-export default function Circular() {
+function AdminCircular() {
   useDocumentTitle("Circular");
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -635,4 +637,22 @@ export default function Circular() {
       </Snackbar>
     </CommunicateShell>
   );
+}
+
+export default function Circular() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+
+  if (isStudentOrParent) {
+    return <MyNotificationsView />;
+  }
+  return <AdminCircular />;
 }

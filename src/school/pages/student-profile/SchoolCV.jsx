@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyCVView from "./MyCVView";
 import { ProfileThemeProvider, shellSx, accents } from "./shared";
 import { useDispatch, useSelector } from "react-redux";
 import { IconButton,
@@ -559,6 +561,20 @@ function SchoolCVInner() {
 }
 
 export default function SchoolCV() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+
+  if (isStudentOrParent) {
+    return <MyCVView />;
+  }
   return (
     <ProfileThemeProvider>
       <SchoolCVInner />

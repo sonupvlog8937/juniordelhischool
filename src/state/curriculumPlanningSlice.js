@@ -24,19 +24,14 @@ export const fetchCurriculumPlanning = createAsyncThunk("curriculumPlanning/fetc
 
 export const fetchCurriculumMapOptions = createAsyncThunk("curriculumPlanning/fetchMapOptions", async (_, { rejectWithValue }) => {
   try {
-    const reqConfig = config();
-    const [classesRes, sectionsRes, subjectsRes, frameworksRes] = await Promise.allSettled([
-      axios.get(`${baseUrl}/class/fetch-all`, reqConfig),
-      axios.get(`${baseUrl}/sections`, reqConfig),
-      axios.get(`${baseUrl}/subject/fetch-all`, reqConfig),
-      axios.get(`${baseUrl}/curriculum-planning/frameworks`, reqConfig),
-    ]);
+    const response = await axios.get(`${baseUrl}/curriculum-planning/options/curriculum-maps`, config());
+    const data = response.data?.data || {};
 
     return {
-      classes: classesRes.status === "fulfilled" ? classesRes.value.data?.data || [] : [],
-      sections: sectionsRes.status === "fulfilled" ? sectionsRes.value.data?.data || [] : [],
-      subjects: subjectsRes.status === "fulfilled" ? subjectsRes.value.data?.data || [] : [],
-      frameworks: frameworksRes.status === "fulfilled" ? frameworksRes.value.data?.data || [] : [],
+      classes: data.classes || [],
+      sections: data.sections || [],
+      subjects: data.subjects || [],
+      frameworks: data.frameworks || [],
     };
   } catch (error) {
     return rejectWithValue(error.response?.data?.message || "Unable to load curriculum map options");

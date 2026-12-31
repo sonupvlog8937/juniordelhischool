@@ -84,6 +84,10 @@ export const saveCoScholasticMarksBulk = createAsyncThunk("exam/coScholasticMark
   try { return (await axios.post(`${baseUrl}/exam/co-scholastic-marks/bulk`, data, config())).data; }
   catch (error) { return rejectWithValue(error.response?.data?.message || "Unable to save co-scholastic marks"); }
 });
+export const saveApproachesToLearningBulk = createAsyncThunk("exam/approachesToLearningBulk", async (data, { rejectWithValue }) => {
+  try { return (await axios.post(`${baseUrl}/exam/approaches-to-learning/bulk`, data, config())).data; }
+  catch (error) { return rejectWithValue(error.response?.data?.message || "Unable to save IB ATL assessments"); }
+});
 export const saveSubjectRemarksBulk = createAsyncThunk("exam/subjectRemarksBulk", async (data, { rejectWithValue }) => {
   try { return (await axios.post(`${baseUrl}/exam/subject-remarks/bulk`, data, config())).data; }
   catch (error) { return rejectWithValue(error.response?.data?.message || "Unable to save remarks"); }
@@ -171,6 +175,9 @@ const slice = createSlice({
       .addCase(importExamRemarks.rejected, (state, action) => { state.error = action.payload; })
       .addCase(saveCoScholasticMarksBulk.fulfilled, (state, action) => { state.success = action.payload?.message || "Co-scholastic marks saved"; })
       .addCase(saveCoScholasticMarksBulk.rejected, (state, action) => { state.error = action.payload; })
+      .addCase(saveApproachesToLearningBulk.pending, (state) => { state.saving = true; state.error = null; state.success = null; })
+      .addCase(saveApproachesToLearningBulk.fulfilled, (state, action) => { state.saving = false; state.success = action.payload?.message || "IB ATL assessments saved"; })
+      .addCase(saveApproachesToLearningBulk.rejected, (state, action) => { state.saving = false; state.error = action.payload; })
       .addCase(promoteStructureExecute.pending, (state) => { state.saving = true; })
       .addCase(promoteStructureExecute.fulfilled, (state, action) => { state.saving = false; state.success = action.payload?.message || "Structure promoted successfully"; })
       .addCase(promoteStructureExecute.rejected, (state, action) => { state.saving = false; state.error = action.payload; })

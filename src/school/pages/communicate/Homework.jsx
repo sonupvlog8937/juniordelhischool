@@ -3,6 +3,7 @@ import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../../../context/AuthContext";
+import MyHomeworkView from "./MyHomeworkView";
 import { baseUrl } from "../../../environment";
 import {
   Alert,
@@ -434,9 +435,18 @@ function StudentHomework() {
 }
 
 export default function Homework() {
-  const { user } = useContext(AuthContext);
-  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
-  return roleUpper === "STUDENT" || roleUpper === "PARENT" ? <StudentHomework /> : <ManageHomework />;
+  const { user } = useContext(AuthContext) || {};
+  const portalUpper = String(user?.portalRole || "").trim().toUpperCase();
+  const roleUpper = String(user?.role || "").trim().toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys) ? user.rbacRoleKeys.map((k) => String(k || "").toLowerCase()) : [];
+  const isStudentOrParent =
+    portalUpper === "STUDENT" ||
+    portalUpper === "PARENT" ||
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  return isStudentOrParent ? <MyHomeworkView /> : <ManageHomework />;
 }
 
 function ManageHomework() {

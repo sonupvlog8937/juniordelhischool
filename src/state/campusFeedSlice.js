@@ -10,7 +10,7 @@ const config = () => {
 export const fetchCampusFeed = createAsyncThunk("campusFeed/fetch", async (options = {}, { rejectWithValue }) => {
   try {
     const params = new URLSearchParams();
-    ["page", "limit", "authorId", "postType"].forEach((key) => {
+    ["page", "limit", "authorId", "postType", "gradeId"].forEach((key) => {
       if (options[key] !== undefined && options[key] !== "") params.set(key, String(options[key]));
     });
     if (options.myPosts) params.set("myPosts", "true");
@@ -55,7 +55,7 @@ export const removeCampusPost = createAsyncThunk("campusFeed/remove", async (id,
 
 const slice = createSlice({
   name: "campusFeed",
-  initialState: { posts: [], trending: [], contributors: [], people: [], upcomingEvents: [], pagination: { page: 1, limit: 10, total: 0, totalPages: 0 }, loading: false, saving: false, error: null, success: null, currentRequestId: null },
+  initialState: { posts: [], trending: [], contributors: [], people: [], classes: [], upcomingEvents: [], pagination: { page: 1, limit: 10, total: 0, totalPages: 0 }, loading: false, saving: false, error: null, success: null, currentRequestId: null },
   reducers: { clearCampusFeedNotice: (state) => { state.error = null; state.success = null; } },
   extraReducers: (builder) => {
     builder.addCase(fetchCampusFeed.pending, (state, action) => { state.loading = true; state.error = null; state.currentRequestId = action.meta.requestId; })

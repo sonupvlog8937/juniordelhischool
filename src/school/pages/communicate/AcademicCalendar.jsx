@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyAcademicCalendarView from "./MyAcademicCalendarView";
 import {
   Alert,
   Box,
@@ -123,7 +125,7 @@ const EntryCard = ({ entry }) => {
   );
 };
 
-export default function AcademicCalendar() {
+function AdminAcademicCalendar() {
   useDocumentTitle("Academic Calendar");
   const dispatch = useDispatch();
   const { academicCalendarEntries, academicCalendarLoading, academicCalendarError } = useSelector((state) => state.communication);
@@ -510,4 +512,22 @@ export default function AcademicCalendar() {
       </Snackbar>
     </CommunicateShell>
   );
+}
+
+export default function AcademicCalendar() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+
+  if (isStudentOrParent) {
+    return <MyAcademicCalendarView />;
+  }
+  return <AdminAcademicCalendar />;
 }

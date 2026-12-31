@@ -2,12 +2,12 @@ import React, { useContext, useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import {
   Alert, Avatar, Box, Button, Card, CardContent, Chip, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, IconButton,
-  InputLabel, MenuItem, Pagination, Select, Skeleton, Snackbar, Stack, TextField, Tooltip, Typography,
+  InputLabel, MenuItem, OutlinedInput, Pagination, Select, Skeleton, Snackbar, Stack, TextField, Tooltip, Typography,
 } from "@mui/material";
 import { alpha, darken } from "@mui/material/styles";
 import {
-  CalendarMonth, Campaign, DeleteOutline, Description, EditOutlined, Event as EventIcon, FavoriteBorder, Favorite, Forum, Image as ImageIcon,
-  MessageOutlined, PeopleOutline, PushPin, Refresh, Send, HowToVote,
+  CalendarMonth, Campaign, DeleteOutline, Description, EditOutlined, EmojiEvents, Event as EventIcon, FavoriteBorder, Favorite, Forum,
+  Groups, Image as ImageIcon, MessageOutlined, PeopleOutline, Public, PushPin, Refresh, Send, HowToVote,
 } from "@mui/icons-material";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
@@ -68,6 +68,111 @@ const btnSx = (color) => ({
 const EmptyPanel = ({ children }) => <Typography sx={{ color: "#98a2b3", fontSize: 12, p: 1.5, textAlign: "center" }}>{children}</Typography>;
 EmptyPanel.propTypes = { children: PropTypes.node.isRequired };
 
+const VisibilityToggle = ({ value, onChange, disabled = false }) => {
+  const options = [
+    { value: "school", label: "Everyone", icon: <Public sx={{ fontSize: 14 }} /> },
+    { value: "class", label: "Specific grades", icon: <Groups sx={{ fontSize: 15 }} /> },
+  ];
+  return (
+    <Stack direction="row" alignItems="center" gap={0.8} flexWrap="wrap">
+      <Typography sx={{ fontSize: 11.5, fontWeight: 600, color: muted }}>Visible to</Typography>
+      {options.map((opt) => {
+        const active = value === opt.value;
+        return (
+          <Button
+            key={opt.value}
+            size="small"
+            disabled={disabled}
+            variant={active ? "outlined" : "text"}
+            startIcon={opt.icon}
+            onClick={() => onChange(opt.value)}
+            sx={{
+              borderRadius: "999px",
+              textTransform: "none",
+              fontSize: 11.5,
+              fontWeight: active ? 700 : 500,
+              px: 1.35,
+              py: 0.3,
+              minHeight: 28,
+              border: `1px solid ${active ? "#334155" : "#e2e8f0"}`,
+              color: active ? "#0f172a" : "#64748b",
+              bgcolor: active ? "#f1f5f9" : "#fff",
+              "&:hover": { bgcolor: "#f8fafc", borderColor: active ? "#0f172a" : "#cbd5e1" },
+            }}
+          >
+            {opt.label}
+          </Button>
+        );
+      })}
+    </Stack>
+  );
+};
+VisibilityToggle.propTypes = {
+  value: PropTypes.string.isRequired,
+  onChange: PropTypes.func.isRequired,
+  disabled: PropTypes.bool,
+};
+
+const GradeSelector = ({ classes, selectedIds, onChange, label = "Select grades" }) => {
+  const toggleGrade = (id) => {
+    if (selectedIds.includes(id)) onChange(selectedIds.filter((x) => x !== id));
+    else onChange([...selectedIds, id]);
+  };
+  return (
+    <Box sx={{ mt: 1, p: 1.1, borderRadius: R, bgcolor: "#f8fafc", border: `1px solid ${lineColor}` }}>
+      <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
+        <Typography sx={{ fontSize: 11, fontWeight: 700, color: ink }}>
+          {label} {selectedIds.length > 0 ? `(${selectedIds.length} selected)` : ""}
+        </Typography>
+        {selectedIds.length > 0 && (
+          <Button size="small" onClick={() => onChange([])} sx={{ textTransform: "none", fontSize: 10.5, py: 0, px: 0.5, minWidth: 0 }}>
+            Clear
+          </Button>
+        )}
+      </Stack>
+      {classes.length === 0 ? (
+        <Typography sx={{ fontSize: 11, color: muted }}>No active grades found for this school.</Typography>
+      ) : (
+        <Stack direction="row" gap={0.65} flexWrap="wrap">
+          {classes.map((cls) => {
+            const active = selectedIds.includes(cls._id);
+            return (
+              <Chip
+                key={cls._id}
+                size="small"
+                label={cls.name}
+                clickable
+                onClick={() => toggleGrade(cls._id)}
+                sx={{
+                  borderRadius: R,
+                  fontSize: 11,
+                  fontWeight: active ? 700 : 500,
+                  height: 24,
+                  color: active ? "#fff" : "#334155",
+                  bgcolor: active ? "#0f4c5c" : "#fff",
+                  border: `1px solid ${active ? "#0f4c5c" : "#cbd5e1"}`,
+                  "&:hover": { bgcolor: active ? "#0b3a47" : "#f1f5f9" },
+                }}
+              />
+            );
+          })}
+        </Stack>
+      )}
+      {selectedIds.length === 0 && (
+        <Typography sx={{ mt: 0.65, fontSize: 10.5, color: "#b45309" }}>
+          Pick at least one grade to share this post with.
+        </Typography>
+      )}
+    </Box>
+  );
+};
+GradeSelector.propTypes = {
+  classes: PropTypes.arrayOf(PropTypes.object).isRequired,
+  selectedIds: PropTypes.arrayOf(PropTypes.string).isRequired,
+  onChange: PropTypes.func.isRequired,
+  label: PropTypes.string,
+};
+
 /* ---------- Post ---------- */
 const PostCard = ({ post, onLike, onDelete, onComment, onEdit, onPin, onDeleteComment, onVote, canModerate, currentUserId, index = 0 }) => {
   const [text, setText] = useState("");
@@ -114,6 +219,21 @@ const PostCard = ({ post, onLike, onDelete, onComment, onEdit, onPin, onDeleteCo
                 {post.postType !== "general" && (
                   <Chip size="small" icon={typeIcon(post.postType)} label={cap(post.postType)} sx={{ borderRadius: R, bgcolor: alpha(pc, 0.12), color: darken(pc, 0.2), border: `1px solid ${alpha(pc, 0.3)}`, height: 19, fontSize: 10, fontWeight: 600, "& .MuiChip-icon": { color: "inherit", fontSize: 12 } }} />
                 )}
+                {post.visibility === "class" && post.targetClassNames?.length > 0 ? (
+                  <Chip
+                    size="small"
+                    icon={<Groups sx={{ fontSize: 12 }} />}
+                    label={`Grades: ${post.targetClassNames.join(", ")}`}
+                    sx={{ borderRadius: R, bgcolor: alpha("#0f4c5c", 0.1), color: "#0f4c5c", border: `1px solid ${alpha("#0f4c5c", 0.25)}`, height: 19, fontSize: 10, fontWeight: 600, "& .MuiChip-icon": { color: "inherit", fontSize: 12 } }}
+                  />
+                ) : post.visibility === "staff" ? (
+                  <Chip
+                    size="small"
+                    icon={<PeopleOutline sx={{ fontSize: 12 }} />}
+                    label="Staff only"
+                    sx={{ borderRadius: R, bgcolor: alpha("#475569", 0.1), color: "#334155", border: `1px solid ${alpha("#475569", 0.25)}`, height: 19, fontSize: 10, fontWeight: 600, "& .MuiChip-icon": { color: "inherit", fontSize: 12 } }}
+                  />
+                ) : null}
               </Stack>
               <Tooltip title={post.createdAt ? new Date(post.createdAt).toLocaleString() : ""} placement="bottom-start">
                 <Typography sx={{ fontSize: 11, color: muted, width: "fit-content" }}>{[post.authorRole && cap(post.authorRole), relativeTime(post.createdAt)].filter(Boolean).join(" • ")}</Typography>
@@ -210,7 +330,7 @@ const PostCard = ({ post, onLike, onDelete, onComment, onEdit, onPin, onDeleteCo
               <Typography noWrap sx={{ fontWeight: 700, fontSize: 12.5, color: ink }}>{post.eventRef.title}</Typography>
               <Typography noWrap sx={{ fontSize: 11, color: muted }}>{[post.eventRef.date && new Date(post.eventRef.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }), post.eventRef.location].filter(Boolean).join(" • ")}</Typography>
             </Box>
-            <Button component={Link} to="/school/events" size="small" variant="outlined" sx={btnSx("#4f46e5")}>View</Button>
+            <Button component={Link} to="/school/communicate/events" size="small" variant="outlined" sx={btnSx("#4f46e5")}>View</Button>
           </Stack>
         )}
 
@@ -267,17 +387,21 @@ PostCard.propTypes = { post: PropTypes.object.isRequired, onLike: PropTypes.func
 /* ---------- Page ---------- */
 export default function CampusFeed() {
   const dispatch = useDispatch();
-  const { posts = [], contributors = [], people = [], upcomingEvents = [], pagination, loading, saving, error, success } = useSelector((state) => state.campusFeed);
+  const { posts = [], contributors = [], people = [], classes = [], upcomingEvents = [], pagination, loading, saving, error, success } = useSelector((state) => state.campusFeed);
   const schoolData = useSelector((state) => state.school?.data);
   const composerRef = useRef(null);
   const photoInputRef = useRef(null);
   const documentInputRef = useRef(null);
+  const [composerOpen, setComposerOpen] = useState(false);
   const [content, setContent] = useState("");
   const [postType, setPostType] = useState("general");
+  const [visibility, setVisibility] = useState("school");
+  const [targetClassIds, setTargetClassIds] = useState([]);
   const [attachment, setAttachment] = useState(null);
   const [uploadError, setUploadError] = useState("");
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const [authorId, setAuthorId] = useState("");
+  const [gradeId, setGradeId] = useState("");
   const [myPosts, setMyPosts] = useState(false);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
@@ -285,14 +409,16 @@ export default function CampusFeed() {
   const [dragOver, setDragOver] = useState(false);
   const [editingPost, setEditingPost] = useState(null);
   const [editContent, setEditContent] = useState("");
+  const [editVisibility, setEditVisibility] = useState("school");
+  const [editTargetClassIds, setEditTargetClassIds] = useState([]);
   const [pollOptions, setPollOptions] = useState(["", ""]);
   const { user } = useContext(AuthContext) || {};
   const currentUserId = user?.id || user?._id || user?.userId;
   const canModerate = ["SCHOOL", "VICEADMIN", "VICE_ADMIN", "ADMIN"].includes(user?.role);
 
   useEffect(() => {
-    dispatch(fetchCampusFeed({ page, limit, authorId: myPosts ? "" : authorId, myPosts }));
-  }, [dispatch, page, limit, authorId, myPosts]);
+    dispatch(fetchCampusFeed({ page, limit, authorId: myPosts ? "" : authorId, gradeId, myPosts }));
+  }, [dispatch, page, limit, authorId, gradeId, myPosts]);
 
   const greeting = new Date().getHours() < 12
     ? "Good morning"
@@ -301,24 +427,44 @@ export default function CampusFeed() {
       : "Good evening";
   const greetingName = user?.name || user?.username || cap(user?.role || "Campus member");
   const schoolName = schoolData?.school_name || schoolData?.name || user?.schoolName || "your campus";
-  const loadCurrentFeed = () => dispatch(fetchCampusFeed({ page, limit, authorId: myPosts ? "" : authorId, myPosts }));
+  const loadCurrentFeed = () => dispatch(fetchCampusFeed({ page, limit, authorId: myPosts ? "" : authorId, gradeId, myPosts }));
+
+  const resetComposer = () => {
+    setContent("");
+    setAttachment(null);
+    setPostType("general");
+    setVisibility("school");
+    setTargetClassIds([]);
+    setPollOptions(["", ""]);
+    setComposerOpen(false);
+  };
+
+  const canSubmitPost = Boolean(
+    content.trim()
+    && !saving
+    && !uploadingMedia
+    && (visibility !== "class" || targetClassIds.length > 0)
+    && (postType !== "poll" || pollOptions.map((o) => o.trim()).filter(Boolean).length >= 2)
+  );
 
   const publish = () => {
-    if (!content.trim() || saving) return;
-    const payload = { content: content.trim(), postType, media: attachment ? [attachment] : [] };
+    if (!canSubmitPost) return;
+    const payload = {
+      content: content.trim(),
+      postType,
+      visibility,
+      targetClassIds: visibility === "class" ? targetClassIds : [],
+      media: attachment ? [attachment] : [],
+    };
     if (postType === "poll") {
       const opts = pollOptions.map((o) => o.trim()).filter(Boolean);
-      if (opts.length < 2) return;
       payload.poll = { question: content.trim(), options: opts.map((text) => ({ text })) };
     }
     dispatch(publishCampusPost(payload)).then((result) => {
       if (publishCampusPost.fulfilled.match(result)) {
         if (page !== 1) setPage(1);
         else loadCurrentFeed();
-        setContent("");
-        setAttachment(null);
-        setPostType("general");
-        setPollOptions(["", ""]);
+        resetComposer();
       }
     });
   };
@@ -326,10 +472,23 @@ export default function CampusFeed() {
   const handleComment = (id, text) => dispatch(addCampusComment({ id, text }));
   const handleDeleteComment = (postId, commentId) => dispatch(deleteCampusComment({ id: postId, commentId }));
   const handlePin = (post) => dispatch(toggleCampusPin(post._id));
-  const openEdit = (post) => { setEditingPost(post); setEditContent(post.content || ""); };
+  const openEdit = (post) => {
+    setEditingPost(post);
+    setEditContent(post.content || "");
+    setEditVisibility(post.visibility === "class" ? "class" : "school");
+    setEditTargetClassIds(Array.isArray(post.targetClassIds) ? post.targetClassIds.map((id) => String(id)) : []);
+  };
   const saveEdit = () => {
     if (!editingPost || !editContent.trim()) return;
-    dispatch(updateCampusPost({ id: editingPost._id, data: { content: editContent.trim() } }));
+    if (editVisibility === "class" && editTargetClassIds.length === 0) return;
+    dispatch(updateCampusPost({
+      id: editingPost._id,
+      data: {
+        content: editContent.trim(),
+        visibility: editVisibility,
+        targetClassIds: editVisibility === "class" ? editTargetClassIds : [],
+      },
+    }));
     setEditingPost(null);
   };
   const uploadFile = async (file) => {
@@ -361,6 +520,7 @@ export default function CampusFeed() {
   const handleFileChange = (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
+    if (file) setComposerOpen(true);
     uploadFile(file);
   };
   const confirmDelete = () => {
@@ -376,43 +536,63 @@ export default function CampusFeed() {
   const handleDrop = (e) => {
     e.preventDefault(); setDragOver(false);
     const file = e.dataTransfer.files?.[0];
-    if (file) uploadFile(file);
+    if (file) {
+      setComposerOpen(true);
+      uploadFile(file);
+    }
   };
 
   const typeOptions = ["general", "event", "announcement", "poll"].map((t) => ({ value: t, label: cap(t), color: typeColor(t) }));
   const composerColor = typeColor(postType);
+  const focusComposer = () => {
+    setComposerOpen(true);
+    setTimeout(() => composerRef.current?.focus(), 40);
+  };
 
   return (
-    <CampusShell accent="#4f46e5">
+    <CampusShell accent="#0f4c5c">
       <Box sx={{ maxWidth: 1260, mx: "auto" }}>
         {/* Hero header */}
-        <Card sx={{ mb: 2, overflow: "hidden", position: "relative", borderRadius: R, color: "#fff", boxShadow: "0 8px 22px -12px rgba(79,70,229,.6)", background: "linear-gradient(110deg, #4f46e5 0%, #0ea5e9 52%, #14b8a6 100%)" }}>
-          <Box sx={{ position: "absolute", right: -30, top: -40, width: 140, height: 140, borderRadius: "50%", bgcolor: "rgba(255,255,255,.1)" }} />
-          <Box sx={{ position: "absolute", right: 90, bottom: -50, width: 100, height: 100, borderRadius: "50%", bgcolor: "rgba(255,255,255,.08)" }} />
-          <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} gap={2} sx={{ position: "relative", px: { xs: 2, md: 2.5 }, py: 2 }}>
+        <Card sx={{ mb: 2, overflow: "hidden", position: "relative", borderRadius: "10px", color: "#fff", boxShadow: "0 10px 24px -14px rgba(15,23,42,.55)", background: "linear-gradient(115deg, #1e293b 0%, #0f4c5c 52%, #9a5b3c 100%)" }}>
+          <Box sx={{ position: "absolute", right: -30, top: -40, width: 150, height: 150, borderRadius: "50%", bgcolor: "rgba(255,255,255,.08)" }} />
+          <Box sx={{ position: "absolute", right: 110, bottom: -60, width: 120, height: 120, borderRadius: "50%", bgcolor: "rgba(255,255,255,.06)" }} />
+          <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} gap={2} sx={{ position: "relative", px: { xs: 2.25, md: 3 }, py: 2.25 }}>
             <Box>
-              <Typography sx={{ fontSize: 9.5, fontWeight: 700, letterSpacing: 1.3, opacity: 0.85 }}>CAMPUS FEED</Typography>
-              <Typography sx={{ mt: 0.3, fontSize: { xs: 16, md: 18 }, fontWeight: 700 }}>{greeting}, {greetingName}</Typography>
-              <Typography sx={{ mt: 0.25, fontSize: 11.5, opacity: 0.9 }}>What&apos;s happening around {schoolName}?</Typography>
-              <Stack direction="row" gap={0.75} sx={{ mt: 1.25 }}>
-                <Chip size="small" label={`${pagination?.total || 0} posts`} sx={{ height: 20, fontSize: 10.5, fontWeight: 600, borderRadius: R, color: "#fff", bgcolor: "rgba(255,255,255,.2)" }} />
-                <Chip size="small" label={`${upcomingEvents.length} upcoming events`} sx={{ height: 20, fontSize: 10.5, fontWeight: 600, borderRadius: R, color: "#fff", bgcolor: "rgba(255,255,255,.2)" }} />
+              <Typography sx={{ fontSize: 10, fontWeight: 700, letterSpacing: 1.4, opacity: 0.85 }}>CAMPUS FEED</Typography>
+              <Typography sx={{ mt: 0.35, fontSize: { xs: 18, md: 22 }, fontWeight: 700, lineHeight: 1.2 }}>{greeting}, {greetingName}</Typography>
+              <Typography sx={{ mt: 0.4, fontSize: 12, opacity: 0.88 }}>What&apos;s happening around {schoolName}</Typography>
+              <Stack direction="row" gap={0.75} sx={{ mt: 1.25 }} flexWrap="wrap">
+                <Chip size="small" label={`${pagination?.total || 0} posts`} sx={{ height: 21, fontSize: 10.5, fontWeight: 600, borderRadius: R, color: "#fff", bgcolor: "rgba(255,255,255,.16)" }} />
+                <Chip size="small" label={`${upcomingEvents.length} upcoming events`} sx={{ height: 21, fontSize: 10.5, fontWeight: 600, borderRadius: R, color: "#fff", bgcolor: "rgba(255,255,255,.16)" }} />
               </Stack>
             </Box>
             <Stack direction="row" spacing={1}>
               <Button
                 size="small"
                 variant={myPosts ? "contained" : "outlined"}
+                startIcon={<PeopleOutline sx={{ fontSize: 15 }} />}
                 onClick={() => {
                   setMyPosts((value) => !value);
                   setAuthorId("");
                   setPage(1);
                 }}
-                sx={{ ...btnSx(), color: myPosts ? "#4f46e5" : "#fff", borderColor: "rgba(255,255,255,.6)", bgcolor: myPosts ? "#fff" : "transparent", "&:hover": { borderColor: "#fff", bgcolor: myPosts ? "#fff" : "rgba(255,255,255,.18)" } }}
+                sx={{
+                  borderRadius: "999px",
+                  textTransform: "none",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  px: 1.75,
+                  py: 0.55,
+                  color: myPosts ? "#0f172a" : "#fff",
+                  borderColor: "rgba(255,255,255,.45)",
+                  bgcolor: myPosts ? "#fff" : "rgba(255,255,255,.12)",
+                  boxShadow: "none",
+                  "&:hover": { borderColor: "#fff", bgcolor: myPosts ? "#f8fafc" : "rgba(255,255,255,.22)", boxShadow: "none" },
+                }}
               >
                 My posts
               </Button>
-              <Button size="small" variant="outlined" startIcon={<Refresh sx={{ fontSize: 16 }} />} onClick={loadCurrentFeed} disabled={loading} sx={{ ...btnSx(), color: "#fff", borderColor: "rgba(255,255,255,.6)", bgcolor: "transparent", backgroundImage: "none", "&:hover": { borderColor: "#fff", bgcolor: "rgba(255,255,255,.18)", backgroundImage: "none" }, "&.Mui-disabled": { color: "rgba(255,255,255,.6)", borderColor: "rgba(255,255,255,.3)", bgcolor: "transparent", backgroundImage: "none" } }}>
+              <Button size="small" variant="outlined" startIcon={<Refresh sx={{ fontSize: 16 }} />} onClick={loadCurrentFeed} disabled={loading} sx={{ borderRadius: "999px", textTransform: "none", fontSize: 12, fontWeight: 600, px: 1.5, color: "#fff", borderColor: "rgba(255,255,255,.45)", bgcolor: "rgba(255,255,255,.08)", "&:hover": { borderColor: "#fff", bgcolor: "rgba(255,255,255,.2)" }, "&.Mui-disabled": { color: "rgba(255,255,255,.55)", borderColor: "rgba(255,255,255,.25)" } }}>
                 Refresh
               </Button>
             </Stack>
@@ -423,96 +603,201 @@ export default function CampusFeed() {
           {/* Feed column */}
           <Box>
             {/* Composer */}
-            <Card sx={{ mb: 2, borderRadius: R, border: `1px solid ${alpha(composerColor, 0.3)}`, borderTop: `3px solid ${composerColor}`, boxShadow: "0 1px 3px rgba(15,23,42,.05)", transition: "border-color .3s" }}>
-              <Box onDragOver={(e) => { e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)} onDrop={handleDrop}
-                sx={{ p: 1.5, border: `2px dashed ${dragOver ? composerColor : "transparent"}`, borderRadius: R, transition: "border-color .2s, background-color .2s", bgcolor: dragOver ? alpha(composerColor, 0.05) : "transparent" }}>
+            <Card sx={{ mb: 2, borderRadius: "10px", border: `1px solid ${composerOpen ? alpha(composerColor, 0.35) : lineColor}`, boxShadow: composerOpen ? "0 8px 20px -14px rgba(15,23,42,.22)" : "0 1px 3px rgba(15,23,42,.05)", transition: "border-color .25s, box-shadow .25s" }}>
+              <Box onDragOver={(e) => { e.preventDefault(); setDragOver(true); setComposerOpen(true); }} onDragLeave={() => setDragOver(false)} onDrop={handleDrop}
+                sx={{ p: 2, border: `2px dashed ${dragOver ? composerColor : "transparent"}`, borderRadius: "10px", transition: "border-color .2s, background-color .2s", bgcolor: dragOver ? alpha(composerColor, 0.05) : "#fff" }}>
                 <Stack direction="row" gap={1.5} alignItems="flex-start">
-                  <Avatar sx={{ width: 34, height: 34, fontSize: 12, fontWeight: 700, background: avatarBg(greetingName) }}>{initials(greetingName)}</Avatar>
+                  <Avatar sx={{ width: 38, height: 38, fontSize: 13, fontWeight: 700, background: "linear-gradient(135deg,#e11d48,#f97316)" }}>{initials(greetingName)}</Avatar>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <TextField fullWidth multiline minRows={2} maxRows={5} placeholder="Share an update, achievement or announcement with your campus..." value={content} inputRef={composerRef} onChange={(e) => setContent(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) publish(); }} inputProps={{ "aria-label": "Write a post", maxLength: 1000 }} sx={{ ...fieldSx(composerColor), "& .MuiOutlinedInput-root": { ...fieldSx(composerColor)["& .MuiOutlinedInput-root"], bgcolor: alpha(composerColor, 0.04) } }} />
-                    <Stack direction="row" justifyContent="flex-end" sx={{ mt: 0.5 }}>
-                      <Typography sx={{ fontSize: 10, color: content.length > 900 ? "#dc2626" : "#94a3b8", fontVariantNumeric: "tabular-nums" }}>{content.length}/1000</Typography>
-                    </Stack>
+                    {!composerOpen ? (
+                      <OutlinedInput
+                        fullWidth
+                        readOnly
+                        onClick={focusComposer}
+                        onFocus={focusComposer}
+                        placeholder="Share an update, achievement or announcement with your campus..."
+                        inputProps={{ "aria-label": "Start writing a post" }}
+                        sx={{
+                          borderRadius: "999px",
+                          fontSize: 13,
+                          bgcolor: "#f8fafc",
+                          cursor: "text",
+                          "& .MuiOutlinedInput-input": { py: 1.15, px: 2, cursor: "text" },
+                          "& .MuiOutlinedInput-notchedOutline": { borderColor: "#e2e8f0" },
+                          "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#cbd5e1" },
+                        }}
+                      />
+                    ) : (
+                      <>
+                        <TextField
+                          fullWidth
+                          multiline
+                          minRows={2}
+                          maxRows={6}
+                          placeholder="Share an update, achievement or announcement with your campus..."
+                          value={content}
+                          inputRef={composerRef}
+                          onChange={(e) => setContent(e.target.value)}
+                          onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) publish(); }}
+                          inputProps={{ "aria-label": "Write a post", maxLength: 1000 }}
+                          sx={{
+                            "& .MuiOutlinedInput-root": {
+                              borderRadius: "8px",
+                              fontSize: 13,
+                              bgcolor: "#fff",
+                              "& .MuiOutlinedInput-notchedOutline": { borderColor: "#cbd5e1" },
+                              "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "#0f4c5c", borderWidth: 1.5 },
+                            },
+                          }}
+                        />
 
-                    {attachment && (
-                      <Box sx={{ position: "relative", display: "inline-block", mt: 1 }}>
-                        {attachment.type === "image" ? (
-                          <Box component="img" src={attachment.url} alt={attachment.fileName || "Selected attachment"} sx={{ display: "block", maxWidth: 200, maxHeight: 140, borderRadius: R, objectFit: "cover", border: `1px solid ${lineColor}`, bgcolor: "#f8fafc" }} />
-                        ) : attachment.type === "video" ? (
-                          <Box component="video" src={attachment.url} controls sx={{ display: "block", maxWidth: 260, maxHeight: 140, borderRadius: R, border: `1px solid ${lineColor}`, bgcolor: "#f8fafc" }} />
-                        ) : (
-                          <Stack direction="row" spacing={1} alignItems="center" sx={{ p: 1, pr: 5, border: `1px solid ${alpha("#d97706", 0.35)}`, bgcolor: alpha("#d97706", 0.06), borderRadius: R, color: ink }}>
-                            <Description sx={{ fontSize: 17, color: "#d97706" }} />
-                            <Typography sx={{ fontSize: 11.5 }}>{attachment.fileName || "Document attached"}</Typography>
-                          </Stack>
-                        )}
-                        <IconButton size="small" aria-label="Remove attachment" onClick={() => setAttachment(null)} sx={{ position: "absolute", top: 4, right: 4, bgcolor: "rgba(15,23,42,.7)", "&:hover": { bgcolor: "#dc2626" }, borderRadius: R }}>
-                          <DeleteOutline sx={{ fontSize: 14, color: "#fff" }} />
-                        </IconButton>
-                      </Box>
-                    )}
-
-                    <Collapse in={postType === "poll"} unmountOnExit>
-                      <Stack spacing={0.8} sx={{ mt: 1.25 }}>
-                        <Typography sx={{ fontSize: 10.5, fontWeight: 700, color: "#db2777", textTransform: "uppercase", letterSpacing: 0.4 }}>Poll options (min 2)</Typography>
-                        {pollOptions.map((opt, i) => (
-                          <TextField key={i} size="small" fullWidth placeholder={`Option ${i + 1}`} value={opt} inputProps={{ maxLength: 120 }}
-                            onChange={(e) => setPollOptions((prev) => prev.map((o, j) => (j === i ? e.target.value : o)))}
-                            sx={{ ...fieldSx(tagColors[i % tagColors.length]), "& .MuiOutlinedInput-root": { ...fieldSx(tagColors[i % tagColors.length])["& .MuiOutlinedInput-root"], borderLeft: `3px solid ${tagColors[i % tagColors.length]}` } }} />
-                        ))}
-                        <Stack direction="row" spacing={1}>
-                          {pollOptions.length < 6 && <Button size="small" variant="text" onClick={() => setPollOptions((p) => [...p, ""])} sx={{ ...btnSx("#db2777"), border: "none" }}>+ Add option</Button>}
-                          {pollOptions.length > 2 && <Button size="small" variant="text" color="error" onClick={() => setPollOptions((p) => p.slice(0, -1))} sx={{ ...btnSx(), border: "none" }}>Remove</Button>}
+                        <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} gap={1} sx={{ mt: 1.25 }}>
+                          <VisibilityToggle value={visibility} onChange={setVisibility} />
+                          <Typography sx={{ fontSize: 10.5, color: content.length > 900 ? "#dc2626" : "#94a3b8", fontVariantNumeric: "tabular-nums" }}>{content.length}/1000</Typography>
                         </Stack>
-                      </Stack>
-                    </Collapse>
 
-                    <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1} sx={{ mt: 1.25 }}>
-                      <Stack direction="row" gap={0.75} alignItems="center" flexWrap="wrap">
-                        <input ref={photoInputRef} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" onChange={handleFileChange} style={{ display: "none" }} />
-                        <input ref={documentInputRef} type="file" accept=".pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx" onChange={handleFileChange} style={{ display: "none" }} />
-                        <Button size="small" variant="outlined" startIcon={<ImageIcon sx={{ fontSize: 16 }} />} onClick={() => photoInputRef.current?.click()} disabled={uploadingMedia} sx={btnSx("#0284c7")}>{uploadingMedia ? "Uploading..." : attachment?.type === "image" || attachment?.type === "video" ? "Change photo / video" : "Photo / Video"}</Button>
-                        <Button size="small" variant="outlined" startIcon={<Description sx={{ fontSize: 16 }} />} onClick={() => documentInputRef.current?.click()} disabled={uploadingMedia} sx={btnSx("#d97706")}>{attachment?.type === "document" ? "Change document" : "Document"}</Button>
-                        <FilterPills ariaLabel="Post type" options={typeOptions} value={postType} onChange={setPostType} />
-                      </Stack>
-                      <Stack direction="row" gap={1.25} alignItems="center">
-                        <Typography sx={{ display: { xs: "none", sm: "block" }, fontSize: 10.5, color: "#94a3b8" }}>Ctrl + Enter to post</Typography>
-                        <Button variant="contained" size="small" startIcon={<Send sx={{ fontSize: 14 }} />} disabled={saving || !content.trim()} onClick={publish} sx={{ ...btnSx(), px: 2, color: "#fff", background: `linear-gradient(135deg, ${composerColor}, ${darken(composerColor, 0.2)})`, "&:hover": { boxShadow: `0 4px 12px ${alpha(composerColor, 0.45)}`, filter: "brightness(1.08)" }, "&.Mui-disabled": { background: "#e2e8f0", color: "#94a3b8" } }}>Post</Button>
-                      </Stack>
-                    </Stack>
+                        <Collapse in={visibility === "class"} unmountOnExit>
+                          <GradeSelector classes={classes} selectedIds={targetClassIds} onChange={setTargetClassIds} />
+                        </Collapse>
+
+                        <Box sx={{ mt: 1.1 }}>
+                          <FilterPills ariaLabel="Post type" options={typeOptions} value={postType} onChange={setPostType} />
+                        </Box>
+
+                        {attachment && (
+                          <Box sx={{ position: "relative", display: "inline-block", mt: 1.1 }}>
+                            {attachment.type === "image" ? (
+                              <Box component="img" src={attachment.url} alt={attachment.fileName || "Selected attachment"} sx={{ display: "block", maxWidth: 220, maxHeight: 150, borderRadius: R, objectFit: "cover", border: `1px solid ${lineColor}`, bgcolor: "#f8fafc" }} />
+                            ) : attachment.type === "video" ? (
+                              <Box component="video" src={attachment.url} controls sx={{ display: "block", maxWidth: 280, maxHeight: 150, borderRadius: R, border: `1px solid ${lineColor}`, bgcolor: "#f8fafc" }} />
+                            ) : (
+                              <Stack direction="row" spacing={1} alignItems="center" sx={{ p: 1, pr: 5, border: `1px solid ${alpha("#d97706", 0.35)}`, bgcolor: alpha("#d97706", 0.06), borderRadius: R, color: ink }}>
+                                <Description sx={{ fontSize: 17, color: "#d97706" }} />
+                                <Typography sx={{ fontSize: 11.5 }}>{attachment.fileName || "Document attached"}</Typography>
+                              </Stack>
+                            )}
+                            <IconButton size="small" aria-label="Remove attachment" onClick={() => setAttachment(null)} sx={{ position: "absolute", top: 4, right: 4, bgcolor: "rgba(15,23,42,.7)", "&:hover": { bgcolor: "#dc2626" }, borderRadius: R }}>
+                              <DeleteOutline sx={{ fontSize: 14, color: "#fff" }} />
+                            </IconButton>
+                          </Box>
+                        )}
+
+                        <Collapse in={postType === "poll"} unmountOnExit>
+                          <Stack spacing={0.8} sx={{ mt: 1.25 }}>
+                            <Typography sx={{ fontSize: 10.5, fontWeight: 700, color: "#db2777", textTransform: "uppercase", letterSpacing: 0.4 }}>Poll options (min 2)</Typography>
+                            {pollOptions.map((opt, i) => (
+                              <TextField key={i} size="small" fullWidth placeholder={`Option ${i + 1}`} value={opt} inputProps={{ maxLength: 120 }}
+                                onChange={(e) => setPollOptions((prev) => prev.map((o, j) => (j === i ? e.target.value : o)))}
+                                sx={{ ...fieldSx(tagColors[i % tagColors.length]), "& .MuiOutlinedInput-root": { ...fieldSx(tagColors[i % tagColors.length])["& .MuiOutlinedInput-root"], borderLeft: `3px solid ${tagColors[i % tagColors.length]}` } }} />
+                            ))}
+                            <Stack direction="row" spacing={1}>
+                              {pollOptions.length < 6 && <Button size="small" variant="text" onClick={() => setPollOptions((p) => [...p, ""])} sx={{ ...btnSx("#db2777"), border: "none" }}>+ Add option</Button>}
+                              {pollOptions.length > 2 && <Button size="small" variant="text" color="error" onClick={() => setPollOptions((p) => p.slice(0, -1))} sx={{ ...btnSx(), border: "none" }}>Remove</Button>}
+                            </Stack>
+                          </Stack>
+                        </Collapse>
+                      </>
+                    )}
                   </Box>
                 </Stack>
+
+                <Box sx={{ mt: 1.5, pt: 1.25, borderTop: `1px solid ${lineColor}` }}>
+                  <Stack direction="row" justifyContent="space-between" alignItems="center" flexWrap="wrap" gap={1}>
+                    <Stack direction="row" gap={0.75} alignItems="center" flexWrap="wrap">
+                      <input ref={photoInputRef} type="file" accept="image/*,video/mp4,video/webm,video/quicktime" onChange={handleFileChange} style={{ display: "none" }} />
+                      <input ref={documentInputRef} type="file" accept=".pdf,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx" onChange={handleFileChange} style={{ display: "none" }} />
+                      <Button size="small" variant="text" startIcon={<ImageIcon sx={{ fontSize: 17, color: "#16a34a" }} />} onClick={() => photoInputRef.current?.click()} disabled={uploadingMedia} sx={{ textTransform: "none", fontSize: 12, fontWeight: 600, color: "#334155", px: 1, "&:hover": { bgcolor: alpha("#16a34a", 0.08) } }}>
+                        {uploadingMedia ? "Uploading..." : attachment?.type === "image" || attachment?.type === "video" ? "Change photo / video" : "Photo / Video"}
+                      </Button>
+                      <Button size="small" variant="text" startIcon={<Description sx={{ fontSize: 17, color: "#dc2626" }} />} onClick={() => documentInputRef.current?.click()} disabled={uploadingMedia} sx={{ textTransform: "none", fontSize: 12, fontWeight: 600, color: "#334155", px: 1, "&:hover": { bgcolor: alpha("#dc2626", 0.08) } }}>
+                        {attachment?.type === "document" ? "Change document" : "Document"}
+                      </Button>
+                    </Stack>
+
+                    {composerOpen && (
+                      <Stack direction="row" gap={1} alignItems="center">
+                        <Button size="small" variant="text" onClick={resetComposer} disabled={saving} sx={{ textTransform: "none", fontSize: 12, fontWeight: 600, color: "#64748b", px: 1.5 }}>
+                          Cancel
+                        </Button>
+                        <Button
+                          variant="contained"
+                          size="small"
+                          disabled={!canSubmitPost}
+                          onClick={publish}
+                          sx={{
+                            borderRadius: "8px",
+                            textTransform: "none",
+                            fontSize: 12.5,
+                            fontWeight: 700,
+                            px: 2.5,
+                            py: 0.6,
+                            boxShadow: "none",
+                            color: "#fff",
+                            bgcolor: "#0f4c5c",
+                            "&:hover": { bgcolor: "#0b3a47", boxShadow: "none" },
+                            "&.Mui-disabled": { bgcolor: "#cbd5e1", color: "#fff" },
+                          }}
+                        >
+                          {saving ? "Posting..." : "Post"}
+                        </Button>
+                      </Stack>
+                    )}
+                  </Stack>
+                </Box>
               </Box>
             </Card>
 
             <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} gap={1} sx={{ mb: 1.25 }}>
               <Stack direction="row" alignItems="center" gap={0.9}>
-                <Box sx={{ width: 3, height: 15, borderRadius: "1px", background: "linear-gradient(180deg,#f4512c,#db2777)" }} />
-                <Typography sx={{ fontSize: 13, fontWeight: 700, color: ink }}>Latest posts</Typography>
-                <Chip size="small" label={pagination?.total || 0} sx={{ height: 18, fontSize: 10.5, fontWeight: 700, borderRadius: R, color: "#f4512c", bgcolor: alpha("#f4512c", 0.1) }} />
+                <Box sx={{ width: 3.5, height: 16, borderRadius: "2px", background: "linear-gradient(180deg,#f97316,#ea580c)" }} />
+                <Typography sx={{ fontSize: 14, fontWeight: 700, color: ink }}>Latest posts</Typography>
+                <Chip size="small" label={pagination?.total || 0} sx={{ height: 19, fontSize: 10.5, fontWeight: 700, borderRadius: R, color: "#ea580c", bgcolor: alpha("#f97316", 0.12) }} />
               </Stack>
-              <FormControl size="small" sx={{ width: { xs: "100%", sm: 210 }, ...fieldSx("#4f46e5") }}>
-                <InputLabel id="campus-feed-author-filter-label">Filter by person</InputLabel>
-                <Select
-                  labelId="campus-feed-author-filter-label"
-                  label="Filter by person"
-                  value={authorId}
-                  onChange={(event) => {
-                    setAuthorId(event.target.value);
-                    setMyPosts(false);
-                    setPage(1);
-                  }}
-                  disabled={myPosts}
-                  MenuProps={{ PaperProps: { sx: { borderRadius: R } } }}
-                >
-                  <MenuItem value="" sx={{ fontSize: 12.5 }}>Everyone</MenuItem>
-                  {people.map((person) => (
-                    <MenuItem key={person.authorId} value={person.authorId} sx={{ fontSize: 12.5 }}>
-                      {person.name}{person.role ? ` · ${cap(person.role)}` : ""}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              <Stack direction={{ xs: "column", sm: "row" }} gap={1}>
+                <FormControl size="small" sx={{ width: { xs: "100%", sm: 165 }, ...fieldSx("#0f4c5c") }}>
+                  <InputLabel id="campus-feed-grade-filter-label">Filter by grade</InputLabel>
+                  <Select
+                    labelId="campus-feed-grade-filter-label"
+                    label="Filter by grade"
+                    value={gradeId}
+                    onChange={(event) => {
+                      setGradeId(event.target.value);
+                      setPage(1);
+                    }}
+                    MenuProps={{ PaperProps: { sx: { borderRadius: R } } }}
+                  >
+                    <MenuItem value="" sx={{ fontSize: 12.5 }}>All grades</MenuItem>
+                    <MenuItem value="everyone" sx={{ fontSize: 12.5 }}>Everyone posts</MenuItem>
+                    {classes.map((cls) => (
+                      <MenuItem key={cls._id} value={cls._id} sx={{ fontSize: 12.5 }}>
+                        {cls.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+                <FormControl size="small" sx={{ width: { xs: "100%", sm: 195 }, ...fieldSx("#0f4c5c") }}>
+                  <InputLabel id="campus-feed-author-filter-label">Filter by person</InputLabel>
+                  <Select
+                    labelId="campus-feed-author-filter-label"
+                    label="Filter by person"
+                    value={authorId}
+                    onChange={(event) => {
+                      setAuthorId(event.target.value);
+                      setMyPosts(false);
+                      setPage(1);
+                    }}
+                    disabled={myPosts}
+                    MenuProps={{ PaperProps: { sx: { borderRadius: R } } }}
+                  >
+                    <MenuItem value="" sx={{ fontSize: 12.5 }}>Everyone</MenuItem>
+                    {people.map((person) => (
+                      <MenuItem key={person.authorId} value={person.authorId} sx={{ fontSize: 12.5 }}>
+                        {person.name}{person.role ? ` · ${cap(person.role)}` : ""}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Stack>
             </Stack>
 
             {/* Posts */}
@@ -529,10 +814,10 @@ export default function CampusFeed() {
               <EmptyState
                 icon={<Forum sx={{ fontSize: 28 }} />}
                 title="No posts yet"
-                description={myPosts || authorId ? "No posts match this person filter. Try showing everyone." : "Be the first to share something with your campus."}
-                action={myPosts || authorId
-                  ? <Button variant="outlined" onClick={() => { setMyPosts(false); setAuthorId(""); setPage(1); }} sx={btnSx("#4f46e5")}>Show everyone</Button>
-                  : <Button variant="outlined" onClick={() => composerRef.current?.focus()} sx={btnSx("#4f46e5")}>Write a post</Button>}
+                description={myPosts || authorId || gradeId ? "No posts match your current filters. Try showing everyone." : "Be the first to share something with your campus."}
+                action={myPosts || authorId || gradeId
+                  ? <Button variant="outlined" onClick={() => { setMyPosts(false); setAuthorId(""); setGradeId(""); setPage(1); }} sx={btnSx("#0f4c5c")}>Show everyone</Button>
+                  : <Button variant="outlined" onClick={focusComposer} sx={btnSx("#0f4c5c")}>Write a post</Button>}
               />
             ) : (
               <Stack gap={2}>
@@ -569,7 +854,7 @@ export default function CampusFeed() {
               <>{[0, 1].map((i) => <Card key={i} sx={{ p: 1.5, borderRadius: R }}><Skeleton variant="text" width="40%" height={22} /><Skeleton variant="rounded" height={50} sx={{ mt: 1, borderRadius: R }} /></Card>)}</>
             ) : (
               <>
-                <SectionCard title="Upcoming events" color="#d97706" icon={<CalendarMonth sx={{ fontSize: 16 }} />}>
+                <SectionCard title="Upcoming Events" color="#0d9488" icon={<CalendarMonth sx={{ fontSize: 16 }} />}>
                   {upcomingEvents.length ? upcomingEvents.map((event, i) => { const c = tagColors[(i + 1) % tagColors.length]; const d = new Date(event.date); return (
                     <Stack key={event._id} direction="row" gap={1.2} alignItems="center" sx={{ px: 1.5, py: 0.9, borderBottom: `1px solid ${lineColor}`, borderLeft: `3px solid transparent`, transition: "all .2s", "&:hover": { bgcolor: alpha(c, 0.06), borderLeftColor: c } }}>
                       <Box sx={{ flexShrink: 0, width: 36, textAlign: "center", borderRadius: R, overflow: "hidden", border: `1px solid ${alpha(c, 0.4)}` }}>
@@ -581,10 +866,10 @@ export default function CampusFeed() {
                         <Typography noWrap sx={{ fontSize: 11, color: muted }}>{[d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }), event.location].filter(Boolean).join(" • ")}</Typography>
                       </Box>
                     </Stack>
-                  ); }) : <EmptyPanel>No upcoming events right now.</EmptyPanel>}
+                  ); }) : <EmptyPanel>No upcoming events.</EmptyPanel>}
                 </SectionCard>
 
-                <SectionCard title="Top contributors" color="#059669" icon={<PeopleOutline sx={{ fontSize: 16 }} />} bodySx={{ py: 0.5 }}>
+                <SectionCard title="Top Contributors" color="#d97706" icon={<EmojiEvents sx={{ fontSize: 16 }} />} bodySx={{ py: 0.5 }}>
                   {contributors.length ? contributors.map((item, i) => (
                     <Stack key={item.authorId || item.name} direction="row" alignItems="center" gap={1.2} sx={{ px: 1.5, py: 0.9, transition: "background-color .2s", "&:hover": { bgcolor: alpha(avatarColor(item.name), 0.07) } }}>
                       <Typography sx={{ width: 16, fontSize: 11.5, fontWeight: 700, color: ["#d97706", "#64748b", "#b45309"][i] || "#94a3b8", textAlign: "center" }}>{i + 1}</Typography>
@@ -602,14 +887,20 @@ export default function CampusFeed() {
 
 
       {/* Edit post */}
-      <Dialog open={Boolean(editingPost)} onClose={() => setEditingPost(null)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: R, borderTop: "3px solid #4f46e5" } }}>
+      <Dialog open={Boolean(editingPost)} onClose={() => setEditingPost(null)} fullWidth maxWidth="sm" PaperProps={{ sx: { borderRadius: R, borderTop: "3px solid #0f4c5c" } }}>
         <DialogTitle sx={{ fontSize: 15, fontWeight: 700 }}>Edit post</DialogTitle>
         <DialogContent>
-          <TextField autoFocus fullWidth multiline minRows={3} maxRows={8} label="Post content" value={editContent} onChange={(e) => setEditContent(e.target.value)} inputProps={{ maxLength: 2000 }} sx={{ mt: 1, ...fieldSx("#4f46e5") }} />
+          <TextField autoFocus fullWidth multiline minRows={3} maxRows={8} label="Post content" value={editContent} onChange={(e) => setEditContent(e.target.value)} inputProps={{ maxLength: 2000 }} sx={{ mt: 1, ...fieldSx("#0f4c5c") }} />
+          <Box sx={{ mt: 1.5 }}>
+            <VisibilityToggle value={editVisibility} onChange={setEditVisibility} />
+            <Collapse in={editVisibility === "class"} unmountOnExit>
+              <GradeSelector classes={classes} selectedIds={editTargetClassIds} onChange={setEditTargetClassIds} />
+            </Collapse>
+          </Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button variant="outlined" onClick={() => setEditingPost(null)} sx={btnSx("#64748b")}>Cancel</Button>
-          <Button variant="contained" onClick={saveEdit} disabled={!editContent.trim()} sx={{ ...btnSx(), color: "#fff", background: "linear-gradient(135deg,#6366f1,#4338ca)", "&.Mui-disabled": { background: "#e2e8f0", color: "#94a3b8" } }}>Save</Button>
+          <Button variant="contained" onClick={saveEdit} disabled={!editContent.trim() || (editVisibility === "class" && editTargetClassIds.length === 0)} sx={{ ...btnSx(), color: "#fff", bgcolor: "#0f4c5c", "&:hover": { bgcolor: "#0b3a47" }, "&.Mui-disabled": { background: "#e2e8f0", color: "#94a3b8" } }}>Save</Button>
         </DialogActions>
       </Dialog>
 

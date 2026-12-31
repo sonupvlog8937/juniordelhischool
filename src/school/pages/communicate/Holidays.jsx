@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyHolidaysView from "./MyHolidaysView";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Alert,
@@ -189,7 +191,7 @@ const StatBox = ({ icon, label, value, color }) => (
   </Stack>
 );
 
-export default function Holidays() {
+function AdminHolidays() {
   useDocumentTitle("Holidays");
   const dispatch = useDispatch();
   const {
@@ -655,4 +657,22 @@ export default function Holidays() {
       </Snackbar>
     </CommunicateShell>
   );
+}
+
+export default function Holidays() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+
+  if (isStudentOrParent) {
+    return <MyHolidaysView />;
+  }
+  return <AdminHolidays />;
 }

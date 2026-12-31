@@ -1,4 +1,6 @@
-﻿import React, { useCallback, useEffect, useMemo, useState } from "react";
+﻿import React, { useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyTestsView from "./MyTestsView";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Alert, Box, Button, Card, CardContent, Chip, Slide, Snackbar, Stack, Tab, Tabs, Typography,
@@ -14,6 +16,22 @@ import AssignTestWizard from "./testAssignment/AssignTestWizard";
 import AssignmentDetail from "./testAssignment/AssignmentDetail";
 
 export default function TestAssignment() {
+  const { user } = useContext(AuthContext) || {};
+  const portalUpper = String(user?.portalRole || "").trim().toUpperCase();
+  const roleUpper = String(user?.role || "").trim().toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys) ? user.rbacRoleKeys.map((k) => String(k || "").toLowerCase()) : [];
+  const isStudentOrParent =
+    portalUpper === "STUDENT" ||
+    portalUpper === "PARENT" ||
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) return <MyTestsView />;
+  return <AdminTestAssignment />;
+}
+
+function AdminTestAssignment() {
   const dispatch = useDispatch();
   const options = useSelector((state) => state.exam.options);
   const theme = useMemo(() => themeFor("Test Assignment"), []);

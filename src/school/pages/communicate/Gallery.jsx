@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyGalleryView from "./MyGalleryView";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Alert,
@@ -123,7 +125,7 @@ const previewNavSx = {
   "&.Mui-disabled": { opacity: 0.3, color: "#fff" },
 };
 
-export default function Gallery() {
+function AdminGallery() {
   useDocumentTitle("Photo Gallery");
   const dispatch = useDispatch();
   const fileInputRef = useRef(null);
@@ -510,4 +512,22 @@ export default function Gallery() {
       </Snackbar>
     </CommunicateShell>
   );
+}
+
+export default function Gallery() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+
+  if (isStudentOrParent) {
+    return <MyGalleryView />;
+  }
+  return <AdminGallery />;
 }

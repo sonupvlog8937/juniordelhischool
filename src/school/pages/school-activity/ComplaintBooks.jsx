@@ -1,4 +1,6 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useContext, useEffect, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyComplaintsView from "./MyComplaintsView";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Alert,
@@ -679,6 +681,20 @@ function ComplaintBooks() {
 
 // Wrap page in the shared School Activity theme: small fonts, tight corners, colourful + smooth.
 export default function ComplaintBooksPage(props) {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+
+  if (isStudentOrParent) {
+    return <MyComplaintsView />;
+  }
   return (
     <ThemeProvider theme={activityTheme}>
       <ComplaintBooks {...props} />

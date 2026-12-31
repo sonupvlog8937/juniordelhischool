@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MySyllabusView from "./MySyllabusView";
 import {
   Alert,
   Box,
@@ -252,6 +254,22 @@ function Placeholder({ children }) {
 }
 
 export default function UploadContent() {
+  const { user } = useContext(AuthContext) || {};
+  const portalUpper = String(user?.portalRole || "").trim().toUpperCase();
+  const roleUpper = String(user?.role || "").trim().toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys) ? user.rbacRoleKeys.map((k) => String(k || "").toLowerCase()) : [];
+  const isStudentOrParent =
+    portalUpper === "STUDENT" ||
+    portalUpper === "PARENT" ||
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) return <MySyllabusView />;
+  return <AdminUploadContent />;
+}
+
+function AdminUploadContent() {
   const dispatch = useDispatch();
   const {
     recordsByResource = {},

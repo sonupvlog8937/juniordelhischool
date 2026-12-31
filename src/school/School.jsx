@@ -102,6 +102,7 @@ const MODULE_COLORS = {
     'Academic Management':            '#a78bfa',
     'Communication Hub':          '#f472b6',
     'Campus Updates':          '#22d3ee',
+    'Campus Feed':             '#22d3ee',
     'Student Portfolio':      '#fb923c',
     'School Activities':      '#facc15',
     'Student Management':         '#34d399',
@@ -486,6 +487,7 @@ export const NAV_ITEMS = [
             { link: '/school/communicate/gallery', label: 'Media Gallery' },
             { link: '/school/communicate/hobby-group-members', label: 'Club & Group Members' },
             { link: '/school/communicate/circular', label: 'Circular & Notices' },
+            { link: '/school/communicate/chat-support', label: 'Chat Support' },
             { link: '/school/communicate/popups', label: 'Announcement Popups' },
             { link: '/school/communicate/home-content', label: 'Homepage Content' },
             { link: '/school/communicate/sms-student-username', label: 'Student SMS Credentials' },
@@ -495,9 +497,9 @@ export const NAV_ITEMS = [
 
     // Campus Feed Module
     {
-        label: 'Campus Updates', icon: WebIcon,
+        label: 'Campus Feed', icon: WebIcon,
         children: [
-            { link: '/school/campus-feed', label: 'Campus News Feed' },
+            { link: '/school/campus-feed', label: 'Feed' },
             { link: '/school/reports/campus-feed-engagement', label: 'Campus Engagement Report' },
         ],
     },
@@ -512,6 +514,8 @@ export const NAV_ITEMS = [
             { link: '/school/student-profile/event-types', label: 'Activity Categories' },
             { link: '/school/student-profile/event-master', label: 'Activity Management' },
             { link: '/school/student-profile/all-entries', label: 'Student Activity Records' },
+            { link: '/school/student-profile/annual-profile', label: 'Annual Profile' },
+            { link: '/school/student-profile/school-cv', label: 'School CV' },
             { link: '/school/student-profile/verification', label: 'Profile Verification' },
             { link: '/school/student-profile/sports-profile', label: 'Sports Portfolio' },
             { link: '/school/student-profile/sports-setup', label: 'Sports Profile Configuration' },
@@ -615,15 +619,16 @@ export const NAV_ITEMS = [
             { link: '/school/exam/online-exam', label: 'Online Assessments' },
             { link: '/school/exam/hall-ticket', label: 'Admit Cards' },
             { link: '/school/exam/marks-multi-subject', label: 'Bulk Subject Marks' },
-            { link: '/school/exam/subject-remarks-all', label: 'All Subject Remarks' },
-            { link: '/school/exam/subject-remarks', label: 'Subject-wise Remarks' },
-            { link: '/school/exam/marks', label: 'Marks Entry' },
-            { link: '/school/exam/co-scholastic-marks', label: 'Co-Scholastic Assessment' },
+            { link: '/school/exam/subject-remarks-all', label: 'Subject Remarks (All Subjects)' },
+            { link: '/school/exam/approaches-to-learning', label: 'Approaches to Learning (IB)' },
+            { link: '/school/exam/subject-remarks', label: 'Subject Remarks' },
+            { link: '/school/exam/marks', label: 'Exam Marks' },
+            { link: '/school/exam/co-scholastic-marks', label: 'Co-Scholastic Marks' },
             { link: '/school/exam/marks-report', label: 'Marks Analysis' },
             { link: '/school/exam/report-card', label: 'Report Card Management' },
             { link: '/school/exam/promote-structure', label: 'Exam Structure Promotion' },
             { link: '/school/exam/test-assignment', label: 'Test Management' },
-            { link: '/school/exam/bulk-attendance-update', label: 'Bulk Exam Attendance' },
+            { link: '/school/exam/bulk-attendance-update', label: 'Bulk Attendance Update' },
             { link: '/school/exam/system-config', label: 'Exam System Settings' },
         ],
     },
@@ -713,8 +718,8 @@ export const NAV_ITEMS = [
         label: 'Curriculum Management', icon: AutoStoriesIcon,
         children: [
             { link: '/school/curriculum/frameworks', label: 'Curriculum Frameworks' },
-            { link: '/school/curriculum/curriculum-maps', label: 'Curriculum Mapping' },
-            { link: '/school/curriculum/resource-library', label: 'Teaching Resource Library' },
+            { link: '/school/curriculum/curriculum-maps', label: 'Curriculum Maps' },
+            { link: '/school/curriculum/resource-library', label: 'Resource Library' },
             { link: '/school/curriculum/review-dashboard', label: 'Curriculum Review Center' },
         ],
     },
@@ -812,11 +817,11 @@ export const NAV_ITEMS = [
     {
         label: 'Virtual Classroom', icon: ComputerIcon,
         children: [
-            { link: '/school/online-classes/course', label: 'Course Management' },
-            { link: '/school/online-classes/lesson-report', label: 'Lesson Analytics' },
-            { link: '/school/online-classes/live-class', label: 'Live Classroom' },
-            { link: '/school/online-classes/live-dashboard', label: 'Live Class Overview' },
-            { link: '/school/online-classes/my-classrooms', label: 'My Learning Rooms' },
+            { link: '/school/online-classes/course', label: 'Courses' },
+            { link: '/school/online-classes/lesson-report', label: 'Lesson Report' },
+            { link: '/school/online-classes/live-class', label: 'Live Classes' },
+            { link: '/school/online-classes/live-dashboard', label: 'Live Class Dashboard' },
+            { link: '/school/online-classes/my-classrooms', label: 'My Classrooms' },
         ],
     },
 
@@ -946,8 +951,9 @@ const SidebarContent = React.memo(function SidebarContent({
                                 fontWeight: 600, fontSize: '0.62rem',
                                 color: '#94a3b8', letterSpacing: '0.04em',
                                 textTransform: 'uppercase', whiteSpace: 'nowrap',
+                                overflow: 'hidden', textOverflow: 'ellipsis',
                             }}>
-                                School Admin
+                                {userRole && userRole.toLowerCase() !== 'school' ? userRole : 'School Admin'}
                             </Typography>
                         </Box>
                     )}
@@ -1564,16 +1570,60 @@ export default function School() {
     const permittedNav = React.useMemo(
         () => {
             const filtered = filterNavItemsByPermissions(NAV_ITEMS, myPermissions, catalog);
-            if (!isTeacherOnlyRbac) return filtered;
+            const roleStr = String(resolvedUserRole || '').toLowerCase();
+            const isStudentOrParent = roleStr === 'student' || roleStr === 'parent';
             return filtered
                 .map((item) => {
-                    if (item.label !== 'Dashboard Center' || !item.children) return item;
-                    const children = item.children.filter((c) => c.link === '/school/dashboard/staff');
-                    return children.length ? { ...item, children } : null;
+                    if (isTeacherOnlyRbac && item.label === 'Dashboard Center' && item.children) {
+                        const children = item.children.filter((c) => c.link === '/school/dashboard/staff');
+                        return children.length ? { ...item, children } : null;
+                    }
+                    if (isStudentOrParent) {
+                        const studentHiddenLinks = new Set([
+                            '/school/leave/records',
+                            '/school/exam/hall-ticket',
+                            '/school/exam/marks-report',
+                            '/school/exam/test-assignment',
+                            '/school/student-bank/transactions',
+                            '/school/library/book-list',
+                            '/school/study-material/upload',
+                            '/school/behaviour/my-escalations',
+                        ]);
+                        const studentLabels = {
+                            '/school/attendance': 'My Attendance',
+                            '/school/leave/apply': 'Apply Leave',
+                            '/school/fees/overview': 'Fees & Payments',
+                            '/school/student-profile/all-entries': 'My Entries',
+                            '/school/student-profile/school-cv': 'My CV',
+                            '/school/student-profile/sports-profile': 'Sports Report Card',
+                            '/school/communicate/circular': 'Notifications',
+                            '/school/communicate/holidays': 'Holiday Calendar',
+                            '/school/communicate/gallery': 'School Gallery',
+                            '/school/communicate/homework': 'Homework',
+                            '/school/academics/student-timetable': 'Class Timetable',
+                            '/school/timetable/view-active-timetable': 'Class Timetable',
+                            '/school/activity/complaint-books': 'Complaints',
+                            '/school/student-bank/wallets': 'My Wallet',
+                            '/school/behaviour/dashboard': 'Behaviour Dashboard',
+                            '/school/behaviour/escalation-tickets': 'Behaviour Tickets',
+                            '/school/exam/report-card': 'Exam Results',
+                            '/school/exam/online-exam': 'My Tests',
+                            '/school/exam/schedule': 'Exam Schedule',
+                            '/school/curriculum/resource-library': 'Syllabus',
+                        };
+                        if (item.children?.length) {
+                            const nextChildren = item.children
+                                .filter((c) => !(roleStr === 'student' && studentHiddenLinks.has(c.link)))
+                                .map((c) => (studentLabels[c.link] ? { ...c, label: studentLabels[c.link] } : c));
+                            if (nextChildren.length === 0) return null;
+                            return { ...item, children: nextChildren };
+                        }
+                    }
+                    return item;
                 })
                 .filter(Boolean);
         },
-        [myPermissions, catalog, isTeacherOnlyRbac],
+        [myPermissions, catalog, isTeacherOnlyRbac, resolvedUserRole],
     );
 
     React.useEffect(() => {

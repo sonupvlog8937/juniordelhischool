@@ -173,6 +173,7 @@ const CommunicationGallery = lazy(() => import("./school/pages/communicate/Galle
 const HobbyGroupMembers = lazy(() => import("./school/pages/communicate/HobbyGroupMembers"));
 const CommunicationCircular = lazy(() => import("./school/pages/communicate/Circular"));
 const CommunicationCircularForm = lazy(() => import("./school/pages/communicate/CircularForm"));
+const CommunicationChatSupport = lazy(() => import("./school/pages/communicate/ChatSupport"));
 const CommunicationPopups = lazy(() => import("./school/pages/communicate/Popups"));
 const HomeContent = lazy(() => import("./school/pages/communicate/HomeContent"));
 const SmsStudentUsername = lazy(() => import("./school/pages/communicate/SmsStudentUsername"));
@@ -351,6 +352,7 @@ const OnlineExamPage = lazy(() => import("./school/pages/exam/OnlineExam"));
 const HallTicketPage = lazy(() => import("./school/pages/exam/HallTicket"));
 const MarksMultiSubjectPage = lazy(() => import("./school/pages/exam/MarksMultiSubject"));
 const SubjectRemarksAllPage = lazy(() => import("./school/pages/exam/SubjectRemarksAll"));
+const ApproachesToLearningPage = lazy(() => import("./school/pages/exam/ApproachesToLearning"));
 const SubjectRemarksPage = lazy(() => import("./school/pages/exam/SubjectRemarks"));
 const ExamMarksPage = lazy(() => import("./school/pages/exam/ExamMarks"));
 const CoScholasticMarksPage = lazy(() => import("./school/pages/exam/CoScholasticMarks"));
@@ -487,6 +489,7 @@ export default function AppRoutes() {
           <Route path="communicate/hobby-group-members" element={<HobbyGroupMembers />} />
           <Route path="communicate/circular/new/:audience" element={<CommunicationCircularForm />} />
           <Route path="communicate/circular" element={<CommunicationCircular />} />
+          <Route path="communicate/chat-support" element={<CommunicationChatSupport />} />
           <Route path="communicate/popups" element={<CommunicationPopups />} />
           <Route path="communicate/home-content" element={<HomeContent />} />
           <Route path="communicate/sms-student-username" element={<SmsStudentUsername />} />
@@ -654,6 +657,7 @@ export default function AppRoutes() {
           <Route path="examinations" element={<HallTicketPage />} />
           <Route path="exam/marks-multi-subject" element={<MarksMultiSubjectPage />} />
           <Route path="exam/subject-remarks-all" element={<SubjectRemarksAllPage />} />
+          <Route path="exam/approaches-to-learning" element={<ApproachesToLearningPage />} />
           <Route path="exam/subject-remarks" element={<SubjectRemarksPage />} />
           <Route path="exam/marks" element={<ExamMarksPage />} />
           <Route path="examinations/marks" element={<ExamMarksPage />} />

@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyWalletView from "./MyWalletView";
 import {
   Alert, Autocomplete, Box, Button, Card, Chip, CircularProgress, Dialog,
   DialogActions, DialogContent, DialogTitle, IconButton, InputAdornment, Link as MuiLink,
@@ -98,7 +100,7 @@ const initialFormState = {
   description: "",
 };
 
-export default function Wallets() {
+function AdminWallets() {
   const dispatch = useDispatch();
   const {
     records, loading, saving, error, success, studentOptions, searchingStudents,
@@ -531,4 +533,22 @@ export default function Wallets() {
       </Box>
     </ThemeProvider>
   );
+}
+
+export default function Wallets() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+
+  if (isStudentOrParent) {
+    return <MyWalletView />;
+  }
+  return <AdminWallets />;
 }

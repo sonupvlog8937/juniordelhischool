@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyBehaviourTicketsView from "./MyBehaviourTicketsView";
 import { useDispatch, useSelector } from "react-redux";
 import {
   clearBehaviourNotice,
@@ -467,7 +469,7 @@ const initialForm = {
   attachments: [],
 };
 
-export default function EscalationTickets() {
+function AdminEscalationTickets() {
   const dispatch = useDispatch();
   const fileInputRef = useRef(null);
   const { escalationTicketsData, ticketsLoading, saving, error, success } = useSelector(
@@ -1219,4 +1221,22 @@ export default function EscalationTickets() {
       <Notice error={error} success={success} onClose={() => dispatch(clearBehaviourNotice())} />
     </Box>
   );
+}
+
+export default function EscalationTickets() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+
+  if (isStudentOrParent) {
+    return <MyBehaviourTicketsView />;
+  }
+  return <AdminEscalationTickets />;
 }

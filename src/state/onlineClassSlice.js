@@ -12,7 +12,12 @@ export const fetchOnlineClass = createAsyncThunk("onlineClass/fetch", async (arg
     const resource = typeof arg === "string" ? arg : arg.resource;
     const params = typeof arg === "object" && arg?.params ? arg.params : undefined;
     const response = await axios.get(`${baseUrl}/online-class-resource/${resource}`, { ...config(), params });
-    return { resource, records: response.data.data || [], summary: response.data.summary || {} };
+    return {
+      resource,
+      records: response.data.data || [],
+      scheduledClasses: response.data.scheduledClasses || [],
+      summary: response.data.summary || {},
+    };
   } catch (error) {
     return rejectWithValue(error.response?.data?.message || "Unable to load online class records");
   }
@@ -20,32 +25,16 @@ export const fetchOnlineClass = createAsyncThunk("onlineClass/fetch", async (arg
 
 export const fetchCourseOptions = createAsyncThunk("onlineClass/fetchCourseOptions", async (_, { rejectWithValue }) => {
   try {
-    const reqConfig = config();
-    const [subjectsRes, classesRes, sectionsRes, staffRes] = await Promise.allSettled([
-      axios.get(`${baseUrl}/subject/fetch-all`, reqConfig),
-      axios.get(`${baseUrl}/class/fetch-all`, reqConfig),
-      axios.get(`${baseUrl}/sections`, reqConfig),
-      axios.get(`${baseUrl}/human-resource/manage-staff`, { ...reqConfig, params: { status: "Active" } }),
-    ]);
-
-    const staffList = staffRes.status === "fulfilled" ? staffRes.value.data?.data || [] : [];
-    const coordinators = staffList.map((staff) => {
-      const username = String(staff.data?.username || "").trim();
-      const name = String(staff.data?.name || "").trim();
-      const label = username && name ? `${username}|${name}` : name || username || "Staff";
-      return {
-        _id: staff._id,
-        name,
-        username,
-        label,
-      };
-    });
+    const response = await axios.get(`${baseUrl}/online-class-resource/options/course`, config());
+    const data = response.data?.data || {};
 
     return {
-      subjects: subjectsRes.status === "fulfilled" ? subjectsRes.value.data?.data || [] : [],
-      classes: classesRes.status === "fulfilled" ? classesRes.value.data?.data || [] : [],
-      sections: sectionsRes.status === "fulfilled" ? sectionsRes.value.data?.data || [] : [],
-      coordinators,
+      subjects: data.subjects || [],
+      classes: data.classes || [],
+      sections: data.sections || [],
+      coordinators: data.coordinators || [],
+      courses: data.courses || [],
+      currentUserCoordinatorId: data.currentUserCoordinatorId || "",
     };
   } catch (error) {
     return rejectWithValue(error.response?.data?.message || "Unable to load course options");
@@ -67,6 +56,33 @@ export const updateOnlineClass = createAsyncThunk("onlineClass/update", async ({
     return { resource, record: response.data.data, message: response.data.message || "Updated successfully" };
   } catch (error) {
     return rejectWithValue(error.response?.data?.message || "Unable to update online class record");
+  }
+});
+
+export const prepareClassroomSession = createAsyncThunk("onlineClass/prepareClassroomSession", async (payload, { rejectWithValue }) => {
+  try {
+    const response = await axios.post(`${baseUrl}/online-class-resource/my-classrooms/prepare`, payload, config());
+    return response.data?.data || null;
+  } catch (error) {
+    return rejectWithValue(error.response?.data?.message || "Unable to prepare classroom session");
+  }
+});
+
+export const fetchLiveSessionDetails = createAsyncThunk("onlineClass/fetchLiveSessionDetails", async (id, { rejectWithValue }) => {
+  try {
+    const response = await axios.get(`${baseUrl}/online-class-resource/live-dashboard/${id}/details`, config());
+    return response.data?.data || null;
+  } catch (error) {
+    return rejectWithValue(error.response?.data?.message || "Unable to load live session details");
+  }
+});
+
+export const updateLiveSessionState = createAsyncThunk("onlineClass/updateLiveSessionState", async ({ id, action }, { rejectWithValue }) => {
+  try {
+    const response = await axios.post(`${baseUrl}/online-class-resource/live-dashboard/${id}/state`, { action }, config());
+    return { record: response.data?.data, message: response.data?.message || "Session updated" };
+  } catch (error) {
+    return rejectWithValue(error.response?.data?.message || "Unable to update live session");
   }
 });
 
@@ -92,7 +108,15 @@ const slice = createSlice({
       classes: [],
       sections: [],
       coordinators: [],
+      courses: [],
+      currentUserCoordinatorId: "",
     },
+    optionsLoading: false,
+    myClassroomScheduled: [],
+    preparingClassroom: false,
+    sessionDetails: null,
+    sessionDetailsLoading: false,
+    sessionActionLoading: false,
     loading: false,
     saving: false,
     error: null,
@@ -102,6 +126,10 @@ const slice = createSlice({
     clearOnlineClassNotice: (state) => {
       state.error = null;
       state.success = null;
+    },
+    clearSessionDetails: (state) => {
+      state.sessionDetails = null;
+      state.sessionDetailsLoading = false;
     },
   },
   extraReducers: (builder) => {
@@ -117,13 +145,23 @@ const slice = createSlice({
         state.recordsByResource[action.payload.resource] = action.payload.records;
         state.summary = action.payload.summary;
         state.summaryByResource[action.payload.resource] = action.payload.summary;
+        if (action.payload.resource === "my-classrooms") {
+          state.myClassroomScheduled = action.payload.scheduledClasses || [];
+        }
       })
       .addCase(fetchOnlineClass.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })
+      .addCase(fetchCourseOptions.pending, (state) => {
+        state.optionsLoading = true;
+      })
       .addCase(fetchCourseOptions.fulfilled, (state, action) => {
+        state.optionsLoading = false;
         state.options = action.payload;
+      })
+      .addCase(fetchCourseOptions.rejected, (state) => {
+        state.optionsLoading = false;
       })
       .addCase(createOnlineClass.pending, (state) => {
         state.saving = true;
@@ -176,9 +214,60 @@ const slice = createSlice({
       })
       .addCase(deleteOnlineClass.rejected, (state, action) => {
         state.error = action.payload;
+      })
+      .addCase(prepareClassroomSession.pending, (state) => {
+        state.preparingClassroom = true;
+        state.error = null;
+      })
+      .addCase(prepareClassroomSession.fulfilled, (state) => {
+        state.preparingClassroom = false;
+      })
+      .addCase(prepareClassroomSession.rejected, (state, action) => {
+        state.preparingClassroom = false;
+        state.error = action.payload;
+      })
+      .addCase(fetchLiveSessionDetails.pending, (state) => {
+        state.sessionDetailsLoading = true;
+        state.error = null;
+      })
+      .addCase(fetchLiveSessionDetails.fulfilled, (state, action) => {
+        state.sessionDetailsLoading = false;
+        state.sessionDetails = action.payload;
+      })
+      .addCase(fetchLiveSessionDetails.rejected, (state, action) => {
+        state.sessionDetailsLoading = false;
+        state.error = action.payload;
+      })
+      .addCase(updateLiveSessionState.pending, (state) => {
+        state.sessionActionLoading = true;
+        state.error = null;
+      })
+      .addCase(updateLiveSessionState.fulfilled, (state, action) => {
+        state.sessionActionLoading = false;
+        state.success = action.payload.message;
+        const updated = action.payload.record;
+        if (updated?._id && state.sessionDetails?.session?._id === updated._id) {
+          const d = updated.data || {};
+          const now = Date.now();
+          const startMs = d.startDateTime ? new Date(d.startDateTime).getTime() : 0;
+          const endMs = d.endDateTime ? new Date(d.endDateTime).getTime() : 0;
+          const isEnded = d.broadcastStatus === "ended";
+          const isBroadcastLive = d.broadcastStatus === "live";
+          state.sessionDetails.session = updated;
+          state.sessionDetails.statusMeta = {
+            ...state.sessionDetails.statusMeta,
+            isLiveNow: !isEnded && (isBroadcastLive || Boolean(startMs && endMs && startMs <= now && endMs >= now)),
+            broadcastStatus: isBroadcastLive ? "live" : isEnded ? "ended" : "not_started",
+            isLocked: Boolean(d.isLocked),
+          };
+        }
+      })
+      .addCase(updateLiveSessionState.rejected, (state, action) => {
+        state.sessionActionLoading = false;
+        state.error = action.payload;
       });
   },
 });
 
-export const { clearOnlineClassNotice } = slice.actions;
+export const { clearOnlineClassNotice, clearSessionDetails } = slice.actions;
 export default slice.reducer;

@@ -1,6 +1,7 @@
 import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import axios from 'axios';
+import { compressStudentPhoto } from '../../../utils/compressImage';
 import {
   Alert, Autocomplete, Avatar, Box, Button, Checkbox, Chip, CircularProgress, Collapse,
   Dialog, DialogActions, DialogContent, DialogTitle, Divider, FormControlLabel, Grid,
@@ -497,28 +498,33 @@ export default function CurrentStudents() {
     photoInputRef.current?.click();
   };
 
-  const handlePhotoFile = (e) => {
+  const handlePhotoFile = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     const sid = photoTargetIdRef.current;
     if (!file || !sid) return;
     if (!file.type.startsWith('image/')) { notify('Select a valid image file', 'error'); return; }
-    if (file.size > 2 * 1024 * 1024) { notify('Image must be 2 MB or smaller', 'error'); return; }
-    const reader = new FileReader();
-    reader.onload = async () => {
-      setUploadingId(sid);
-      try {
-        const res = await axios.patch(`/api/students/${sid}/photo`, { photo: String(reader.result || '') });
-        const updated = res.data?.data;
-        if (updated) setStudents((prev) => prev.map((s) => (s._id === sid ? { ...s, photo: updated.photo } : s)));
-        notify('Student photo updated');
-      } catch (err) {
-        notify(err.response?.data?.message || 'Unable to upload photo', 'error');
-      } finally {
-        setUploadingId('');
-      }
-    };
-    reader.readAsDataURL(file);
+    setUploadingId(sid);
+    try {
+      const { dataUrl, sizeKB, originalSizeKB, compressed } = await compressStudentPhoto(file, {
+        targetMinKB: 100,
+        targetMaxKB: 200,
+        maxDimension: 1200,
+        maxInputMB: 25,
+      });
+      const res = await axios.patch(`/api/students/${sid}/photo`, { photo: dataUrl });
+      const updated = res.data?.data;
+      if (updated) setStudents((prev) => prev.map((s) => (s._id === sid ? { ...s, photo: updated.photo } : s)));
+      notify(
+        compressed
+          ? `Student photo updated (${originalSizeKB} KB → ${sizeKB} KB)`
+          : `Student photo updated (${sizeKB} KB)`
+      );
+    } catch (err) {
+      notify(err.response?.data?.message || err.message || 'Unable to upload photo', 'error');
+    } finally {
+      setUploadingId('');
+    }
   };
 
   const handleToggleStudentActive = async (student) => {

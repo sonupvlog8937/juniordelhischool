@@ -1,4 +1,6 @@
-﻿import React, { useEffect, useMemo, useState } from "react";
+﻿import React, { useContext, useEffect, useMemo, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyExamResultsView from "./MyExamResultsView";
 import PropTypes from "prop-types";
 import { flushSync, createPortal } from "react-dom";
 import {
@@ -120,6 +122,22 @@ const screenStyles = {
 };
 
 export default function ReportCard() {
+  const { user } = useContext(AuthContext) || {};
+  const portalUpper = String(user?.portalRole || "").trim().toUpperCase();
+  const roleUpper = String(user?.role || "").trim().toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys) ? user.rbacRoleKeys.map((k) => String(k || "").toLowerCase()) : [];
+  const isStudentOrParent =
+    portalUpper === "STUDENT" ||
+    portalUpper === "PARENT" ||
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) return <MyExamResultsView />;
+  return <AdminReportCard />;
+}
+
+function AdminReportCard() {
   const { error, success, options, optionList, refresh, dispatch } = useExamResource("report-card");
   const navigate = useNavigate();
   const reduxDispatch = useDispatch();

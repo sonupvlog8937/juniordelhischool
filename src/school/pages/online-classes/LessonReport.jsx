@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import PropTypes from "prop-types";
 import {
   Alert,
   Box,
@@ -6,8 +7,14 @@ import {
   Card,
   CardContent,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   FormControl,
+  FormHelperText,
   Grid,
+  IconButton,
   MenuItem,
   Select,
   Snackbar,
@@ -18,19 +25,31 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TextField,
+  Tooltip,
   Typography,
 } from "@mui/material";
 import {
+  Add as AddIcon,
   AssignmentOutlined as ReportIcon,
   CalendarTodayOutlined as CalendarIcon,
+  Close as CloseIcon,
+  DeleteOutline as DeleteIcon,
+  Download as DownloadIcon,
+  EditOutlined as EditIcon,
   InboxOutlined as InboxIcon,
+  Refresh as RefreshIcon,
   RestartAlt as ResetIcon,
+  WarningAmberRounded as WarnIcon,
 } from "@mui/icons-material";
 import { useDispatch, useSelector } from "react-redux";
 import {
   clearOnlineClassNotice,
+  createOnlineClass,
+  deleteOnlineClass,
   fetchCourseOptions,
   fetchOnlineClass,
+  updateOnlineClass,
 } from "../../../state/onlineClassSlice";
 
 const BRAND = "#4f46e5";
@@ -39,6 +58,23 @@ const INK = "#1e293b";
 const MUTED = "#64748b";
 const RADIUS = "3px";
 const RESOURCE = "lesson-report";
+
+const todayISO = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+};
+
+const initialForm = {
+  courseId: "",
+  date: todayISO(),
+  coordinatorId: "",
+  classId: "",
+  sectionId: "",
+  subjectId: "",
+  courseName: "",
+  lessonName: "",
+  remarks: "",
+};
 
 const TINTS = [
   { bg: "#eef2ff", fg: "#4338ca", bd: "#c7d2fe" },
@@ -62,9 +98,10 @@ const fieldSx = {
     backgroundColor: "#ffffff",
     transition: "box-shadow .15s ease",
     "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#94a3b8" },
-    "&.Mui-focused": { boxShadow: "0 0 0 3px rgba(239, 90, 41, 0.12)" },
-    "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: BRAND },
+    "&.Mui-focused": { boxShadow: "0 0 0 3px rgba(79, 70, 229, 0.14)" },
+    "&.Mui-focused .MuiOutlinedInput-notchedOutline, &.Mui-focused fieldset": { borderColor: BRAND },
   },
+  "& .MuiFormHelperText-root": { fontSize: "11px", marginLeft: 0 },
 };
 
 const menuProps = {
@@ -72,6 +109,7 @@ const menuProps = {
     sx: {
       borderRadius: RADIUS,
       mt: 0.5,
+      maxHeight: 280,
       boxShadow: "0 6px 20px rgba(15, 23, 42, 0.12)",
       "& .MuiMenuItem-root": { fontSize: "12.5px", minHeight: 32 },
     },
@@ -87,6 +125,11 @@ const formatDate = (value) => {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
   return date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+};
+
+const csvEscape = (value) => {
+  const s = String(value ?? "");
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
 function Tag({ text, tint }) {
@@ -113,6 +156,14 @@ function Tag({ text, tint }) {
     </Box>
   );
 }
+Tag.propTypes = {
+  text: PropTypes.string,
+  tint: PropTypes.shape({
+    bg: PropTypes.string,
+    fg: PropTypes.string,
+    bd: PropTypes.string,
+  }),
+};
 
 function Initial({ name }) {
   const t = tintFor(name);
@@ -136,6 +187,9 @@ function Initial({ name }) {
     </Box>
   );
 }
+Initial.propTypes = {
+  name: PropTypes.string,
+};
 
 function StatTile({ label, value, color, bg }) {
   return (
@@ -155,44 +209,49 @@ function StatTile({ label, value, color, bg }) {
     </Box>
   );
 }
+StatTile.propTypes = {
+  label: PropTypes.string.isRequired,
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+  color: PropTypes.string.isRequired,
+  bg: PropTypes.string.isRequired,
+};
 
-function PageHeader({ icon, title, subtitle, color }) {
+function FieldLabel({ required, children }) {
   return (
-    <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mb: 2 }}>
-      <Box
-        sx={{
-          width: 34,
-          height: 34,
-          display: "grid",
-          placeItems: "center",
-          color: "#ffffff",
-          borderRadius: RADIUS,
-          background: `linear-gradient(135deg, ${color}, ${color}cc)`,
-        }}
-      >
-        {icon}
-      </Box>
-      <Box>
-        <Typography sx={{ fontSize: "15px", fontWeight: 700, color: INK, lineHeight: 1.25 }}>{title}</Typography>
-        <Typography sx={{ fontSize: "11.5px", color: MUTED }}>{subtitle}</Typography>
-      </Box>
-    </Stack>
+    <Typography sx={{ fontSize: "12px", fontWeight: 600, color: "#334155", mb: 0.5 }}>
+      {required ? (
+        <Box component="span" sx={{ color: "#e11d48", mr: 0.4 }}>
+          *
+        </Box>
+      ) : null}
+      {children}
+    </Typography>
   );
 }
+FieldLabel.propTypes = {
+  required: PropTypes.bool,
+  children: PropTypes.node,
+};
 
 export default function LessonReport() {
   const dispatch = useDispatch();
   const {
     recordsByResource = {},
-    options = { classes: [], sections: [], coordinators: [] },
+    options = { classes: [], sections: [], subjects: [], coordinators: [], courses: [], currentUserCoordinatorId: "" },
+    optionsLoading = false,
     loading = false,
+    saving = false,
     error = null,
+    success = null,
   } = useSelector((state) => state.onlineClass || {});
 
-  const records = recordsByResource[RESOURCE] || [];
+  const records = useMemo(() => recordsByResource[RESOURCE] || [], [recordsByResource]);
   const coordinators = options.coordinators || [];
   const classes = options.classes || [];
   const sections = options.sections || [];
+  const subjects = options.subjects || [];
+  const courses = options.courses || [];
+  const currentUserCoordinatorId = options.currentUserCoordinatorId || "";
 
   const emptyFilters = {
     startDate: "",
@@ -202,6 +261,13 @@ export default function LessonReport() {
     sectionId: "",
   };
   const [filters, setFilters] = useState(emptyFilters);
+  const [scopeFilter, setScopeFilter] = useState("all");
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingRecord, setEditingRecord] = useState(null);
+  const [form, setForm] = useState(initialForm);
+  const [errors, setErrors] = useState({});
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   useEffect(() => {
     dispatch(fetchOnlineClass(RESOURCE));
@@ -211,13 +277,31 @@ export default function LessonReport() {
   const stats = useMemo(() => {
     const uniq = (key) =>
       new Set(records.map((r) => (r.data || {})[key]).filter(Boolean)).size;
+    const mine = currentUserCoordinatorId
+      ? records.filter((r) => String(r.data?.coordinatorId || "") === String(currentUserCoordinatorId)).length
+      : 0;
     return {
       total: records.length,
+      mine,
       coordinators: uniq("coordinatorName"),
       classes: uniq("className"),
       courses: uniq("courseName"),
     };
-  }, [records]);
+  }, [records, currentUserCoordinatorId]);
+
+  const visibleRecords = useMemo(() => {
+    if (scopeFilter === "mine" && currentUserCoordinatorId) {
+      return records.filter(
+        (r) => String(r.data?.coordinatorId || "") === String(currentUserCoordinatorId)
+      );
+    }
+    return records;
+  }, [records, scopeFilter, currentUserCoordinatorId]);
+
+  const handleRefresh = () => {
+    dispatch(fetchOnlineClass(RESOURCE));
+    dispatch(fetchCourseOptions());
+  };
 
   const handleSearch = (e) => {
     if (e?.preventDefault) e.preventDefault();
@@ -232,10 +316,158 @@ export default function LessonReport() {
 
   const handleReset = () => {
     setFilters(emptyFilters);
+    setScopeFilter("all");
     dispatch(fetchOnlineClass(RESOURCE));
   };
 
-  const hasFilters = Object.values(filters).some(Boolean);
+  const hasFilters = Object.values(filters).some(Boolean) || scopeFilter !== "all";
+
+  const handleExportCsv = () => {
+    if (!visibleRecords.length) return;
+    const headers = ["S.No", "Course Coordinator", "Date", "Class", "Section", "Subject", "Course Name", "Lesson Name", "Remarks"];
+    const lines = [
+      headers.map(csvEscape).join(","),
+      ...visibleRecords.map((record, idx) => {
+        const d = record.data || {};
+        return [
+          idx + 1,
+          d.coordinatorName || "",
+          formatDate(d.date || record.createdAt),
+          d.className || "",
+          d.sectionName || "",
+          d.subjectName || "",
+          d.courseName || "",
+          d.lessonName || "",
+          d.remarks || "",
+        ].map(csvEscape).join(",");
+      }),
+    ];
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `lesson-report-${todayISO()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const openAddModal = () => {
+    setEditingRecord(null);
+    setForm({
+      ...initialForm,
+      date: todayISO(),
+      coordinatorId: currentUserCoordinatorId || "",
+    });
+    setErrors({});
+    setModalOpen(true);
+  };
+
+  const openEditModal = (record) => {
+    const data = record.data || {};
+    setEditingRecord(record);
+    setForm({
+      courseId: data.courseId || "",
+      date: data.date ? String(data.date).slice(0, 10) : todayISO(),
+      coordinatorId: data.coordinatorId || "",
+      classId: data.classId || "",
+      sectionId: data.sectionId || "",
+      subjectId: data.subjectId || "",
+      courseName: data.courseName || "",
+      lessonName: data.lessonName || "",
+      remarks: data.remarks || "",
+    });
+    setErrors({});
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    if (saving) return;
+    setModalOpen(false);
+    setEditingRecord(null);
+    setForm(initialForm);
+    setErrors({});
+  };
+
+  const handleCourseSelect = (courseId) => {
+    const selected = courses.find((c) => c._id === courseId);
+    if (!selected) {
+      setForm((prev) => ({ ...prev, courseId: "" }));
+      return;
+    }
+    setForm((prev) => ({
+      ...prev,
+      courseId: selected._id,
+      courseName: selected.courseName || prev.courseName,
+      classId: selected.classId || prev.classId,
+      sectionId: (Array.isArray(selected.sectionIds) && selected.sectionIds[0]) || prev.sectionId,
+      subjectId: selected.subjectId || prev.subjectId,
+      coordinatorId: selected.coordinatorId || prev.coordinatorId,
+    }));
+    setErrors((prev) => ({
+      ...prev,
+      courseName: "",
+      classId: "",
+      subjectId: "",
+      coordinatorId: "",
+    }));
+  };
+
+  const clearError = (key) => {
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: "" }));
+  };
+
+  const validate = () => {
+    const next = {};
+    if (!form.date) next.date = "Date is required";
+    if (!form.coordinatorId) next.coordinatorId = "Course coordinator is required";
+    if (!form.classId) next.classId = "Class is required";
+    if (!form.subjectId) next.subjectId = "Subject is required";
+    if (!form.courseName.trim()) next.courseName = "Course name is required";
+    if (!form.lessonName.trim()) next.lessonName = "Lesson name is required";
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    const selectedCoord = coordinators.find((c) => c._id === form.coordinatorId);
+    const selectedClass = classes.find((c) => c._id === form.classId);
+    const selectedSection = sections.find((s) => s._id === form.sectionId);
+    const selectedSubject = subjects.find((s) => s._id === form.subjectId);
+
+    const payload = {
+      courseId: form.courseId,
+      courseName: form.courseName.trim(),
+      lessonName: form.lessonName.trim(),
+      date: form.date,
+      coordinatorId: form.coordinatorId,
+      coordinatorName: selectedCoord?.label || selectedCoord?.name || "",
+      classId: form.classId,
+      className: selectedClass?.class_text || "",
+      sectionId: form.sectionId,
+      sectionName: selectedSection?.name || "",
+      subjectId: form.subjectId,
+      subjectName: selectedSubject?.subject_name || "",
+      remarks: form.remarks.trim(),
+      status: "Active",
+    };
+
+    const result = editingRecord?._id
+      ? await dispatch(updateOnlineClass({ resource: RESOURCE, id: editingRecord._id, data: payload }))
+      : await dispatch(createOnlineClass({ resource: RESOURCE, data: payload }));
+
+    if (!result.error) {
+      closeModal();
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget?._id) return;
+    await dispatch(deleteOnlineClass({ resource: RESOURCE, id: deleteTarget._id }));
+    setDeleteTarget(null);
+  };
 
   const dateInputSx = (hasValue) => ({
     border: "none",
@@ -246,6 +478,21 @@ export default function LessonReport() {
     background: "transparent",
     fontFamily: "inherit",
   });
+
+  const primaryBtnSx = {
+    backgroundImage: "linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%)",
+    "&:hover": {
+      backgroundImage: "linear-gradient(135deg, #4338ca 0%, #0284c7 100%)",
+      transform: "translateY(-1px)",
+      boxShadow: "0 4px 12px rgba(79,70,229,0.28)",
+    },
+    textTransform: "none",
+    fontWeight: 600,
+    fontSize: "12.5px",
+    borderRadius: RADIUS,
+    boxShadow: "none",
+    transition: "all .15s ease",
+  };
 
   return (
     <Box sx={{ p: { xs: 1.5, md: 2.5 }, backgroundColor: "#f4f6fb", minHeight: "calc(100vh - 64px)" }}>
@@ -258,24 +505,133 @@ export default function LessonReport() {
           overflow: "hidden",
         }}
       >
-        {/* Colour stripe */}
         <Box sx={{ height: 3, background: `linear-gradient(90deg, ${BRAND}, #f59e0b, #0d9488, #4f46e5)` }} />
 
         <CardContent sx={{ p: { xs: 2, md: 2.5 } }}>
-          <PageHeader
-            icon={<ReportIcon sx={{ fontSize: 19 }} />}
-            title="Lesson report"
-            subtitle="See which lessons were taught, by whom, and when"
-            color="#4f46e5"
-          />
+          {/* Header */}
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            justifyContent="space-between"
+            alignItems={{ xs: "flex-start", sm: "center" }}
+            spacing={1.5}
+            sx={{ mb: 2 }}
+          >
+            <Stack direction="row" alignItems="center" spacing={1.25}>
+              <Box
+                sx={{
+                  width: 34,
+                  height: 34,
+                  display: "grid",
+                  placeItems: "center",
+                  color: "#ffffff",
+                  borderRadius: RADIUS,
+                  background: `linear-gradient(135deg, ${BRAND}, ${BRAND}cc)`,
+                }}
+              >
+                <ReportIcon sx={{ fontSize: 19 }} />
+              </Box>
+              <Box>
+                <Typography sx={{ fontSize: "15px", fontWeight: 700, color: INK, lineHeight: 1.25 }}>
+                  Lesson Report
+                </Typography>
+                <Typography sx={{ fontSize: "11.5px", color: MUTED }}>
+                  Log and track lessons taught across classes, subjects, and courses
+                </Typography>
+              </Box>
+            </Stack>
+
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              <Button
+                variant="outlined"
+                startIcon={<DownloadIcon sx={{ fontSize: 16 }} />}
+                onClick={handleExportCsv}
+                disabled={visibleRecords.length === 0}
+                sx={{
+                  textTransform: "none",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  borderRadius: RADIUS,
+                  borderColor: "#c7d2fe",
+                  color: BRAND,
+                  "&:hover": { borderColor: BRAND, backgroundColor: "#eef2ff" },
+                }}
+              >
+                Export CSV
+              </Button>
+              <Button
+                variant="outlined"
+                startIcon={<RefreshIcon sx={{ fontSize: 16 }} />}
+                onClick={handleRefresh}
+                disabled={loading || optionsLoading}
+                sx={{
+                  textTransform: "none",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  borderRadius: RADIUS,
+                  borderColor: "#cbd5e1",
+                  color: "#475569",
+                  "&:hover": { borderColor: "#94a3b8", backgroundColor: "#f8fafc" },
+                }}
+              >
+                Refresh
+              </Button>
+              <Button
+                variant="contained"
+                startIcon={<AddIcon sx={{ fontSize: 17 }} />}
+                onClick={openAddModal}
+                sx={{ ...primaryBtnSx, px: 2, py: 0.7 }}
+              >
+                Log Lesson
+              </Button>
+            </Stack>
+          </Stack>
 
           {/* Summary */}
-          <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1.25} sx={{ mb: 2 }}>
+          <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1.25} sx={{ mb: 1.75 }}>
             <StatTile label="Lessons" value={stats.total} color="#4f46e5" bg="#eef2ff" />
+            {currentUserCoordinatorId ? (
+              <StatTile label="My Lessons" value={stats.mine} color="#2563eb" bg="#eff6ff" />
+            ) : null}
             <StatTile label="Coordinators" value={stats.coordinators} color="#0d9488" bg="#f0fdfa" />
             <StatTile label="Classes" value={stats.classes} color="#d97706" bg="#fffbeb" />
             <StatTile label="Courses" value={stats.courses} color="#e11d48" bg="#fff1f2" />
           </Stack>
+
+          {/* Scope Toggle (All vs My Lessons) */}
+          {currentUserCoordinatorId ? (
+            <Stack direction="row" spacing={1} sx={{ mb: 1.5 }}>
+              {[
+                { key: "all", label: `All Lessons (${stats.total})` },
+                { key: "mine", label: `My Lessons (${stats.mine})` },
+              ].map((pill) => {
+                const active = scopeFilter === pill.key;
+                return (
+                  <Button
+                    key={pill.key}
+                    size="small"
+                    onClick={() => setScopeFilter(pill.key)}
+                    sx={{
+                      textTransform: "none",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      borderRadius: RADIUS,
+                      px: 1.5,
+                      py: 0.4,
+                      border: `1px solid ${active ? BRAND : "#cbd5e1"}`,
+                      bgcolor: active ? BRAND : "#fff",
+                      color: active ? "#fff" : "#475569",
+                      "&:hover": {
+                        borderColor: BRAND,
+                        bgcolor: active ? BRAND_DARK : "#eef2ff",
+                      },
+                    }}
+                  >
+                    {pill.label}
+                  </Button>
+                );
+              })}
+            </Stack>
+          ) : null}
 
           {/* Filters */}
           <Box
@@ -301,7 +657,7 @@ export default function LessonReport() {
                     backgroundColor: "#ffffff",
                     transition: "box-shadow .15s ease",
                     "&:hover": { borderColor: "#94a3b8" },
-                    "&:focus-within": { borderColor: BRAND, boxShadow: "0 0 0 3px rgba(239, 90, 41, 0.12)" },
+                    "&:focus-within": { borderColor: BRAND, boxShadow: "0 0 0 3px rgba(79, 70, 229, 0.14)" },
                   }}
                 >
                   <Box
@@ -312,7 +668,7 @@ export default function LessonReport() {
                     onChange={(e) => setFilters((prev) => ({ ...prev, startDate: e.target.value }))}
                     sx={dateInputSx(filters.startDate)}
                   />
-                  <Typography sx={{ color: "#94a3b8", fontSize: "12px" }}>to</Typography>
+                  <Typography sx={{ color: "#94a3b8", fontSize: "12px" }}>~</Typography>
                   <Box
                     component="input"
                     type="date"
@@ -321,7 +677,7 @@ export default function LessonReport() {
                     onChange={(e) => setFilters((prev) => ({ ...prev, endDate: e.target.value }))}
                     sx={dateInputSx(filters.endDate)}
                   />
-                  <CalendarIcon sx={{ fontSize: 15, color: "#4f46e5", flexShrink: 0 }} />
+                  <CalendarIcon sx={{ fontSize: 15, color: BRAND, flexShrink: 0 }} />
                 </Stack>
               </Grid>
 
@@ -333,7 +689,7 @@ export default function LessonReport() {
                     value={filters.coordinatorId}
                     onChange={(e) => setFilters((prev) => ({ ...prev, coordinatorId: e.target.value }))}
                     renderValue={(val) => {
-                      if (!val) return placeholder("Coordinator");
+                      if (!val) return placeholder("Select Coordinator");
                       return coordinators.find((c) => c._id === val)?.label || val;
                     }}
                   >
@@ -398,17 +754,7 @@ export default function LessonReport() {
                     type="submit"
                     variant="contained"
                     disabled={loading}
-                    sx={{
-                      height: 36,
-                      backgroundImage: "linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%)",
-                      "&:hover": { backgroundImage: "linear-gradient(135deg, #4338ca 0%, #0284c7 100%)", transform: "translateY(-1px)", boxShadow: "0 4px 12px rgba(79,70,229,0.28)" },
-                      textTransform: "none",
-                      fontWeight: 600,
-                      fontSize: "12.5px",
-                      borderRadius: RADIUS,
-                      boxShadow: "none",
-                      transition: "background-color .15s ease",
-                    }}
+                    sx={{ ...primaryBtnSx, height: 36 }}
                   >
                     Search
                   </Button>
@@ -424,7 +770,7 @@ export default function LessonReport() {
                       borderRadius: RADIUS,
                       borderColor: "#cbd5e1",
                       color: MUTED,
-                      "&:hover": { borderColor: "#4f46e5", color: "#4f46e5", backgroundColor: "#eef2ff" },
+                      "&:hover": { borderColor: BRAND, color: BRAND, backgroundColor: "#eef2ff" },
                     }}
                   >
                     <ResetIcon sx={{ fontSize: 18 }} />
@@ -442,7 +788,7 @@ export default function LessonReport() {
               overflowX: "auto",
             }}
           >
-            <Table size="small" sx={{ minWidth: 820 }}>
+            <Table size="small" sx={{ minWidth: 900 }}>
               <TableHead>
                 <TableRow
                   sx={{
@@ -458,38 +804,51 @@ export default function LessonReport() {
                   }}
                 >
                   <TableCell sx={{ width: 56 }}>S.no</TableCell>
-                  <TableCell>Course coordinator</TableCell>
+                  <TableCell>Course Coordinator</TableCell>
                   <TableCell>Date</TableCell>
                   <TableCell>Class</TableCell>
                   <TableCell>Subject</TableCell>
-                  <TableCell>Course name</TableCell>
-                  <TableCell>Lesson name</TableCell>
+                  <TableCell>Course Name</TableCell>
+                  <TableCell>Lesson Name</TableCell>
+                  <TableCell sx={{ width: 92 }}>Action</TableCell>
                 </TableRow>
               </TableHead>
 
               <TableBody>
                 {loading ? (
                   <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 7 }}>
+                    <TableCell colSpan={8} align="center" sx={{ py: 7 }}>
                       <CircularProgress size={26} sx={{ color: BRAND }} />
                     </TableCell>
                   </TableRow>
-                ) : records.length === 0 ? (
+                ) : visibleRecords.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} align="center" sx={{ py: 7, borderBottom: "none" }}>
+                    <TableCell colSpan={8} align="center" sx={{ py: 7, borderBottom: "none" }}>
                       <Stack alignItems="center" spacing={0.75}>
                         <InboxIcon sx={{ fontSize: 40, color: "#c7d2fe" }} />
                         <Typography sx={{ color: INK, fontSize: "13px", fontWeight: 600 }}>
-                          No lessons found
+                          {hasFilters ? "No lessons match these filters" : "No Data"}
                         </Typography>
                         <Typography sx={{ color: MUTED, fontSize: "12px" }}>
-                          Try a different date range or clear the filters.
+                          {hasFilters
+                            ? "Try a different date range or clear the filters."
+                            : "Log your first taught lesson to start tracking."}
                         </Typography>
+                        {!hasFilters ? (
+                          <Button
+                            variant="contained"
+                            startIcon={<AddIcon sx={{ fontSize: 17 }} />}
+                            onClick={openAddModal}
+                            sx={{ ...primaryBtnSx, mt: 0.75 }}
+                          >
+                            Log Lesson
+                          </Button>
+                        ) : null}
                       </Stack>
                     </TableCell>
                   </TableRow>
                 ) : (
-                  records.map((record, index) => {
+                  visibleRecords.map((record, index) => {
                     const data = record.data || {};
                     return (
                       <TableRow
@@ -521,13 +880,59 @@ export default function LessonReport() {
                           {formatDate(data.date || record.createdAt)}
                         </TableCell>
                         <TableCell>
-                          <Tag text={data.className} tint={TINTS[0]} />
+                          <Tag
+                            text={[data.className, data.sectionName ? `(${data.sectionName})` : ""].filter(Boolean).join(" ")}
+                            tint={TINTS[0]}
+                          />
                         </TableCell>
                         <TableCell>
                           <Tag text={data.subjectName} tint={TINTS[1]} />
                         </TableCell>
                         <TableCell sx={{ fontWeight: 600 }}>{data.courseName || "-"}</TableCell>
-                        <TableCell sx={{ color: "#334155" }}>{data.lessonName || "-"}</TableCell>
+                        <TableCell sx={{ color: "#334155" }}>
+                          <Typography sx={{ fontSize: "12.5px", fontWeight: 600, color: INK }}>
+                            {data.lessonName || "-"}
+                          </Typography>
+                          {data.remarks ? (
+                            <Typography sx={{ fontSize: "11px", color: MUTED }}>
+                              {data.remarks}
+                            </Typography>
+                          ) : null}
+                        </TableCell>
+                        <TableCell>
+                          <Stack direction="row" spacing={0.5}>
+                            <Tooltip title="Edit lesson">
+                              <IconButton
+                                size="small"
+                                onClick={() => openEditModal(record)}
+                                aria-label="Edit lesson"
+                                sx={{
+                                  borderRadius: RADIUS,
+                                  color: BRAND,
+                                  backgroundColor: "#eef2ff",
+                                  "&:hover": { backgroundColor: "#e0e7ff" },
+                                }}
+                              >
+                                <EditIcon sx={{ fontSize: 16 }} />
+                              </IconButton>
+                            </Tooltip>
+                            <Tooltip title="Delete lesson">
+                              <IconButton
+                                size="small"
+                                onClick={() => setDeleteTarget(record)}
+                                aria-label="Delete lesson"
+                                sx={{
+                                  borderRadius: RADIUS,
+                                  color: "#e11d48",
+                                  backgroundColor: "#fff1f2",
+                                  "&:hover": { backgroundColor: "#ffe4e6" },
+                                }}
+                              >
+                                <DeleteIcon sx={{ fontSize: 16 }} />
+                              </IconButton>
+                            </Tooltip>
+                          </Stack>
+                        </TableCell>
                       </TableRow>
                     );
                   })
@@ -538,6 +943,306 @@ export default function LessonReport() {
         </CardContent>
       </Card>
 
+      {/* Log / Edit Lesson Dialog */}
+      <Dialog
+        open={modalOpen}
+        onClose={closeModal}
+        fullWidth
+        maxWidth="sm"
+        PaperProps={{
+          sx: {
+            borderRadius: "4px",
+            overflow: "hidden",
+            boxShadow: "0 12px 32px rgba(15, 23, 42, 0.18)",
+          },
+        }}
+      >
+        <Box sx={{ height: 3, background: `linear-gradient(90deg, ${BRAND}, #f59e0b, #0d9488, #4f46e5)` }} />
+        <form onSubmit={handleSubmit}>
+          <DialogTitle
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              py: 1.5,
+              px: 2.5,
+              fontSize: "14.5px",
+              fontWeight: 700,
+              color: INK,
+              borderBottom: "1px solid #f1f5f9",
+            }}
+          >
+            {editingRecord ? "Edit Lesson Report" : "Log Taught Lesson"}
+            <IconButton size="small" onClick={closeModal} aria-label="Close" sx={{ color: MUTED, borderRadius: RADIUS }}>
+              <CloseIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </DialogTitle>
+
+          <DialogContent sx={{ px: 2.5, pt: 2.25, pb: 1 }}>
+            <Grid container spacing={1.75} sx={{ pt: 0.5 }}>
+              {/* Optional linked Course */}
+              <Grid item xs={12} sm={8}>
+                <FieldLabel>Select Course (optional — auto-fills details)</FieldLabel>
+                <FormControl fullWidth size="small" sx={fieldSx}>
+                  <Select
+                    displayEmpty
+                    MenuProps={menuProps}
+                    value={form.courseId}
+                    onChange={(e) => handleCourseSelect(e.target.value)}
+                    renderValue={(val) => {
+                      if (!val) return placeholder(optionsLoading ? "Loading courses..." : "Choose an existing course");
+                      const c = courses.find((item) => item._id === val);
+                      return c ? `${c.courseName}${c.className ? ` (${c.className})` : ""}` : val;
+                    }}
+                  >
+                    <MenuItem value="">None (enter manually)</MenuItem>
+                    {courses.map((course) => (
+                      <MenuItem key={course._id} value={course._id}>
+                        {course.courseName}
+                        {course.className ? ` — ${course.className}` : ""}
+                        {course.subjectName ? ` · ${course.subjectName}` : ""}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+
+              {/* Date */}
+              <Grid item xs={12} sm={4}>
+                <FieldLabel required>Date</FieldLabel>
+                <TextField
+                  fullWidth
+                  size="small"
+                  type="date"
+                  value={form.date}
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, date: e.target.value }));
+                    clearError("date");
+                  }}
+                  error={Boolean(errors.date)}
+                  helperText={errors.date}
+                  sx={fieldSx}
+                />
+              </Grid>
+
+              {/* Coordinator */}
+              <Grid item xs={12} sm={6}>
+                <FieldLabel required>Course Coordinator</FieldLabel>
+                <FormControl fullWidth size="small" error={Boolean(errors.coordinatorId)} sx={fieldSx}>
+                  <Select
+                    displayEmpty
+                    MenuProps={menuProps}
+                    value={form.coordinatorId}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, coordinatorId: e.target.value }));
+                      clearError("coordinatorId");
+                    }}
+                    renderValue={(val) => {
+                      if (!val) return placeholder(optionsLoading ? "Loading coordinators..." : "Select coordinator");
+                      return coordinators.find((c) => c._id === val)?.label || val;
+                    }}
+                  >
+                    {coordinators.map((coord) => (
+                      <MenuItem key={coord._id} value={coord._id}>
+                        {coord.label}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  {errors.coordinatorId ? <FormHelperText>{errors.coordinatorId}</FormHelperText> : null}
+                </FormControl>
+              </Grid>
+
+              {/* Subject */}
+              <Grid item xs={12} sm={6}>
+                <FieldLabel required>Subject</FieldLabel>
+                <FormControl fullWidth size="small" error={Boolean(errors.subjectId)} sx={fieldSx}>
+                  <Select
+                    displayEmpty
+                    MenuProps={menuProps}
+                    value={form.subjectId}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, subjectId: e.target.value }));
+                      clearError("subjectId");
+                    }}
+                    renderValue={(val) => {
+                      if (!val) return placeholder(optionsLoading ? "Loading subjects..." : "Select subject");
+                      return subjects.find((s) => s._id === val)?.subject_name || val;
+                    }}
+                  >
+                    {subjects.map((sub) => (
+                      <MenuItem key={sub._id} value={sub._id}>
+                        {sub.subject_name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  {errors.subjectId ? <FormHelperText>{errors.subjectId}</FormHelperText> : null}
+                </FormControl>
+              </Grid>
+
+              {/* Class */}
+              <Grid item xs={12} sm={6}>
+                <FieldLabel required>Class</FieldLabel>
+                <FormControl fullWidth size="small" error={Boolean(errors.classId)} sx={fieldSx}>
+                  <Select
+                    displayEmpty
+                    MenuProps={menuProps}
+                    value={form.classId}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, classId: e.target.value }));
+                      clearError("classId");
+                    }}
+                    renderValue={(val) => {
+                      if (!val) return placeholder(optionsLoading ? "Loading classes..." : "Select class");
+                      return classes.find((c) => c._id === val)?.class_text || val;
+                    }}
+                  >
+                    {classes.map((cls) => (
+                      <MenuItem key={cls._id} value={cls._id}>
+                        {cls.class_text}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                  {errors.classId ? <FormHelperText>{errors.classId}</FormHelperText> : null}
+                </FormControl>
+              </Grid>
+
+              {/* Section */}
+              <Grid item xs={12} sm={6}>
+                <FieldLabel>Section</FieldLabel>
+                <FormControl fullWidth size="small" sx={fieldSx}>
+                  <Select
+                    displayEmpty
+                    MenuProps={menuProps}
+                    value={form.sectionId}
+                    onChange={(e) => setForm((prev) => ({ ...prev, sectionId: e.target.value }))}
+                    renderValue={(val) => {
+                      if (!val) return placeholder("Select section");
+                      return sections.find((s) => s._id === val)?.name || val;
+                    }}
+                  >
+                    <MenuItem value="">All / None</MenuItem>
+                    {sections.map((sec) => (
+                      <MenuItem key={sec._id} value={sec._id}>
+                        {sec.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
+
+              {/* Course Name */}
+              <Grid item xs={12} sm={6}>
+                <FieldLabel required>Course Name</FieldLabel>
+                <TextField
+                  fullWidth
+                  size="small"
+                  placeholder="e.g. Algebra Basics"
+                  value={form.courseName}
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, courseName: e.target.value }));
+                    clearError("courseName");
+                  }}
+                  error={Boolean(errors.courseName)}
+                  helperText={errors.courseName}
+                  sx={fieldSx}
+                />
+              </Grid>
+
+              {/* Lesson Name */}
+              <Grid item xs={12} sm={6}>
+                <FieldLabel required>Lesson Name</FieldLabel>
+                <TextField
+                  fullWidth
+                  size="small"
+                  placeholder="e.g. Linear Equations Intro"
+                  value={form.lessonName}
+                  onChange={(e) => {
+                    setForm((prev) => ({ ...prev, lessonName: e.target.value }));
+                    clearError("lessonName");
+                  }}
+                  error={Boolean(errors.lessonName)}
+                  helperText={errors.lessonName}
+                  sx={fieldSx}
+                />
+              </Grid>
+
+              {/* Remarks */}
+              <Grid item xs={12}>
+                <FieldLabel>Remarks / Notes</FieldLabel>
+                <TextField
+                  fullWidth
+                  multiline
+                  rows={2}
+                  size="small"
+                  placeholder="Optional summary of topics covered or homework given"
+                  value={form.remarks}
+                  onChange={(e) => setForm((prev) => ({ ...prev, remarks: e.target.value }))}
+                  sx={fieldSx}
+                />
+              </Grid>
+            </Grid>
+          </DialogContent>
+
+          <DialogActions sx={{ px: 2.5, py: 1.75 }}>
+            <Button
+              onClick={closeModal}
+              disabled={saving}
+              sx={{ textTransform: "none", fontSize: "12.5px", color: MUTED, borderRadius: RADIUS }}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" variant="contained" disabled={saving} sx={{ ...primaryBtnSx, px: 2.5 }}>
+              {saving ? "Saving..." : editingRecord ? "Update Lesson" : "Save Lesson"}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: "4px", overflow: "hidden" } }}
+      >
+        <Box sx={{ height: 3, backgroundColor: "#e11d48" }} />
+        <DialogTitle sx={{ display: "flex", alignItems: "center", gap: 1, fontSize: "14.5px", fontWeight: 700, py: 1.75 }}>
+          <WarnIcon sx={{ fontSize: 20, color: "#e11d48" }} />
+          Delete Lesson Report
+        </DialogTitle>
+        <DialogContent sx={{ pb: 1 }}>
+          <Typography sx={{ fontSize: "12.5px", color: "#475569" }}>
+            Are you sure you want to delete{" "}
+            <strong>{deleteTarget?.data?.lessonName || deleteTarget?.data?.courseName || "this lesson report"}</strong>? This cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button
+            onClick={() => setDeleteTarget(null)}
+            sx={{ textTransform: "none", fontSize: "12.5px", color: MUTED, borderRadius: RADIUS }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleConfirmDelete}
+            sx={{
+              textTransform: "none",
+              fontSize: "12.5px",
+              fontWeight: 600,
+              boxShadow: "none",
+              borderRadius: RADIUS,
+              backgroundColor: "#e11d48",
+              "&:hover": { backgroundColor: "#be123c" },
+            }}
+          >
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Notifications */}
       <Snackbar
         open={Boolean(error)}
         autoHideDuration={4000}
@@ -551,6 +1256,22 @@ export default function LessonReport() {
           sx={{ borderRadius: RADIUS, fontSize: "12.5px" }}
         >
           {error}
+        </Alert>
+      </Snackbar>
+
+      <Snackbar
+        open={Boolean(success)}
+        autoHideDuration={3000}
+        onClose={() => dispatch(clearOnlineClassNotice())}
+        anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+      >
+        <Alert
+          severity="success"
+          onClose={() => dispatch(clearOnlineClassNotice())}
+          variant="filled"
+          sx={{ borderRadius: RADIUS, fontSize: "12.5px" }}
+        >
+          {success}
         </Alert>
       </Snackbar>
     </Box>

@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { AuthContext } from "../../../context/AuthContext";
+import MyFeesView from "./MyFeesView";
 import { Box, Button, Card, CardContent, Chip, Grid, Skeleton, Stack, Typography } from "@mui/material";
 import { keyframes } from "@mui/material/styles";
 import AccountBalanceWalletIcon from "@mui/icons-material/AccountBalanceWallet";
@@ -74,7 +76,7 @@ const MODULES = [
   ["Wallets", "/school/student-bank/wallets", "#9333ea", WalletIcon],
 ];
 
-export default function FeeOverview() {
+function AdminFeeOverview() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -175,4 +177,21 @@ export default function FeeOverview() {
       </Typography>
     </Box>
   );
+}
+
+export default function FeeOverview() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) {
+    return <MyFeesView />;
+  }
+  return <AdminFeeOverview />;
 }

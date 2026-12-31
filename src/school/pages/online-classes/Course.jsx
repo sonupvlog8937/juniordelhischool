@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import PropTypes from "prop-types";
+import { useNavigate } from "react-router-dom";
 import {
   Alert,
   Box,
@@ -40,7 +42,9 @@ import {
   EditOutlined as EditIcon,
   InboxOutlined as InboxIcon,
   MenuBook as CourseIcon,
+  Refresh as RefreshIcon,
   RestartAlt as ResetIcon,
+  Videocam as VideocamIcon,
   WarningAmberRounded as WarnIcon,
 } from "@mui/icons-material";
 import { useDispatch, useSelector } from "react-redux";
@@ -136,6 +140,14 @@ function Tag({ text, tint }) {
     </Box>
   );
 }
+Tag.propTypes = {
+  text: PropTypes.string,
+  tint: PropTypes.shape({
+    bg: PropTypes.string,
+    fg: PropTypes.string,
+    bd: PropTypes.string,
+  }),
+};
 
 function Initial({ name }) {
   const t = tintFor(name);
@@ -159,6 +171,9 @@ function Initial({ name }) {
     </Box>
   );
 }
+Initial.propTypes = {
+  name: PropTypes.string,
+};
 
 function StatTile({ label, value, color, bg }) {
   return (
@@ -178,6 +193,12 @@ function StatTile({ label, value, color, bg }) {
     </Box>
   );
 }
+StatTile.propTypes = {
+  label: PropTypes.string.isRequired,
+  value: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
+  color: PropTypes.string.isRequired,
+  bg: PropTypes.string.isRequired,
+};
 
 function FieldLabel({ required, children }) {
   return (
@@ -191,23 +212,30 @@ function FieldLabel({ required, children }) {
     </Typography>
   );
 }
+FieldLabel.propTypes = {
+  required: PropTypes.bool,
+  children: PropTypes.node,
+};
 
 export default function Course() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const {
     recordsByResource = {},
-    options = { subjects: [], classes: [], sections: [], coordinators: [] },
+    options = { subjects: [], classes: [], sections: [], coordinators: [], currentUserCoordinatorId: "" },
+    optionsLoading = false,
     loading = false,
     saving = false,
     error = null,
     success = null,
   } = useSelector((state) => state.onlineClass || {});
 
-  const courses = recordsByResource[RESOURCE] || [];
+  const courses = useMemo(() => recordsByResource[RESOURCE] || [], [recordsByResource]);
   const subjects = options.subjects || [];
   const classes = options.classes || [];
   const sections = options.sections || [];
   const coordinators = options.coordinators || [];
+  const currentUserCoordinatorId = options.currentUserCoordinatorId || "";
 
   const emptyFilters = {
     courseName: "",
@@ -216,6 +244,7 @@ export default function Course() {
     subjectId: "",
   };
   const [filters, setFilters] = useState(emptyFilters);
+  const [scopeFilter, setScopeFilter] = useState("all");
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState(null);
@@ -232,10 +261,27 @@ export default function Course() {
     const active = courses.filter(
       (r) => (r.status || r.data?.status || "Active") === "Active"
     ).length;
-    return { total: courses.length, active, inactive: courses.length - active };
-  }, [courses]);
+    const mine = currentUserCoordinatorId
+      ? courses.filter((r) => String(r.data?.coordinatorId || "") === String(currentUserCoordinatorId)).length
+      : 0;
+    return { total: courses.length, active, inactive: courses.length - active, mine };
+  }, [courses, currentUserCoordinatorId]);
 
-  const hasFilters = Object.values(filters).some((v) => String(v).trim());
+  const visibleCourses = useMemo(() => {
+    if (scopeFilter === "mine" && currentUserCoordinatorId) {
+      return courses.filter(
+        (r) => String(r.data?.coordinatorId || "") === String(currentUserCoordinatorId)
+      );
+    }
+    return courses;
+  }, [courses, scopeFilter, currentUserCoordinatorId]);
+
+  const hasFilters = Object.values(filters).some((v) => String(v).trim()) || scopeFilter !== "all";
+
+  const handleRefresh = () => {
+    dispatch(fetchOnlineClass(RESOURCE));
+    dispatch(fetchCourseOptions());
+  };
 
   const handleSearch = (e) => {
     if (e?.preventDefault) e.preventDefault();
@@ -249,12 +295,32 @@ export default function Course() {
 
   const handleReset = () => {
     setFilters(emptyFilters);
+    setScopeFilter("all");
     dispatch(fetchOnlineClass(RESOURCE));
+  };
+
+  const handleToggleStatus = async (record) => {
+    const currentActive = (record.status || record.data?.status || "Active") === "Active";
+    const nextActive = !currentActive;
+    await dispatch(
+      updateOnlineClass({
+        resource: RESOURCE,
+        id: record._id,
+        data: {
+          ...(record.data || {}),
+          isActive: nextActive,
+          status: nextActive ? "Active" : "Inactive",
+        },
+      })
+    );
   };
 
   const openAddModal = () => {
     setEditingRecord(null);
-    setForm(initialForm);
+    setForm({
+      ...initialForm,
+      coordinatorId: currentUserCoordinatorId || "",
+    });
     setErrors({});
     setModalOpen(true);
   };
@@ -404,22 +470,96 @@ export default function Course() {
               </Box>
             </Stack>
 
-            <Button
-              variant="contained"
-              startIcon={<AddIcon sx={{ fontSize: 17 }} />}
-              onClick={openAddModal}
-              sx={{ ...primaryBtnSx, px: 2, py: 0.7 }}
-            >
-              Add course
-            </Button>
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              <Button
+                variant="outlined"
+                startIcon={<VideocamIcon sx={{ fontSize: 16 }} />}
+                onClick={() => navigate("/school/online-classes/live-class")}
+                sx={{
+                  textTransform: "none",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  borderRadius: RADIUS,
+                  borderColor: "#c4b5fd",
+                  color: BRAND,
+                  "&:hover": { borderColor: BRAND, backgroundColor: "#f5f3ff" },
+                }}
+              >
+                Live classes
+              </Button>
+              <Button
+                variant="outlined"
+                startIcon={<RefreshIcon sx={{ fontSize: 16 }} />}
+                onClick={handleRefresh}
+                disabled={loading || optionsLoading}
+                sx={{
+                  textTransform: "none",
+                  fontSize: "12px",
+                  fontWeight: 600,
+                  borderRadius: RADIUS,
+                  borderColor: "#cbd5e1",
+                  color: "#475569",
+                  "&:hover": { borderColor: "#94a3b8", backgroundColor: "#f8fafc" },
+                }}
+              >
+                Refresh
+              </Button>
+              <Button
+                variant="contained"
+                startIcon={<AddIcon sx={{ fontSize: 17 }} />}
+                onClick={openAddModal}
+                sx={{ ...primaryBtnSx, px: 2, py: 0.7 }}
+              >
+                Add course
+              </Button>
+            </Stack>
           </Stack>
 
           {/* Summary */}
-          <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1.25} sx={{ mb: 2 }}>
+          <Stack direction="row" flexWrap="wrap" useFlexGap spacing={1.25} sx={{ mb: 1.75 }}>
             <StatTile label="Total courses" value={stats.total} color="#7c3aed" bg="#f5f3ff" />
+            {currentUserCoordinatorId ? (
+              <StatTile label="My courses" value={stats.mine} color="#2563eb" bg="#eff6ff" />
+            ) : null}
             <StatTile label="Active" value={stats.active} color="#16a34a" bg="#f0fdf4" />
             <StatTile label="Inactive" value={stats.inactive} color="#e11d48" bg="#fff1f2" />
           </Stack>
+
+          {/* Scope Toggle (All vs My Courses) */}
+          {currentUserCoordinatorId ? (
+            <Stack direction="row" spacing={1} sx={{ mb: 1.5 }}>
+              {[
+                { key: "all", label: `All Courses (${stats.total})` },
+                { key: "mine", label: `My Courses (${stats.mine})` },
+              ].map((pill) => {
+                const active = scopeFilter === pill.key;
+                return (
+                  <Button
+                    key={pill.key}
+                    size="small"
+                    onClick={() => setScopeFilter(pill.key)}
+                    sx={{
+                      textTransform: "none",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      borderRadius: RADIUS,
+                      px: 1.5,
+                      py: 0.4,
+                      border: `1px solid ${active ? BRAND : "#cbd5e1"}`,
+                      bgcolor: active ? BRAND : "#fff",
+                      color: active ? "#fff" : "#475569",
+                      "&:hover": {
+                        borderColor: BRAND,
+                        bgcolor: active ? BRAND_DARK : "#f5f3ff",
+                      },
+                    }}
+                  >
+                    {pill.label}
+                  </Button>
+                );
+              })}
+            </Stack>
+          ) : null}
 
           {/* Filters */}
           <Box
@@ -542,7 +682,7 @@ export default function Course() {
           </Box>
 
           {/* Courses Table */}
-          {(courses.length > 0 || loading) && (
+          {(visibleCourses.length > 0 || loading) && (
             <TableContainer
               sx={{
                 mt: 2,
@@ -584,7 +724,7 @@ export default function Course() {
                       </TableCell>
                     </TableRow>
                   ) : (
-                    courses.map((record, index) => {
+                    visibleCourses.map((record, index) => {
                       const data = record.data || {};
                       const status = record.status || data.status || "Active";
                       const isActive = status === "Active";
@@ -638,38 +778,47 @@ export default function Course() {
                             )}
                           </TableCell>
                           <TableCell>
-                            <Stack
-                              direction="row"
-                              alignItems="center"
-                              spacing={0.7}
-                              sx={{
-                                display: "inline-flex",
-                                px: 0.9,
-                                py: 0.15,
-                                borderRadius: RADIUS,
-                                backgroundColor: isActive ? "#f0fdf4" : "#fff1f2",
-                                border: `1px solid ${isActive ? "#bbf7d0" : "#fecdd3"}`,
-                              }}
-                            >
-                              <Box
+                            <Tooltip title="Click to toggle Active / Inactive">
+                              <Stack
+                                component="button"
+                                type="button"
+                                onClick={() => handleToggleStatus(record)}
+                                direction="row"
+                                alignItems="center"
+                                spacing={0.7}
                                 sx={{
-                                  width: 6,
-                                  height: 6,
-                                  borderRadius: "50%",
-                                  backgroundColor: isActive ? "#16a34a" : "#e11d48",
-                                }}
-                              />
-                              <Typography
-                                sx={{
-                                  fontSize: "11.5px",
-                                  fontWeight: 600,
-                                  lineHeight: 1.6,
-                                  color: isActive ? "#15803d" : "#be123c",
+                                  display: "inline-flex",
+                                  px: 0.9,
+                                  py: 0.15,
+                                  borderRadius: RADIUS,
+                                  cursor: "pointer",
+                                  fontFamily: "inherit",
+                                  backgroundColor: isActive ? "#f0fdf4" : "#fff1f2",
+                                  border: `1px solid ${isActive ? "#bbf7d0" : "#fecdd3"}`,
+                                  transition: "filter .12s ease",
+                                  "&:hover": { filter: "brightness(0.96)" },
                                 }}
                               >
-                                {status}
-                              </Typography>
-                            </Stack>
+                                <Box
+                                  sx={{
+                                    width: 6,
+                                    height: 6,
+                                    borderRadius: "50%",
+                                    backgroundColor: isActive ? "#16a34a" : "#e11d48",
+                                  }}
+                                />
+                                <Typography
+                                  sx={{
+                                    fontSize: "11.5px",
+                                    fontWeight: 600,
+                                    lineHeight: 1.6,
+                                    color: isActive ? "#15803d" : "#be123c",
+                                  }}
+                                >
+                                  {status}
+                                </Typography>
+                              </Stack>
+                            </Tooltip>
                           </TableCell>
                           <TableCell>
                             <Stack direction="row" spacing={0.5}>
@@ -715,7 +864,7 @@ export default function Course() {
           )}
 
           {/* Empty state */}
-          {!loading && courses.length === 0 && (
+          {!loading && visibleCourses.length === 0 && (
             <Box sx={{ mt: 2, py: 6, textAlign: "center", border: "1px dashed #cbd5e1", borderRadius: RADIUS }}>
               <Stack alignItems="center" spacing={0.75}>
                 <InboxIcon sx={{ fontSize: 40, color: "#ddd6fe" }} />
@@ -793,7 +942,7 @@ export default function Course() {
                       clearError("subjectId");
                     }}
                     renderValue={(val) => {
-                      if (!val) return placeholder("Select subject");
+                      if (!val) return placeholder(optionsLoading ? "Loading subjects..." : "Select subject");
                       return subjects.find((s) => s._id === val)?.subject_name || val;
                     }}
                   >
@@ -847,7 +996,7 @@ export default function Course() {
                       clearError("classId");
                     }}
                     renderValue={(val) => {
-                      if (!val) return placeholder("Select class");
+                      if (!val) return placeholder(optionsLoading ? "Loading classes..." : "Select class");
                       return classes.find((c) => c._id === val)?.class_text || val;
                     }}
                   >
@@ -912,7 +1061,7 @@ export default function Course() {
                       clearError("coordinatorId");
                     }}
                     renderValue={(val) => {
-                      if (!val) return placeholder("Select coordinator");
+                      if (!val) return placeholder(optionsLoading ? "Loading coordinators..." : "Select coordinator");
                       return coordinators.find((c) => c._id === val)?.label || val;
                     }}
                   >

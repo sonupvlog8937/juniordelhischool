@@ -1,4 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useContext, useState, useEffect } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyHomeworkView from "../../pages/communicate/MyHomeworkView";
 import {
   Box,
   Paper,
@@ -25,7 +27,23 @@ import axios from "axios";
 import { useDocumentTitle } from "../../../hooks/useDocumentTitle";
 import CustomizedSnackbars from "../../../basic utility components/CustomizedSnackbars";
 
-const HomeworkList = () => {
+export default function HomeworkList() {
+  const { user } = useContext(AuthContext) || {};
+  const portalUpper = String(user?.portalRole || "").trim().toUpperCase();
+  const roleUpper = String(user?.role || "").trim().toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys) ? user.rbacRoleKeys.map((k) => String(k || "").toLowerCase()) : [];
+  const isStudentOrParent =
+    portalUpper === "STUDENT" ||
+    portalUpper === "PARENT" ||
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) return <MyHomeworkView />;
+  return <AdminHomeworkList />;
+}
+
+const AdminHomeworkList = () => {
   useDocumentTitle("Homework List");
   const [homeworks, setHomeworks] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -341,5 +359,3 @@ const HomeworkList = () => {
     </Box>
   );
 };
-
-export default HomeworkList;

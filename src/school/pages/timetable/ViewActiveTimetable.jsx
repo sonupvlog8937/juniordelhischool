@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyClassTimetableView from "../academy/MyClassTimetableView";
 import {
   Alert, Box, LinearProgress, MenuItem, Snackbar, Stack, Table, TableBody,
   TableCell, TableContainer, TableHead, TableRow, TextField, Typography,
@@ -12,6 +14,22 @@ const COLORS = ["#4f46e5", "#0d9488", "#db2777", "#d97706", "#2563eb", "#7c3aed"
 const R = "3px";
 
 export default function ViewActiveTimetable() {
+  const { user } = useContext(AuthContext) || {};
+  const portalUpper = String(user?.portalRole || "").trim().toUpperCase();
+  const roleUpper = String(user?.role || "").trim().toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys) ? user.rbacRoleKeys.map((k) => String(k || "").toLowerCase()) : [];
+  const isStudentOrParent =
+    portalUpper === "STUDENT" ||
+    portalUpper === "PARENT" ||
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) return <MyClassTimetableView />;
+  return <AdminViewActiveTimetable />;
+}
+
+function AdminViewActiveTimetable() {
   const dispatch = useDispatch();
   const { options, activeTimetable, activeTimetableLoading, error } =
     useSelector((state) => state.timetable || {});

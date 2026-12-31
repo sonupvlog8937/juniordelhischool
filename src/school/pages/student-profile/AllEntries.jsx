@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
 import { askConfirm, ProfileThemeProvider, shellSx, accents } from "./shared";
+import { AuthContext } from "../../../context/AuthContext";
+import MyEntriesView from "./MyEntriesView";
 import { useDispatch, useSelector } from "react-redux";
 import {
   Alert,
@@ -370,6 +372,19 @@ function AllEntriesInner() {
 }
 
 export default function AllEntries() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) {
+    return <MyEntriesView />;
+  }
   return (
     <ProfileThemeProvider>
       <AllEntriesInner />

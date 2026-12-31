@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyAnnualProfileView from "./MyAnnualProfileView";
 import { Box, Button, Card, CardContent, Divider, Grid, LinearProgress, MenuItem, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from "@mui/material";
 import { alpha, lighten } from "@mui/material/styles";
 import { Refresh, ShowChart, TrendingUp } from "@mui/icons-material";
@@ -21,7 +23,7 @@ function AnimatedBar({ value, color }) {
   );
 }
 
-export default function AnnualProfile() {
+function AdminAnnualProfile() {
   const dispatch = useDispatch();
   const { byResource, students, loading } = useSelector((state) => state.studentProfile);
   const entries = byResource["entry"] || [];
@@ -149,4 +151,21 @@ export default function AnnualProfile() {
       )}
     </PageCard>
   );
+}
+
+export default function AnnualProfile() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) {
+    return <MyAnnualProfileView />;
+  }
+  return <AdminAnnualProfile />;
 }

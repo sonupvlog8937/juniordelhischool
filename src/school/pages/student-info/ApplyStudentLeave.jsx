@@ -442,9 +442,17 @@ function AdminApplyStudentLeave() {
 }
 
 export default function ApplyStudentLeave() {
-  const { user } = useContext(AuthContext);
+  const { user } = useContext(AuthContext) || {};
   const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
-  if (roleUpper === "STUDENT" || roleUpper === "PARENT") {
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) {
     return <StudentLeaveApplicationsView />;
   }
   return <AdminApplyStudentLeave />;

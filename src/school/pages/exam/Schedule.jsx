@@ -1,4 +1,6 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyExamScheduleView from "./MyExamScheduleView";
 import PropTypes from "prop-types";
 import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
 import { useDispatch, useSelector } from "react-redux";
@@ -430,6 +432,22 @@ const thSx = { fontWeight: 800, fontSize: "10.2px", color: "#1e293b", whiteSpace
 /* ───────────── Main page ───────────── */
 
 export default function Schedule() {
+  const { user } = useContext(AuthContext) || {};
+  const portalUpper = String(user?.portalRole || "").trim().toUpperCase();
+  const roleUpper = String(user?.role || "").trim().toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys) ? user.rbacRoleKeys.map((k) => String(k || "").toLowerCase()) : [];
+  const isStudentOrParent =
+    portalUpper === "STUDENT" ||
+    portalUpper === "PARENT" ||
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) return <MyExamScheduleView />;
+  return <AdminSchedule />;
+}
+
+function AdminSchedule() {
   const dispatch = useDispatch();
   const schoolData = useSelector((s) => s.school?.data || s.school?.schoolData);
   const allMasterSettings = useSelector((s) => s.masterConfiguration?.allSettings);

@@ -26,6 +26,23 @@ export const fetchStaffDashboard = createAsyncThunk(
   }
 );
 
+// Async thunk to fetch consolidated staff & teacher overview data
+export const fetchStaffOverview = createAsyncThunk(
+  "staffDashboard/fetchStaffOverview",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axios.get(`${baseUrl}/dashboard/staff-overview`, {
+        headers: getAuthHeaders(),
+      });
+      return response.data.data || null;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch staff overview"
+      );
+    }
+  }
+);
+
 // Async thunk to fetch staff attendance
 export const fetchStaffAttendance = createAsyncThunk(
   "staffDashboard/fetchStaffAttendance",
@@ -107,13 +124,23 @@ const staffDashboardSlice = createSlice({
     // User info
     user: null,
 
+    // Consolidated teacher/staff overview
+    overview: null,
+
     // Attendance data
     attendance: {
       percentage: 0,
       present: 0,
       absent: 0,
       leave: 0,
+      halfDay: 0,
+      late: 0,
       total: 0,
+      monthLabel: "",
+      todayStatus: "",
+      todayCheckIn: "",
+      todayCheckOut: "",
+      recentRecords: [],
     },
 
     // Events and holidays
@@ -123,6 +150,7 @@ const staffDashboardSlice = createSlice({
 
     // Loading states
     loading: false,
+    overviewLoading: false,
     attendanceLoading: false,
     eventsLoading: false,
     holidaysLoading: false,
@@ -130,10 +158,14 @@ const staffDashboardSlice = createSlice({
 
     // Error states
     error: null,
+    overviewError: null,
     attendanceError: null,
     eventsError: null,
     holidaysError: null,
     noticesError: null,
+
+    // Last refreshed timestamp
+    lastUpdated: null,
   },
   reducers: {
     // Set user info from localStorage
@@ -144,17 +176,27 @@ const staffDashboardSlice = createSlice({
     // Clear all data
     clearStaffDashboard: (state) => {
       state.user = null;
+      state.overview = null;
       state.attendance = {
         percentage: 0,
         present: 0,
         absent: 0,
         leave: 0,
+        halfDay: 0,
+        late: 0,
         total: 0,
+        monthLabel: "",
+        todayStatus: "",
+        todayCheckIn: "",
+        todayCheckOut: "",
+        recentRecords: [],
       };
       state.events = [];
       state.holidays = [];
       state.notices = [];
       state.error = null;
+      state.overviewError = null;
+      state.lastUpdated = null;
     },
   },
   extraReducers: (builder) => {
@@ -175,6 +217,22 @@ const staffDashboardSlice = createSlice({
       .addCase(fetchStaffDashboard.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      });
+
+    // Fetch Staff Overview
+    builder
+      .addCase(fetchStaffOverview.pending, (state) => {
+        state.overviewLoading = true;
+        state.overviewError = null;
+      })
+      .addCase(fetchStaffOverview.fulfilled, (state, action) => {
+        state.overviewLoading = false;
+        state.overview = action.payload;
+        state.lastUpdated = new Date().toISOString();
+      })
+      .addCase(fetchStaffOverview.rejected, (state, action) => {
+        state.overviewLoading = false;
+        state.overviewError = action.payload;
       });
 
     // Fetch Staff Attendance

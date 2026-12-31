@@ -1,4 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useContext, useMemo, useState } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyTestsView from "./MyTestsView";
 import {
   Alert,
   Box,
@@ -50,6 +52,22 @@ const EMPTY_FORM = {
 };
 
 export default function OnlineExam() {
+  const { user } = useContext(AuthContext) || {};
+  const portalUpper = String(user?.portalRole || "").trim().toUpperCase();
+  const roleUpper = String(user?.role || "").trim().toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys) ? user.rbacRoleKeys.map((k) => String(k || "").toLowerCase()) : [];
+  const isStudentOrParent =
+    portalUpper === "STUDENT" ||
+    portalUpper === "PARENT" ||
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) return <MyTestsView />;
+  return <AdminOnlineExam />;
+}
+
+function AdminOnlineExam() {
   const {
     records,
     loading,

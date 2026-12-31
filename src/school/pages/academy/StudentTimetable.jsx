@@ -1,10 +1,28 @@
-import { useEffect } from "react";
+import { useContext, useEffect } from "react";
+import { AuthContext } from "../../../context/AuthContext";
+import MyClassTimetableView from "./MyClassTimetableView";
 import { useDispatch, useSelector } from "react-redux";
 import { Alert, Box, Button, Card, CardContent, CircularProgress, Grid, Stack, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { fetchStudentTimetableOptions } from "../../../state/timetableSlice";
 
 export default function StudentTimetable() {
+  const { user } = useContext(AuthContext) || {};
+  const portalUpper = String(user?.portalRole || "").trim().toUpperCase();
+  const roleUpper = String(user?.role || "").trim().toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys) ? user.rbacRoleKeys.map((k) => String(k || "").toLowerCase()) : [];
+  const isStudentOrParent =
+    portalUpper === "STUDENT" ||
+    portalUpper === "PARENT" ||
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) return <MyClassTimetableView />;
+  return <AdminStudentTimetable />;
+}
+
+function AdminStudentTimetable() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { studentTimetableOptions, studentTimetableOptionsLoading, error } = useSelector((state) => state.timetable);

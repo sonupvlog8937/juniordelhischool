@@ -14,6 +14,7 @@ import {
   fetchClassDropdown, fetchStudentLeaveRecords, updateStudentLeaveStatus,
 } from "../../../state/studentInfoSlice";
 import { AuthContext } from "../../../context/AuthContext";
+import StudentLeaveApplicationsView from "./StudentLeaveApplicationsView";
 
 const R = "4px";
 const EMPTY = { classId: "", fromDate: "", toDate: "", search: "" };
@@ -45,7 +46,7 @@ const formatDate = (value) => {
 const statusOf = (record) => (STATUS[record.status] ? record.status : "Pending");
 const colorFor = (name) => AVATAR_COLORS[name.charCodeAt(0) % AVATAR_COLORS.length];
 
-export default function StudentLeaveRecords() {
+function AdminStudentLeaveRecords() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { user } = useContext(AuthContext);
@@ -337,4 +338,21 @@ export default function StudentLeaveRecords() {
       </Snackbar>
     </Box>
   );
+}
+
+export default function StudentLeaveRecords() {
+  const { user } = useContext(AuthContext) || {};
+  const roleUpper = String(user?.portalRole || user?.role || "").toUpperCase();
+  const rbacKeys = Array.isArray(user?.rbacRoleKeys)
+    ? user.rbacRoleKeys.map((k) => String(k).toLowerCase())
+    : [];
+  const isStudentOrParent =
+    roleUpper === "STUDENT" ||
+    roleUpper === "PARENT" ||
+    rbacKeys.includes("student") ||
+    rbacKeys.includes("parent");
+  if (isStudentOrParent) {
+    return <StudentLeaveApplicationsView />;
+  }
+  return <AdminStudentLeaveRecords />;
 }

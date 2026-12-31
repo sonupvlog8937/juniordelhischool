@@ -14,6 +14,7 @@ import {
   addStudent, clearLoginCredentials, clearMessages, fetchDropdownOptions, updateStudent,
 } from '../../../state/studentAdmissionSlice';
 import LoginDetailsDialog from './LoginDetailsDialog';
+import { compressStudentPhoto } from '../../../utils/compressImage';
 
 /* ───────────── Colorful Compact Theme Tokens ───────────── */
 const R = '4px';
@@ -399,15 +400,23 @@ export default function AddStudentAdmissionForm({ student = null, mode = 'add', 
     if (checked) setForm((p) => ({ ...p, permanentAddress: p.address }));
   };
 
-  const handlePhotoUpload = (e) => {
+  const handlePhotoUpload = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     if (!file.type.startsWith('image/')) { setLocalError('Please choose a valid image file for student photo.'); return; }
-    if (file.size > 2 * 1024 * 1024) { setLocalError('Student photo must be 2 MB or smaller.'); return; }
-    const reader = new FileReader();
-    reader.onload = () => setForm((p) => ({ ...p, photo: String(reader.result || '') }));
-    reader.readAsDataURL(file);
+    setLocalError('');
+    try {
+      const { dataUrl } = await compressStudentPhoto(file, {
+        targetMinKB: 100,
+        targetMaxKB: 200,
+        maxDimension: 1200,
+        maxInputMB: 25,
+      });
+      setForm((p) => ({ ...p, photo: dataUrl }));
+    } catch (err) {
+      setLocalError(err.message || 'Unable to process student photo.');
+    }
   };
 
   const applyAutoSequences = () => {
@@ -557,7 +566,7 @@ export default function AddStudentAdmissionForm({ student = null, mode = 'add', 
                   {(form.name || 'S').charAt(0).toUpperCase()}
                 </Avatar>
                 {!isView ? (
-                  <Tooltip title="Upload Student Photo (max 2 MB)">
+                  <Tooltip title="Upload Student Photo (auto-compressed to 100–200 KB)">
                     <IconButton size="small" onClick={() => photoRef.current?.click()} sx={{
                       position: 'absolute', bottom: -4, right: -4, width: 20, height: 20,
                       bgcolor: '#6366f1', color: '#fff', border: '1.5px solid #fff',
