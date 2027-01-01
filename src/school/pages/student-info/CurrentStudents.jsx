@@ -129,6 +129,47 @@ const INITIAL_FILTERS = {
   search: '',
 };
 
+const extractNumericSortKey = (val) => {
+  const m = String(val ?? '').trim().match(/\d+/);
+  if (!m) return Number.POSITIVE_INFINITY;
+  const n = Number(m[0]);
+  return Number.isFinite(n) ? n : Number.POSITIVE_INFINITY;
+};
+
+const sortStudentsByNumericField = (list = [], primaryField = 'rollNumber', order = 'asc') => {
+  const sortDir = order === 'desc' ? -1 : 1;
+  const secondaryField = primaryField === 'rollNumber' ? 'admissionNo' : 'rollNumber';
+  return [...list].sort((a, b) => {
+    const ka = extractNumericSortKey(a[primaryField]);
+    const kb = extractNumericSortKey(b[primaryField]);
+    const aMissing = ka === Number.POSITIVE_INFINITY;
+    const bMissing = kb === Number.POSITIVE_INFINITY;
+    if (aMissing !== bMissing) return aMissing ? 1 : -1;
+    if (ka !== kb) return (ka - kb) * sortDir;
+
+    const sa = String(a[primaryField] ?? '').trim();
+    const sb = String(b[primaryField] ?? '').trim();
+    if (sa !== sb) return sa.localeCompare(sb, undefined, { numeric: true }) * sortDir;
+
+    const secA = extractNumericSortKey(a[secondaryField]);
+    const secB = extractNumericSortKey(b[secondaryField]);
+    const secAMissing = secA === Number.POSITIVE_INFINITY;
+    const secBMissing = secB === Number.POSITIVE_INFINITY;
+    if (secAMissing !== secBMissing) return secAMissing ? 1 : -1;
+    if (secA !== secB) return (secA - secB) * sortDir;
+
+    const secSa = String(a[secondaryField] ?? '').trim();
+    const secSb = String(b[secondaryField] ?? '').trim();
+    if (secSa !== secSb) return secSa.localeCompare(secSb, undefined, { numeric: true }) * sortDir;
+
+    const nameA = studentFullName(a).toLowerCase();
+    const nameB = studentFullName(b).toLowerCase();
+    if (nameA !== nameB) return nameA.localeCompare(nameB);
+
+    return String(a._id || '').localeCompare(String(b._id || ''));
+  });
+};
+
 /* ───────────── Compact KPI Tile ───────────── */
 function KpiTile({ icon: Icon, label, value, sub, color, soft, bd, active, onClick }) {
   return (
@@ -232,8 +273,8 @@ export default function CurrentStudents() {
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(INITIAL_FILTERS);
   const [statusMode, setStatusMode] = useState('active');
-  const [sortBy, setSortBy] = useState('createdAt');
-  const [sortOrder, setSortOrder] = useState('desc');
+  const [sortBy, setSortBy] = useState('rollNumber');
+  const [sortOrder, setSortOrder] = useState('asc');
 
   const [students, setStudents] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -284,14 +325,18 @@ export default function CurrentStudents() {
     try {
       const params = buildQueryParams(appliedFilters, { page: 1, limit: 5000 });
       const res = await axios.get('/api/students/all', { params });
-      setStudents(res.data?.data || []);
+      const rawList = res.data?.data || [];
+      const sortedList = (sortBy === 'rollNumber' || sortBy === 'admissionNo')
+        ? sortStudentsByNumericField(rawList, sortBy, sortOrder)
+        : rawList;
+      setStudents(sortedList);
       setTotalCount(res.data?.pagination?.total || 0);
     } catch (err) {
       notify(err.response?.data?.message || 'Unable to load students', 'error');
     } finally {
       setLoading(false);
     }
-  }, [appliedFilters, buildQueryParams, notify]);
+  }, [appliedFilters, buildQueryParams, notify, sortBy, sortOrder]);
 
   useEffect(() => {
     if (!hasSearched) return;
@@ -325,6 +370,8 @@ export default function CurrentStudents() {
   const handleResetFilters = () => {
     setFilters(INITIAL_FILTERS);
     setAppliedFilters(INITIAL_FILTERS);
+    setSortBy('rollNumber');
+    setSortOrder('asc');
     setSelectedIds(new Set());
     setAllRecordsSelected(false);
     setExpandedIds(new Set());
@@ -406,16 +453,21 @@ export default function CurrentStudents() {
   const selectedCount = allRecordsSelected ? totalCount : selectedIds.size;
 
   const resolveTargetStudents = async () => {
+    const normalizeOrder = (list) => (
+      (sortBy === 'rollNumber' || sortBy === 'admissionNo')
+        ? sortStudentsByNumericField(list, sortBy, sortOrder)
+        : list
+    );
     if (allRecordsSelected || selectedIds.size === 0) {
       const params = buildQueryParams(appliedFilters, { page: 1, limit: Math.max(totalCount, 2000) });
       const res = await axios.get('/api/students/all', { params });
-      return res.data?.data || [];
+      return normalizeOrder(res.data?.data || []);
     }
     const localHits = students.filter((s) => selectedIds.has(s._id));
-    if (localHits.length === selectedIds.size) return localHits;
+    if (localHits.length === selectedIds.size) return normalizeOrder(localHits);
     const params = buildQueryParams(appliedFilters, { page: 1, limit: Math.max(totalCount, 2000) });
     const res = await axios.get('/api/students/all', { params });
-    return (res.data?.data || []).filter((s) => selectedIds.has(s._id));
+    return normalizeOrder((res.data?.data || []).filter((s) => selectedIds.has(s._id)));
   };
 
   const handlePrintList = async () => {
