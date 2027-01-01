@@ -98,7 +98,7 @@ export function normalizeBillForPrint(record = {}) {
   };
 }
 
-const openPrintWindow = (title, htmlBody, styles, width = 1150, height = 780) => {
+const openPrintWindow = (title, htmlBody, styles, width = 1150, height = 780, options = {}) => {
   const win = window.open("", "_blank", `width=${width},height=${height}`);
   if (!win) return false;
   win.document.write(`
@@ -108,7 +108,7 @@ const openPrintWindow = (title, htmlBody, styles, width = 1150, height = 780) =>
         <title>${escapeHtml(title)}</title>
         <style>
           * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-          ${getSchoolPrintHeaderCss()}
+          ${getSchoolPrintHeaderCss(options)}
           ${styles}
         </style>
       </head>
@@ -244,9 +244,9 @@ export function printDualReceipt(record, school = {}) {
   const styles = `
     @page { size: A4 landscape; margin: 6mm; }
     body { margin: 0; font-family: Arial, sans-serif; color: #111827; background: #fff; }
-    .dual-wrap { display: flex; width: 100%; min-height: auto; }
-    .copy-col { width: 50%; padding: 4px 10px; }
-    .copy-col:first-child { border-right: 1.5px dashed #9ca3af; }
+    .dual-wrap { display: flex; width: 100%; min-height: auto; border: 2px solid #334155; border-radius: 4px; }
+    .copy-col { width: 50%; padding: 6px 10px; }
+    .copy-col:first-child { border-right: 1.8px dashed #475569; }
     .sch-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #111827; padding-bottom: 8px; margin-bottom: 8px; gap: 8px; }
     .sch-logo { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; flex-shrink: 0; }
     .sch-logo-spacer { width: 44px; flex-shrink: 0; }
@@ -257,8 +257,8 @@ export function printDualReceipt(record, school = {}) {
     .copy-tag { text-align: center; font-size: 11px; font-weight: 700; margin-top: 4px; }
     .bill-heading { text-align: center; font-size: 14px; font-weight: 800; margin: 6px 0 10px; }
     .meta-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6px 12px; font-size: 10px; line-height: 1.65; margin-bottom: 10px; }
-    .tbl { width: 100%; border-collapse: collapse; font-size: 9.5px; margin-bottom: 10px; }
-    .tbl th, .tbl td { border: 1px solid #1f2937; padding: 4px 6px; text-align: left; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 9.5px; margin-bottom: 10px; border: 1.6px solid #334155; }
+    .tbl th, .tbl td { border: 1.2px solid #475569; padding: 4px 6px; text-align: left; }
     .tbl th { background: #10b981; color: #ffffff; font-weight: 700; }
     .pay-title { text-align: center; font-size: 11px; font-weight: 800; margin: 8px 0 6px; letter-spacing: 0.4px; }
     .copy-foot { display: flex; justify-content: space-between; align-items: flex-end; font-size: 9.5px; margin-top: 18px; }
@@ -344,7 +344,7 @@ export function printThermalReceipt(record, school = {}) {
   const styles = `
     @page { size: 80mm auto; margin: 4mm; }
     body { margin: 0; padding: 12px; font-family: Arial, sans-serif; color: #111827; background: #fff; }
-    .thermal { width: 76mm; margin: 0 auto; font-size: 10.5px; line-height: 1.45; }
+    .thermal { width: 100%; max-width: 72mm; margin: 0 auto; padding: 6px; border: 1.6px solid #334155; font-size: 10.5px; line-height: 1.45; }
     .t-head { text-align: center; }
     .t-logo { width: 38px; height: 38px; object-fit: contain; border-radius: 50%; margin-bottom: 4px; }
     .t-sch { font-size: 13px; font-weight: 800; }
@@ -364,7 +364,7 @@ export function printThermalReceipt(record, school = {}) {
     .t-foot { display: flex; justify-content: space-between; margin-top: 24px; font-size: 10px; }
   `;
 
-  return openPrintWindow(`Thermal Receipt - Bill #${b.billNo}`, body, styles, 420, 740);
+  return openPrintWindow(`Thermal Receipt - Bill #${b.billNo}`, body, styles, 420, 740, { thermal: true });
 }
 
 /* ============================================================================
@@ -489,7 +489,7 @@ export function printFullInvoice(record, school = {}) {
   const styles = `
     @page { size: A4 portrait; margin: 8mm; }
     body { margin: 0; font-family: Arial, sans-serif; color: #111827; background: #fff; }
-    .inv-wrap { width: 100%; max-width: 100%; margin: 0 auto; padding: 0; }
+    .inv-wrap { width: 100%; max-width: 100%; margin: 0 auto; padding: 12px 14px; border: 2px solid #334155; border-top: 4px solid #0B8A3E; border-radius: 4px; }
     .inv-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #1f2937; padding-bottom: 10px; margin-bottom: 10px; gap: 12px; }
     .inv-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 50%; flex-shrink: 0; }
     .inv-logo-sp { width: 64px; flex-shrink: 0; }
@@ -506,8 +506,8 @@ export function printFullInvoice(record, school = {}) {
     .lbl-sm { width: 55px; font-weight: 700; display: inline-block; }
     .col { width: 16px; display: inline-block; }
     .val { font-weight: 500; }
-    .inv-tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 18px; }
-    .inv-tbl th, .inv-tbl td { border: 1px solid #374151; padding: 7px 10px; }
+    .inv-tbl { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 18px; border: 1.6px solid #334155; }
+    .inv-tbl th, .inv-tbl td { border: 1.2px solid #475569; padding: 7px 10px; }
     .inv-tbl th { background: #e5e7eb; font-weight: 700; text-align: left; }
     .inv-tbl tr.total-row td { background: #e5e7eb; }
     .inv-sub-title { text-align: center; font-size: 13px; font-weight: 800; margin: 12px 0 8px; }
@@ -584,9 +584,9 @@ export function printDeliveryChallan(record, school = {}) {
   const styles = `
     @page { size: A4 landscape; margin: 6mm; }
     body { margin: 0; font-family: Arial, sans-serif; color: #111827; background: #fff; }
-    .dual-wrap { display: flex; width: 100%; min-height: auto; }
-    .copy-col { width: 50%; padding: 4px 10px; }
-    .copy-col:first-child { border-right: 1.5px dashed #9ca3af; }
+    .dual-wrap { display: flex; width: 100%; min-height: auto; border: 2px solid #334155; border-radius: 4px; }
+    .copy-col { width: 50%; padding: 6px 10px; }
+    .copy-col:first-child { border-right: 1.8px dashed #475569; }
     .sch-head { display: flex; align-items: center; justify-content: space-between; border-bottom: 1.5px solid #111827; padding-bottom: 8px; margin-bottom: 8px; gap: 8px; }
     .sch-logo { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; flex-shrink: 0; }
     .sch-logo-spacer { width: 44px; flex-shrink: 0; }
@@ -598,8 +598,8 @@ export function printDeliveryChallan(record, school = {}) {
     .challan-heading { text-align: center; font-size: 14px; font-weight: 800; margin: 6px 0 2px; letter-spacing: 0.4px; }
     .ref-no { text-align: center; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
     .meta-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6px 12px; font-size: 10px; line-height: 1.65; margin-bottom: 12px; }
-    .tbl { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 16px; }
-    .tbl th, .tbl td { border: 1px solid #1f2937; padding: 5px 7px; text-align: left; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 16px; border: 1.6px solid #334155; }
+    .tbl th, .tbl td { border: 1.2px solid #475569; padding: 5px 7px; text-align: left; }
     .tbl th { background: #10b981; color: #ffffff; font-weight: 700; }
     .print-dt { font-size: 9.5px; margin-top: 16px; }
     .copy-foot { display: flex; justify-content: space-between; align-items: flex-end; font-size: 10px; margin-top: 28px; }

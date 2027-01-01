@@ -40,8 +40,9 @@ const injectPrintStyles = () => {
         height: auto !important;
         min-height: auto !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 2mm !important;
         background: white !important;
+        box-sizing: border-box !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -55,14 +56,21 @@ const injectPrintStyles = () => {
         position: relative !important;
         width: 100% !important;
         max-width: 100% !important;
-        padding: 0 !important;
+        padding: 10px 12px !important;
         margin: 0 !important;
+        border: 2px solid #334155 !important;
+        border-top: 4px solid #0B8A3E !important;
+        border-radius: 4px !important;
+        box-sizing: border-box !important;
         box-shadow: none !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
       #fee-receipt-a4 * {
         visibility: visible !important;
+      }
+      #fee-receipt-a4 th, #fee-receipt-a4 td {
+        border: 1.2px solid #64748b !important;
       }
     }
   `;
@@ -201,7 +209,7 @@ const PrintReceipt = forwardRef(({ student, feeAssignments, schoolInfo }, ref) =
         fontFamily: '"Segoe UI", system-ui, sans-serif',
         boxSizing: 'border-box',
         position: 'relative',
-        '@media print': { width: '100%', maxWidth: '100%', minHeight: 'auto', p: 0 },
+        '@media print': { width: '100%', maxWidth: '100%', minHeight: 'auto', p: '10px 12px' },
       }}
     >
       {/* ══ HEADER ══════════════════════════════════════════════════════════ */}

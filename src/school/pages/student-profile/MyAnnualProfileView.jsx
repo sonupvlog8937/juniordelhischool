@@ -57,10 +57,11 @@ function printAnnualProfile({ school, student, summary, pillarProgress, mentorSu
     .map((g) => `<div class="step"><b>${esc(g.grade)}</b> — ${esc(g.title)}<br/><span style="color:#475569">${esc(g.description)}</span></div>`)
     .join("");
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Annual Profile</title>
-    <style>body{font-family:Arial,sans-serif;padding:24px;color:#1e293b}h1{margin:0 0 4px}
+    <style>@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    body{font-family:Arial,sans-serif;margin:2mm;padding:14px 16px;border:2px solid #334155;border-top:4px solid #4f46e5;border-radius:4px;color:#1e293b}h1{margin:0 0 4px}
     .sub{color:#64748b;font-size:12px;margin-bottom:16px}h3{margin:18px 0 8px;color:#4f46e5}
-    table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:7px 9px}
-    .box{padding:10px 12px;border:1px solid #e2e8f0;border-radius:4px;margin-bottom:8px;font-size:12.5px}
+    table{width:100%;border-collapse:collapse;font-size:12px;border:1.8px solid #334155}th,td{border:1.2px solid #475569;padding:7px 9px}
+    .box{padding:10px 12px;border:1.4px solid #64748b;border-radius:4px;margin-bottom:8px;font-size:12.5px}
     .step{padding:8px 12px;border-left:4px solid #4f46e5;background:#f8fafc;margin-bottom:8px;font-size:12px}</style></head><body>
     <h1>${esc(school?.school_name || "School")} — Annual Profile</h1>
     <div class="sub">${esc([student?.name, student?.className, student?.admissionNo ? `Adm: ${student.admissionNo}` : ""].filter(Boolean).join(" | "))}</div>

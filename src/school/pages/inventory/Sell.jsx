@@ -574,9 +574,10 @@ export default function Sell() {
         <head>
           <title>Sell Receipt - Bill #${escapeHtml(d.billNo || "")}</title>
           <style>
-            @page { size: A4 portrait; margin: 12mm; }
+            @page { size: A4 portrait; margin: 10mm; }
             * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            body { font-family: Arial, sans-serif; color: #222; margin: 0; padding: 16px; }
+            body { font-family: Arial, sans-serif; color: #222; margin: 2mm; padding: 12px 14px; border: 2px solid #334155; border-top: 4px solid #059669; border-radius: 4px; }
+            @media print { body { width: auto !important; margin: 2mm !important; padding: 12px 14px !important; border: 2px solid #334155 !important; border-top: 4px solid #059669 !important; } }
             .school-header {
               display: flex;
               align-items: center;
@@ -601,8 +602,8 @@ export default function Sell() {
             .header h2 { margin: 0; font-size: 15px; color: #0f172a; letter-spacing: 0.5px; }
             .header p { margin: 4px 0 0; font-size: 12.5px; color: #475569; }
             .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; font-size: 13px; margin-bottom: 16px; }
-            table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13px; }
-            th, td { border: 1px solid #d1d5db; padding: 8px 10px; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 13px; border: 1.8px solid #334155; }
+            th, td { border: 1.2px solid #475569; padding: 8px 10px; }
             th { background: #f3f4f6; text-align: left; }
             .summary { width: 320px; margin-left: auto; font-size: 13px; }
             .summary-row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #eee; }

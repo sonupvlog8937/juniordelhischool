@@ -6,7 +6,7 @@ export const PRINT_BRAND = {
   addressColor: '#DC2626',
   metaColor: '#334155',
   goldColor: '#F59E0B',
-  borderColor: '#CBD5E1',
+  borderColor: '#334155',
   stripeGradient:
     'linear-gradient(90deg, #0B8A3E 0%, #0B8A3E 62%, #F59E0B 62%, #F59E0B 76%, #DC2626 76%, #DC2626 100%)',
   nameRgb: [11, 138, 62],
@@ -138,8 +138,9 @@ export function resolvePrintSchool(explicitSchool = null) {
 }
 
 export function getSchoolPrintHeaderCss(options = {}) {
-  const { page = '', margin = '8mm' } = options || {};
+  const { page = '', margin = '8mm', thermal = false } = options || {};
   const isLandscape = /landscape/i.test(page);
+  const isThermal = Boolean(thermal || /80mm/i.test(page));
   const pageRule = page ? `@page { size: ${page}; margin: ${margin}; }` : '';
   const landscapeTableRule = isLandscape
     ? `table { font-size: 9.8px !important; } th, td { padding: 4px 5px !important; }`
@@ -349,22 +350,46 @@ export function getSchoolPrintHeaderCss(options = {}) {
       margin: 5px 0 6px;
     }
     @media print {
-      html, body {
+      html {
         width: 100% !important;
         max-width: 100% !important;
         margin: 0 !important;
         padding: 0 !important;
+        background: #ffffff !important;
+      }
+      body {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+        padding: ${isThermal ? '1.5mm' : '2mm'} !important;
         overflow: visible !important;
         background: #ffffff !important;
+        box-sizing: border-box !important;
+      }
+      body:not(:has(.page, .sheet, .box, .card, .card-box, .cert-frame, .dual-wrap, .inv-wrap, .thermal-page, .thermal)) {
+        width: auto !important;
+        margin: 2mm !important;
+        padding: 3.5mm 4mm !important;
+        border: 2px solid #334155 !important;
+        border-top: 4px solid #0B8A3E !important;
+        border-radius: 4px !important;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
       }
       table {
         width: 100% !important;
         max-width: 100% !important;
-        border-collapse: collapse;
+        border-collapse: collapse !important;
+        border: 1.8px solid #334155 !important;
       }
-      th, td {
+      table:not(.info) th,
+      table:not(.info) td {
+        border: 1.2px solid #475569 !important;
         word-break: break-word;
         overflow-wrap: break-word;
+      }
+      table.info {
+        border: 1.8px solid #334155 !important;
       }
       img { max-width: 100%; }
       ${landscapeTableRule}

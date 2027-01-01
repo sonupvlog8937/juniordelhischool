@@ -248,9 +248,10 @@ export default function ReturnInvoice() {
         <head>
           <title>Return Invoice Report</title>
           <style>
-            @page { size: A4 landscape; margin: 10mm; }
+            @page { size: A4 landscape; margin: 8mm; }
             * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-            body { font-family: Arial, sans-serif; color: #111827; margin: 0; padding: 12px; }
+            body { font-family: Arial, sans-serif; color: #111827; margin: 2mm; padding: 10px 12px; border: 2px solid #334155; border-top: 4px solid #eab308; border-radius: 4px; }
+            @media print { body { width: auto !important; margin: 2mm !important; padding: 10px 12px !important; border: 2px solid #334155 !important; border-top: 4px solid #eab308 !important; } }
             .school-header {
               display: flex;
               align-items: center;
@@ -274,8 +275,8 @@ export default function ReturnInvoice() {
             .report-title { text-align: center; font-size: 14px; font-weight: 700; margin: 8px 0 8px; color: #0f172a; }
             .date-row { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 4px; }
             .print-date { font-size: 11.5px; margin-bottom: 12px; }
-            table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-            th, td { border: 1px solid #d1d5db; padding: 6px 8px; }
+            table { width: 100%; border-collapse: collapse; font-size: 11.5px; border: 1.8px solid #334155; }
+            th, td { border: 1.2px solid #475569; padding: 6px 8px; }
             th { background: #eab308; color: #111827; font-weight: 700; text-align: left; }
             tr:nth-child(even) td { background: #fefce8; }
           </style>

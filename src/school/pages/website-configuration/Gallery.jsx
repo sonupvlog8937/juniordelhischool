@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { compressStudentPhoto } from "../../../utils/compressImage";
 import {
   Alert,
   Box,
@@ -332,22 +333,33 @@ export default function Gallery() {
     setDeleteCatTarget(null);
   };
 
-  const handleImageFileSelect = (e) => {
+  const handleImageFileSelect = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setImageError("Image size must be under 5MB");
+    if (!String(file.type || "").startsWith("image/")) {
+      setImageError("Please select a valid image file");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      setImageError("Image size must be under 25MB");
       e.target.value = "";
       return;
     }
     setImageFileName(file.name);
     setImageError("");
-    const reader = new FileReader();
-    reader.onload = () => {
-      setImageUrl(String(reader.result || ""));
+    try {
+      const { dataUrl } = await compressStudentPhoto(file, {
+        targetMinKB: 100,
+        targetMaxKB: 200,
+        maxDimension: 1200,
+        maxInputMB: 25,
+      });
+      setImageUrl(dataUrl);
       if (!imageTitle) setImageTitle(file.name.replace(/\.[^/.]+$/, ""));
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      setImageError(err?.message || "Unable to compress image");
+    }
     e.target.value = "";
   };
 

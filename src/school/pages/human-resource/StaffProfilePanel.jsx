@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
+import { compressStudentPhoto } from "../../../utils/compressImage";
 import {
   Avatar,
   Box,
@@ -187,19 +188,18 @@ export default function StaffProfilePanel({
     if (!res.error && onSaved) onSaved(res.payload?.record);
   };
 
-  const handleUploadDoc = (e) => {
+  const handleUploadDoc = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file || readOnly) return;
-    const reader = new FileReader();
-    reader.onload = async () => {
+    const saveDocUrl = async (dataUrl) => {
       const nextDocs = [
         ...documents,
         {
           id: `${Date.now()}`,
           title: docTitle.trim() || file.name,
           fileName: file.name,
-          dataUrl: String(reader.result || ""),
+          dataUrl: String(dataUrl || ""),
           uploadedAt: new Date().toISOString().slice(0, 10),
         },
       ];
@@ -213,6 +213,26 @@ export default function StaffProfilePanel({
         })
       );
       if (!res.error && onSaved) onSaved(res.payload?.record);
+    };
+
+    if (String(file.type || "").startsWith("image/")) {
+      try {
+        const { dataUrl } = await compressStudentPhoto(file, {
+          targetMinKB: 100,
+          targetMaxKB: 200,
+          maxDimension: 1200,
+          maxInputMB: 25,
+        });
+        await saveDocUrl(dataUrl);
+      } catch (err) {
+        console.error("Staff doc image compression error:", err);
+      }
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      await saveDocUrl(reader.result);
     };
     reader.readAsDataURL(file);
   };

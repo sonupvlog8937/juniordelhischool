@@ -216,8 +216,11 @@ function SportsProfileInner() {
     const win = window.open("", "_blank", "width=750,height=650");
     if (!win) return;
     win.document.write(`
-      <html><head><title>Sports Report - ${stu.name}</title></head>
-      <body style="font-family:Arial,sans-serif;padding:28px;">
+      <html><head><title>Sports Report - ${stu.name}</title>
+      <style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+      body{font-family:Arial,sans-serif;margin:2mm;padding:18px 22px;border:2px solid #334155;border-top:4px solid #f4512c;border-radius:4px;color:#0f172a;line-height:1.6}
+      @media print{body{width:auto!important;margin:2mm!important;padding:18px 22px!important;border:2px solid #334155!important;border-top:4px solid #f4512c!important}}</style></head>
+      <body>
         <h2 style="margin-bottom:4px;">Sports Profile Report</h2>
         <p><strong>Student:</strong> ${stu.name} (${stu.className} ${stu.section})</p>
         <p><strong>Primary Sport:</strong> ${rec.data?.primaryGame || "-"}</p>

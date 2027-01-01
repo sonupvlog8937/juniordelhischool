@@ -154,8 +154,8 @@ export function buildDemandNoticeStandardHtml({ school, students, feeTypeColumns
     ${getSchoolPrintHeaderCss()}
     .page { background: #fff; max-width: 780px; margin: 0 auto 16px; padding: 20px 24px; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); page-break-after: always; }
     .page:last-child { page-break-after: auto; margin-bottom: 0; }
-    .slip { padding: 4px 2px 6px; }
-    .cut-line { border-top: 1px dashed #cbd5e1; margin: 12px 0; }
+    .slip { border: 2px solid #334155; border-top: 3.5px solid #0B8A3E; border-radius: 4px; padding: 8px 10px; }
+    .cut-line { border-top: 1px dashed #64748b; margin: 12px 0; }
     .top-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
     .logo-col { width: 70px; flex-shrink: 0; }
     .school-col { flex: 1; text-align: center; }
@@ -173,18 +173,18 @@ export function buildDemandNoticeStandardHtml({ school, students, feeTypeColumns
     .kv .v { flex: 1; word-break: break-word; }
     .right-info .kv .k { width: 88px; text-align: right; }
     .right-info .kv .v { text-align: right; }
-    .fee-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 4px; }
-    .fee-table th { background: #e5e7eb; border: 1px solid #4b5563; padding: 4px 7px; font-size: 10.5px; text-align: left; }
-    .fee-table td { border: 1px solid #9ca3af; padding: 4px 7px; font-size: 10.5px; }
+    .fee-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 4px; border: 1.6px solid #334155; }
+    .fee-table th { background: #e5e7eb; border: 1.2px solid #475569; padding: 4px 7px; font-size: 10.5px; text-align: left; }
+    .fee-table td { border: 1.2px solid #475569; padding: 4px 7px; font-size: 10.5px; }
     .fee-table .num { text-align: right; }
     .total-line { display: flex; align-items: baseline; margin-top: 7px; font-size: 11.5px; font-weight: 800; }
     .tot-k { width: 108px; }
     .tot-c { width: 14px; text-align: center; }
-    .note-box { margin-top: 8px; font-size: 10.5px; line-height: 1.45; border: 1px dashed #cbd5e1; padding: 5px 8px; border-radius: 4px; }
+    .note-box { margin-top: 8px; font-size: 10.5px; line-height: 1.45; border: 1px dashed #64748b; padding: 5px 8px; border-radius: 4px; }
     .note-box.hindi { font-family: 'Noto Sans Devanagari', sans-serif; font-size: 11px; }
     .sig-row { margin-top: 22px; text-align: right; font-weight: 700; font-size: 11px; }
     @media print {
-      body { background: #fff; padding: 0; }
+      body { background: #fff; }
       .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
     }
   `;
@@ -241,8 +241,8 @@ export function buildDemandNoticeThermalHtml({ school, students, feeTypeColumns,
     @page { size: 80mm auto; margin: 3mm; }
     * { box-sizing: border-box; font-family: Arial, 'Noto Sans Devanagari', sans-serif; color: #111827; }
     body { margin: 0; padding: 14px; background: #e2e8f0; }
-    ${getSchoolPrintHeaderCss()}
-    .thermal-page { width: 78mm; background: #fff; padding: 12px; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); margin: 0 auto 16px; page-break-after: always; font-size: 10px; }
+    ${getSchoolPrintHeaderCss({ thermal: true })}
+    .thermal-page { width: 78mm; background: #fff; padding: 6px; border: 1.6px solid #334155; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); margin: 0 auto 16px; page-break-after: always; font-size: 10px; }
     .thermal-page:last-child { page-break-after: auto; margin-bottom: 0; }
     .center { text-align: center; margin-bottom: 4px; }
     .school-name { text-align: center; font-size: 13px; font-weight: 800; text-transform: uppercase; }
@@ -251,17 +251,17 @@ export function buildDemandNoticeThermalHtml({ school, students, feeTypeColumns,
     .doc-title { text-align: center; font-size: 11px; font-weight: 800; margin: 7px 0 5px; }
     .meta-lines { line-height: 1.55; font-size: 9.5px; margin-bottom: 6px; }
     .flex-between { display: flex; justify-content: space-between; gap: 4px; }
-    .fee-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 4px; }
-    .fee-table th { background: #e5e7eb; border: 1px solid #374151; padding: 3px 5px; font-size: 9.2px; text-align: left; }
-    .fee-table td { border: 1px solid #374151; padding: 3px 5px; font-size: 9.2px; }
+    .fee-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 4px; border: 1.6px solid #334155; }
+    .fee-table th { background: #e5e7eb; border: 1.2px solid #334155; padding: 3px 5px; font-size: 9.2px; text-align: left; }
+    .fee-table td { border: 1.2px solid #334155; padding: 3px 5px; font-size: 9.2px; }
     .fee-table .num { text-align: right; }
     .fee-table .tot-row td { font-weight: 800; }
-    .note-box { margin-top: 6px; font-size: 9px; line-height: 1.4; border-top: 1px dashed #9ca3af; padding-top: 4px; }
+    .note-box { margin-top: 6px; font-size: 9px; line-height: 1.4; border-top: 1px dashed #64748b; padding-top: 4px; }
     .note-box.hindi { font-family: 'Noto Sans Devanagari', sans-serif; font-size: 9.5px; }
     .sig-row { margin-top: 24px; text-align: right; font-size: 9.5px; font-weight: 700; }
     @media print {
-      body { background: #fff; padding: 0; }
-      .thermal-page { width: 72mm; margin: 0 auto; padding: 0; box-shadow: none; border-radius: 0; }
+      body { background: #fff; }
+      .thermal-page { width: 100%; max-width: 72mm; margin: 0 auto; padding: 5px 6px; box-shadow: none; border-radius: 0; border: 1.6px solid #334155 !important; }
     }
   `;
 
@@ -334,8 +334,8 @@ export function buildDemandNoticeNewHtml({ school, students, feeTypeColumns, sel
     ${getSchoolPrintHeaderCss()}
     .page { background: #fff; max-width: 780px; margin: 0 auto 16px; padding: 20px 24px; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); page-break-after: always; }
     .page:last-child { page-break-after: auto; margin-bottom: 0; }
-    .slip { padding: 4px 2px 6px; }
-    .cut-line { border-top: 1px dashed #cbd5e1; margin: 12px 0; }
+    .slip { border: 2px solid #334155; border-top: 3.5px solid #0B8A3E; border-radius: 4px; padding: 8px 10px; }
+    .cut-line { border-top: 1px dashed #64748b; margin: 12px 0; }
     .top-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
     .logo-col { width: 70px; flex-shrink: 0; }
     .school-col { flex: 1; text-align: center; }
@@ -353,16 +353,16 @@ export function buildDemandNoticeNewHtml({ school, students, feeTypeColumns, sel
     .kv .v { flex: 1; word-break: break-word; }
     .right-info .kv .k { width: 88px; text-align: right; }
     .right-info .kv .v { text-align: right; }
-    .fee-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-    .fee-table th { background: #e5e7eb; border: 1px solid #374151; padding: 5px 8px; font-size: 10.5px; text-align: left; }
-    .fee-table td { border: 1px solid #374151; padding: 5px 8px; font-size: 10.5px; }
+    .fee-table { width: 100%; border-collapse: collapse; margin-top: 6px; border: 1.6px solid #334155; }
+    .fee-table th { background: #e5e7eb; border: 1.2px solid #475569; padding: 5px 8px; font-size: 10.5px; text-align: left; }
+    .fee-table td { border: 1.2px solid #475569; padding: 5px 8px; font-size: 10.5px; }
     .fee-table .num { text-align: right; }
     .fee-table .tot-row td { font-weight: 800; background: #f9fafb; }
-    .note-box { margin-top: 8px; font-size: 10.5px; line-height: 1.45; border: 1px dashed #cbd5e1; padding: 5px 8px; border-radius: 4px; }
+    .note-box { margin-top: 8px; font-size: 10.5px; line-height: 1.45; border: 1px dashed #64748b; padding: 5px 8px; border-radius: 4px; }
     .note-box.hindi { font-family: 'Noto Sans Devanagari', sans-serif; font-size: 11px; }
     .sig-row { margin-top: 22px; text-align: right; font-weight: 700; font-size: 11px; }
     @media print {
-      body { background: #fff; padding: 0; }
+      body { background: #fff; }
       .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
     }
   `;
@@ -470,9 +470,9 @@ export function buildTermwiseStandardHtml({ school, students, noticesPerPage = 1
     ${getSchoolPrintHeaderCss()}
     .page { background: #fff; max-width: 790px; margin: 0 auto 16px; padding: 20px 24px; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); page-break-after: always; }
     .page:last-child { page-break-after: auto; margin-bottom: 0; }
-    .slip { padding: 4px 2px 6px; }
+    .slip { border: 2px solid #334155; border-top: 3.5px solid #0B8A3E; border-radius: 4px; padding: 8px 10px; }
     .slip.compact { font-size: 9.8px; }
-    .cut-line { border-top: 1px dashed #cbd5e1; margin: 12px 0; }
+    .cut-line { border-top: 1px dashed #64748b; margin: 12px 0; }
     .top-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px; }
     .logo-col { width: 68px; flex-shrink: 0; }
     .school-col { flex: 1; text-align: center; }
@@ -490,15 +490,15 @@ export function buildTermwiseStandardHtml({ school, students, noticesPerPage = 1
     .kv .v { flex: 1; word-break: break-word; }
     .right-info .kv .k { width: 88px; text-align: right; }
     .right-info .kv .v { text-align: left; }
-    .fee-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
-    .fee-table th { background: #e5e7eb; border: 1px solid #374151; padding: 5px 7px; font-size: 10.2px; text-align: left; }
-    .fee-table td { border: 1px solid #374151; padding: 4.5px 7px; font-size: 10.2px; vertical-align: top; }
+    .fee-table { width: 100%; border-collapse: collapse; margin-top: 6px; border: 1.6px solid #334155; }
+    .fee-table th { background: #e5e7eb; border: 1.2px solid #475569; padding: 5px 7px; font-size: 10.2px; text-align: left; }
+    .fee-table td { border: 1.2px solid #475569; padding: 4.5px 7px; font-size: 10.2px; vertical-align: top; }
     .fee-table .tot-row td { font-weight: 800; background: #f9fafb; }
-    .note-box { margin-top: 8px; font-size: 10.5px; line-height: 1.45; border: 1px dashed #cbd5e1; padding: 5px 8px; border-radius: 4px; }
+    .note-box { margin-top: 8px; font-size: 10.5px; line-height: 1.45; border: 1px dashed #64748b; padding: 5px 8px; border-radius: 4px; }
     .note-box.hindi { font-family: 'Noto Sans Devanagari', sans-serif; font-size: 11px; }
     .sig-row { margin-top: 30px; text-align: right; font-weight: 700; font-size: 11px; }
     @media print {
-      body { background: #fff; padding: 0; }
+      body { background: #fff; }
       .page { max-width: none; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
     }
   `;
@@ -563,8 +563,8 @@ export function buildTermwiseThermalHtml({ school, students, note, noteInHindi }
     @page { size: 80mm auto; margin: 3mm; }
     * { box-sizing: border-box; font-family: Arial, 'Noto Sans Devanagari', sans-serif; color: #111827; }
     body { margin: 0; padding: 14px; background: #e2e8f0; }
-    ${getSchoolPrintHeaderCss()}
-    .thermal-page { width: 82mm; background: #fff; padding: 12px; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); margin: 0 auto 16px; page-break-after: always; font-size: 9.6px; }
+    ${getSchoolPrintHeaderCss({ thermal: true })}
+    .thermal-page { width: 82mm; background: #fff; padding: 6px; border: 1.6px solid #334155; border-radius: 6px; box-shadow: 0 4px 16px rgba(15,23,42,0.12); margin: 0 auto 16px; page-break-after: always; font-size: 9.6px; }
     .thermal-page:last-child { page-break-after: auto; margin-bottom: 0; }
     .center { text-align: center; margin-bottom: 4px; }
     .school-name { text-align: center; font-size: 13px; font-weight: 800; text-transform: uppercase; }
@@ -573,17 +573,17 @@ export function buildTermwiseThermalHtml({ school, students, note, noteInHindi }
     .doc-title { text-align: center; font-size: 11px; font-weight: 800; margin: 7px 0 5px; }
     .meta-lines { line-height: 1.52; font-size: 9.2px; margin-bottom: 6px; }
     .flex-between { display: flex; justify-content: space-between; gap: 4px; }
-    .fee-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 4px; }
-    .fee-table th { background: #e5e7eb; border: 1px solid #374151; padding: 3px 4px; font-size: 8.6px; text-align: left; vertical-align: top; }
-    .fee-table td { border: 1px solid #374151; padding: 3px 4px; font-size: 8.6px; vertical-align: top; line-height: 1.3; }
+    .fee-table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 4px; border: 1.6px solid #334155; }
+    .fee-table th { background: #e5e7eb; border: 1.2px solid #334155; padding: 3px 4px; font-size: 8.6px; text-align: left; vertical-align: top; }
+    .fee-table td { border: 1.2px solid #334155; padding: 3px 4px; font-size: 8.6px; vertical-align: top; line-height: 1.3; }
     .fee-table .num { text-align: left; }
     .fee-table .tot-row td { font-weight: 800; }
-    .note-box { margin-top: 6px; font-size: 8.8px; line-height: 1.4; border-top: 1px dashed #9ca3af; padding-top: 4px; }
+    .note-box { margin-top: 6px; font-size: 8.8px; line-height: 1.4; border-top: 1px dashed #64748b; padding-top: 4px; }
     .note-box.hindi { font-family: 'Noto Sans Devanagari', sans-serif; font-size: 9.2px; }
     .sig-row { margin-top: 24px; text-align: right; font-size: 9.5px; font-weight: 700; }
     @media print {
-      body { background: #fff; padding: 0; }
-      .thermal-page { width: 72mm; margin: 0 auto; padding: 0; box-shadow: none; border-radius: 0; }
+      body { background: #fff; }
+      .thermal-page { width: 100%; max-width: 72mm; margin: 0 auto; padding: 5px 6px; box-shadow: none; border-radius: 0; border: 1.6px solid #334155 !important; }
     }
   `;
 

@@ -518,12 +518,12 @@ export default function HallTicket() {
     @page { size: A4 portrait; margin: 8mm; }
     body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; margin: 0; }
     ${getSchoolPrintHeaderCss({ page: "A4 portrait", margin: "8mm" })}
-    .card-box { width: 100%; max-width: 100%; border: 1.5px solid #cbd5e1; border-top: 4px solid #0B8A3E; border-radius: 4px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid; }
-    .info-grid { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; margin-bottom: 10px; line-height: 1.7; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; padding: 8px 10px; }
+    .card-box { width: 100%; max-width: 100%; border: 2px solid #334155; border-top: 4px solid #0B8A3E; border-radius: 4px; padding: 10px 12px; margin-bottom: 10px; page-break-inside: avoid; break-inside: avoid; }
+    .info-grid { display: flex; justify-content: space-between; gap: 16px; font-size: 11px; margin-bottom: 10px; line-height: 1.7; background: #f8fafc; border: 1.4px solid #64748b; border-radius: 4px; padding: 8px 10px; }
     .info-grid .col { flex: 1; }
-    table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-bottom: 12px; }
-    th { background: #0B8A3E; color: #fff; padding: 6px 8px; text-align: left; border: 1px solid #0B8A3E; }
-    td { padding: 6px 8px; border: 1px solid #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-bottom: 12px; border: 1.8px solid #334155; }
+    th { background: #0B8A3E; color: #fff; padding: 6px 8px; text-align: left; border: 1.2px solid #475569; }
+    td { padding: 6px 8px; border: 1.2px solid #475569; }
     .note { font-size: 10.5px; margin-bottom: 14px; }
     .sign-row { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; margin-top: 28px; padding-top: 6px; border-top: 1px dashed #cbd5e1; }
   </style>

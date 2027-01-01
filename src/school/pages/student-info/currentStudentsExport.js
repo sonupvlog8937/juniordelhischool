@@ -122,8 +122,8 @@ export function printStudentList(students = [], extraCols = {}, school = null) {
     body{font-family:'Segoe UI',Arial,sans-serif;color:#0f172a;font-size:10px;margin:0;background:#fff}
     ${getSchoolPrintHeaderCss({ page: 'A4 landscape', margin: '8mm' })}
     .meta{display:flex;justify-content:space-between;margin-bottom:6px;font-size:10.5px;font-weight:700;color:#1e293b}
-    table{width:100%;border-collapse:collapse}
-    th,td{border:1px solid #cbd5e1;padding:4px 5px;text-align:center;word-break:break-word}
+    table{width:100%;border-collapse:collapse;border:1.8px solid #334155}
+    th,td{border:1.2px solid #475569;padding:4px 5px;text-align:center;word-break:break-word}
     th{background:#0B8A3E;color:#fff;font-size:9.5px;text-transform:uppercase;font-weight:700;letter-spacing:.25px}
     tr:nth-child(even){background:#f8fafc}
   </style></head><body>
@@ -195,14 +195,15 @@ export function printStudentProfiles(students = [], school = null, { showAffilia
   }).join('');
 
   w.document.write(`<!doctype html><html><head><title>Admission Details</title><style>
-    @page{size:A4 portrait;margin:8mm}
+    @page{size:A4 portrait;margin:7mm}
     body{font-family:'Segoe UI',Arial,Helvetica,sans-serif;color:#111827;margin:0;background:#fff}
-    ${getSchoolPrintHeaderCss({ page: 'A4 portrait', margin: '8mm' })}
-    .page{width:100%;max-width:100%;page-break-after:always;page-break-inside:avoid;break-inside:avoid;border:1px solid #cbd5e1;border-top:4px solid #0B8A3E;border-radius:4px;padding:12px 14px 14px;margin:0 0 10px}
+    ${getSchoolPrintHeaderCss({ page: 'A4 portrait', margin: '7mm' })}
+    .page{width:100%;max-width:100%;box-sizing:border-box;page-break-after:always;page-break-inside:avoid;break-inside:avoid;border:2px solid #334155;border-top:4px solid #0B8A3E;border-radius:4px;padding:12px 14px 14px;margin:0 0 10px}
     .page:last-child{page-break-after:auto;margin-bottom:0}
-    table.info{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10.6px;margin-top:4px;border:1px solid #e2e8f0}
+    table.info{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10.6px;margin-top:4px;border:1.8px solid #334155}
     table.info tr:nth-child(even){background:#f8fafc}
-    table.info td{padding:4.6px 6px;vertical-align:top;border-bottom:1px solid #eef2f7;word-break:break-word;overflow-wrap:anywhere}
+    table.info td{padding:4.6px 6px;vertical-align:top;border-bottom:1.1px solid #94a3b8;word-break:break-word;overflow-wrap:anywhere}
+    table.info td:nth-child(4){border-left:1.2px solid #64748b}
     table.info td.lbl{width:21%;font-weight:700;color:#0f172a;white-space:normal}
     table.info td.sep{width:2%;font-weight:700;text-align:center;color:#64748b}
     table.info td.val{width:27%;color:#1e293b;font-weight:500}
@@ -210,7 +211,7 @@ export function printStudentProfiles(students = [], school = null, { showAffilia
     .sig-item{flex:1;max-width:180px}
     .sig-line{border-top:1.5px solid #334155;padding-top:5px;color:#0f172a}
     .sigs span{font-weight:600;font-size:9.5px;color:#475569}
-    @media print { .page{width:100% !important;max-width:100% !important;margin:0 !important;border:1px solid #cbd5e1;border-top:4px solid #0B8A3E;} }
+    @media print { .page{width:100% !important;max-width:100% !important;margin:0 0 8px !important;border:2px solid #334155 !important;border-top:4px solid #0B8A3E !important;} .page:last-child{margin-bottom:0 !important;} }
   </style></head><body>${pages}<script>window.onload=function(){window.print();}</script></body></html>`);
   w.document.close();
   return true;

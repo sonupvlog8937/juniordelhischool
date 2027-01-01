@@ -33,8 +33,9 @@ const injectPrintStyles = () => {
         height: auto !important;
         min-height: auto !important;
         margin: 0 !important;
-        padding: 0 !important;
+        padding: 2mm !important;
         background: white !important;
+        box-sizing: border-box !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -44,11 +45,18 @@ const injectPrintStyles = () => {
       #demand-bill-a4 {
         width: 100% !important;
         max-width: 100% !important;
-        padding: 0 !important;
+        padding: 10px 12px !important;
         margin: 0 !important;
+        border: 2px solid #334155 !important;
+        border-top: 4px solid #0B8A3E !important;
+        border-radius: 4px !important;
+        box-sizing: border-box !important;
         box-shadow: none !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
+      }
+      #demand-bill-a4 th, #demand-bill-a4 td {
+        border: 1.2px solid #64748b !important;
       }
       /* Hide MUI Dialog chrome during print */
       .MuiDialog-root .MuiDialogTitle-root,
@@ -221,7 +229,7 @@ const DemandBillTemplate = React.forwardRef(({ billData, schoolInfo }, ref) => {
         fontFamily: '"Segoe UI", system-ui, sans-serif',
         boxSizing: 'border-box',
         position: 'relative',
-        '@media print': { width: '100%', maxWidth: '100%', minHeight: 'auto', p: 0 },
+        '@media print': { width: '100%', maxWidth: '100%', minHeight: 'auto', p: '10px 12px' },
       }}
     >
       {/* ══ HEADER ══════════════════════════════════════════════════════════ */}

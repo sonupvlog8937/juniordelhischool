@@ -143,6 +143,7 @@ export const printLeavingCertificate = (cert, school = {}, template = null) => {
     * { box-sizing: border-box; }
     body { font-family: 'Segoe UI', Arial, Helvetica, sans-serif; color: #111827; margin: 0; font-size: 10.8px; line-height: 1.35; }
     ${getSchoolPrintHeaderCss()}
+    .cert-frame { width: 100%; border: 2.5px solid #334155; border-top: 4.5px solid #0B8A3E; border-radius: 4px; padding: 14px 16px; }
 
     .title-bar { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 10px; gap: 8px; }
     .title-bar .side { font-size: 10.8px; min-width: 110px; }
@@ -175,6 +176,7 @@ export const printLeavingCertificate = (cert, school = {}, template = null) => {
   </style>
 </head>
 <body>
+  <div class="cert-frame">
   ${renderSchoolPrintHeaderHtml(school, { showLogo })}
 
   ${templateHeader ? `<div style="text-align:center;font-weight:700;margin:8px 0">${templateHeader}</div>` : ''}
@@ -227,6 +229,7 @@ export const printLeavingCertificate = (cert, school = {}, template = null) => {
       ${school.principalSignature ? `<img src="${esc(school.principalSignature)}" class="sign-img" alt="Principal Signature" />` : ''}
       <div class="sign-lbl">${esc(signatoryName)}${distinctSignatoryDesignation ? `<br/>${esc(distinctSignatoryDesignation)}` : ''}</div>
     </div>
+  </div>
   </div>
 </body>
 </html>`;

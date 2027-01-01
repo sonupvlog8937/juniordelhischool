@@ -10,3 +10,32 @@
   color: white;
 }
 
+@media print {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+  body {
+    margin: 0 !important;
+    padding: 2mm !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+  table:not(.rc-page table) {
+    border-collapse: collapse !important;
+    border: 1.6px solid #334155 !important;
+  }
+  table:not(.rc-page table) th,
+  table:not(.rc-page table) td {
+    border: 1.2px solid #475569 !important;
+  }
+}
+

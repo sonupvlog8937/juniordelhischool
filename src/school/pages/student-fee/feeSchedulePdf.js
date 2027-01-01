@@ -243,8 +243,8 @@ export async function downloadClassFeeSchedulePdf(schedule) {
 
   const drawTableHeader = (y) => {
     doc.setFillColor(248, 250, 252);
-    doc.setDrawColor(203, 213, 225);
-    doc.setLineWidth(0.25);
+    doc.setDrawColor(71, 85, 105);
+    doc.setLineWidth(0.35);
     doc.rect(marginX, y, usableWidth, headerHeight, "FD");
 
     doc.setFont("helvetica", "bold");
@@ -288,8 +288,8 @@ export async function downloadClassFeeSchedulePdf(schedule) {
       doc.setFillColor(252, 253, 255);
       doc.rect(marginX, cursorY, usableWidth, rowHeight, "F");
     }
-    doc.setDrawColor(226, 232, 240);
-    doc.setLineWidth(0.2);
+    doc.setDrawColor(71, 85, 105);
+    doc.setLineWidth(0.35);
     doc.rect(marginX, cursorY, usableWidth, rowHeight, "S");
 
     doc.setFont("helvetica", "normal");
@@ -320,8 +320,8 @@ export async function downloadClassFeeSchedulePdf(schedule) {
   // Term Total footer row
   ensureSpace(rowHeight + 2);
   doc.setFillColor(241, 245, 249);
-  doc.setDrawColor(203, 213, 225);
-  doc.setLineWidth(0.3);
+  doc.setDrawColor(51, 65, 85);
+  doc.setLineWidth(0.45);
   doc.rect(marginX, cursorY, usableWidth, rowHeight + 0.5, "FD");
 
   doc.setFont("helvetica", "bold");
@@ -368,12 +368,15 @@ export async function downloadClassFeeSchedulePdf(schedule) {
     doc.text(wrapped, marginX + 3, cursorY + 5);
   }
 
-  // Page numbers & footer
+  // Page numbers, footer & 4-sided page frame border
   const totalPages = doc.internal.getNumberOfPages();
   for (let p = 1; p <= totalPages; p += 1) {
     doc.setPage(p);
-    doc.setDrawColor(226, 232, 240);
-    doc.setLineWidth(0.25);
+    doc.setDrawColor(51, 65, 85);
+    doc.setLineWidth(0.6);
+    doc.rect(6, 5, pageWidth - 12, pageHeight - 10, "S");
+    doc.setDrawColor(71, 85, 105);
+    doc.setLineWidth(0.3);
     doc.line(marginX, pageHeight - 11, pageWidth - marginX, pageHeight - 11);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7.5);

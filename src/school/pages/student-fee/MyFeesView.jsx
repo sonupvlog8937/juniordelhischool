@@ -85,10 +85,11 @@ function printStatement({ school, student, summary, feeDetails }) {
     )
     .join("");
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Fee Statement</title>
-    <style>body{font-family:Arial,sans-serif;padding:24px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}
-    .sub{color:#64748b;font-size:12px;margin-bottom:16px}table{width:100%;border-collapse:collapse;font-size:12px}
-    th,td{border:1px solid #cbd5e1;padding:7px 9px}th{background:#f1f5f9;text-align:left}
-    .sum{display:flex;gap:16px;margin-bottom:16px}.box{padding:10px 14px;border:1px solid #e2e8f0;border-radius:4px}</style>
+    <style>@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    body{font-family:Arial,sans-serif;margin:2mm;padding:14px 16px;border:2px solid #334155;border-top:4px solid #0B8A3E;border-radius:4px;color:#1e293b}h1{margin:0 0 4px;font-size:20px}
+    .sub{color:#64748b;font-size:12px;margin-bottom:16px}table{width:100%;border-collapse:collapse;font-size:12px;border:1.8px solid #334155}
+    th,td{border:1.2px solid #475569;padding:7px 9px}th{background:#f1f5f9;text-align:left}
+    .sum{display:flex;gap:16px;margin-bottom:16px}.box{padding:10px 14px;border:1.4px solid #64748b;border-radius:4px}</style>
     </head><body>
     <h1>${esc(school?.school_name || "School")} — Fee Statement</h1>
     <div class="sub">${esc([student?.name, student?.className, student?.admissionNo ? `Adm: ${student.admissionNo}` : ""].filter(Boolean).join(" | "))}</div>
@@ -106,10 +107,11 @@ function printStatement({ school, student, summary, feeDetails }) {
 function printReceipt({ school, student, receipt }) {
   const paidAmt = receipt.paidAmount ?? receipt.totalPaid ?? receipt.amount ?? 0;
   const html = `<!doctype html><html><head><meta charset="utf-8"><title>Fee Receipt</title>
-    <style>body{font-family:Arial,sans-serif;padding:28px;color:#1e293b;max-width:680px;margin:auto}
-    .card{border:1px solid #cbd5e1;border-radius:6px;padding:20px}h2{margin:0 0 4px}
-    .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #e2e8f0;font-size:13px}
-    .amt{font-size:20px;font-weight:800;color:#059669;margin-top:12px}</style></head><body><div class="card">
+    <style>@page{size:A4 portrait;margin:8mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+    body{font-family:Arial,sans-serif;padding:2mm;margin:0;color:#1e293b;max-width:680px}
+    .card{border:2px solid #334155;border-top:4px solid #0B8A3E;border-radius:6px;padding:18px 20px}h2{margin:0 0 4px}
+    .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #64748b;font-size:13px}
+    .amt{font-size:20px;font-weight:800;color:#059669;margin-top:12px}@media print{body{max-width:100%!important;padding:2mm!important}}</style></head><body><div class="card">
     <h2>${esc(school?.school_name || "School")}</h2>
     <div style="color:#64748b;font-size:12px;margin-bottom:14px">${esc(school?.address || "")}</div>
     <div class="row"><span><b>Receipt No:</b></span><span>${esc(receipt.receiptNo || receipt.receiptNumber || receipt._id)}</span></div>

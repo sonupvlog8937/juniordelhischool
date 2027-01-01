@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { compressStudentPhoto } from '../../../utils/compressImage';
 import {
   Dialog,
   DialogTitle,
@@ -176,14 +177,21 @@ const StudentAdmissionDialog = ({ open, onClose, student = null, mode = 'add' })
 
   const onChange = (key, value) => setFormData((prev) => ({ ...prev, [key]: value }));
 
-  const handlePhotoUpload = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData((prev) => ({ ...prev, photo: reader.result }));
-      };
-      reader.readAsDataURL(file);
+  const handlePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) return;
+    try {
+      const { dataUrl } = await compressStudentPhoto(file, {
+        targetMinKB: 100,
+        targetMaxKB: 200,
+        maxDimension: 1200,
+        maxInputMB: 25,
+      });
+      setFormData((prev) => ({ ...prev, photo: dataUrl }));
+    } catch (err) {
+      console.error('Photo compression error:', err);
     }
   };
 

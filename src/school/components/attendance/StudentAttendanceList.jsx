@@ -109,22 +109,23 @@ function exportAttendancePdf({ date, className, section, school, students, draft
   <meta charset="utf-8" />
   <title>Student Attendance - ${esc(className)} ${esc(section)} (${esc(date)})</title>
   <style>
-    @page { size: A4 portrait; margin: 12mm; }
-    * { box-sizing: border-box; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 0; font-size: 11px; }
+    @page { size: A4 portrait; margin: 10mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #111827; margin: 2mm; padding: 10px 12px; border: 2px solid #334155; border-top: 4px solid #4338ca; border-radius: 4px; font-size: 11px; }
     .hdr { text-align: center; border-bottom: 2px solid #4338ca; padding-bottom: 8px; margin-bottom: 10px; }
     .hdr h1 { margin: 0; font-size: 18px; color: #1e1b4b; text-transform: uppercase; }
     .hdr p { margin: 2px 0; font-size: 10.5px; color: #475569; }
-    .meta { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1px solid #dbe2ea; padding: 7px 10px; border-radius: 4px; margin-bottom: 10px; }
+    .meta { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1.4px solid #64748b; padding: 7px 10px; border-radius: 4px; margin-bottom: 10px; }
     .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     .stat { padding: 4px 8px; border-radius: 4px; font-weight: 700; font-size: 10.5px; }
-    table { width: 100%; border-collapse: collapse; }
-    th { background: #3730a3; color: #fff; padding: 6px; font-size: 10px; text-transform: uppercase; border: 1px solid #312e81; text-align: left; }
-    td { padding: 5.5px 6px; border: 1px solid #e2e8f0; font-size: 10.5px; }
+    table { width: 100%; border-collapse: collapse; border: 1.8px solid #334155; }
+    th { background: #3730a3; color: #fff; padding: 6px; font-size: 10px; text-transform: uppercase; border: 1.2px solid #312e81; text-align: left; }
+    td { padding: 5.5px 6px; border: 1.2px solid #475569; font-size: 10.5px; }
     tr:nth-child(even) td { background: #f8fafc; }
     .pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 700; }
     .sign { display: flex; justify-content: space-between; margin-top: 38px; padding: 0 24px; font-size: 11px; font-weight: 700; }
     .sign div { border-top: 1px solid #475569; padding-top: 4px; min-width: 140px; text-align: center; }
+    @media print { html { padding: 0 !important; margin: 0 !important; } body { width: auto !important; margin: 2mm !important; padding: 10px 12px !important; border: 2px solid #334155 !important; border-top: 4px solid #4338ca !important; } }
   </style>
 </head>
 <body>

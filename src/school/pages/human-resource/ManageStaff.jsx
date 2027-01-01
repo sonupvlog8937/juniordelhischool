@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { getSchoolPrintHeaderCss, renderSchoolPrintHeaderHtml } from "../../../utils/schoolPrintHeader";
+import { compressStudentPhoto } from "../../../utils/compressImage";
 import {
   Alert,
   Avatar,
@@ -323,15 +324,22 @@ export default function ManageStaff() {
     photoInputRef.current?.click();
   };
 
-  const handlePhotoFileChange = (e) => {
+  const handlePhotoFileChange = async (e) => {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file || !photoTargetIdRef.current) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      dispatch(updateStaffPhoto({ id: photoTargetIdRef.current, photo: reader.result }));
-    };
-    reader.readAsDataURL(file);
+    if (!String(file.type || "").startsWith("image/")) return;
+    try {
+      const { dataUrl } = await compressStudentPhoto(file, {
+        targetMinKB: 100,
+        targetMaxKB: 200,
+        maxDimension: 1200,
+        maxInputMB: 25,
+      });
+      dispatch(updateStaffPhoto({ id: photoTargetIdRef.current, photo: dataUrl }));
+    } catch (err) {
+      console.error("Staff photo compression error:", err);
+    }
   };
 
   const handleBgFileChange = (e) => {
@@ -513,14 +521,16 @@ export default function ManageStaff() {
           <title>Experience Certificate - ${escHtml(d.name || "")}</title>
           <style>
             @page { size: A4 portrait; margin: 10mm; }
-            body { font-family: Georgia, serif; color: #111827; padding: 20px 24px; border: 4px double #0B8A3E; min-height: auto; box-sizing: border-box; }
+            body { font-family: Georgia, serif; color: #111827; margin: 0; box-sizing: border-box; }
             ${getSchoolPrintHeaderCss()}
+            .cert-frame { width: 100%; padding: 20px 24px; border: 4px double #0B8A3E; box-sizing: border-box; }
             .cert-title { text-align: center; font-size: 20px; font-weight: bold; text-decoration: underline; margin: 18px 0 28px; letter-spacing: 1px; color: #0f172a; }
             .content { font-size: 15px; line-height: 1.9; text-align: justify; margin-bottom: 50px; }
             .footer { display: flex; justify-content: space-between; margin-top: 80px; font-size: 14px; }
           </style>
         </head>
         <body>
+          <div class="cert-frame">
           ${renderSchoolPrintHeaderHtml({ name: schoolName, address: schoolAddress })}
           <div class="cert-title">EXPERIENCE CERTIFICATE</div>
           <div class="content">
@@ -542,6 +552,7 @@ export default function ManageStaff() {
           <div class="footer">
             <div>Date: ${new Date().toLocaleDateString("en-GB")}</div>
             <div>Principal / Authorized Signatory</div>
+          </div>
           </div>
         </body>
       </html>

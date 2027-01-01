@@ -563,7 +563,7 @@ export function FormatCBSE({ payload, student, theme, classLabel, exams }) {
       className="rc-page"
       style={{
         background: "#fff",
-        border: "1px solid #000",
+        border: "2px solid #1e293b",
         padding: "14px 18px 18px",
         fontFamily: "Arial, Helvetica, sans-serif",
         color: "#000",
@@ -1185,6 +1185,7 @@ export function FormatStandard({ payload, student, theme, classLabel, exams, for
       className="rc-page"
       style={{
         background: "#fff",
+        border: "2px solid #1e293b",
         padding: "10px 14px 16px",
         fontFamily: "Arial, Helvetica, sans-serif",
         color: "#000",
@@ -1618,7 +1619,7 @@ export function FormatConverted({ payload, student, theme, classLabel, exams }) 
     : (convertedGradeRemark || remarks.general || cfg.remarks || "");
 
   return (
-    <div className="rc-page" style={{ padding: "2mm 4mm", fontFamily: "Arial, sans-serif" }}>
+    <div className="rc-page" style={{ border: "2px solid #1e293b", padding: "3.5mm 4.5mm", fontFamily: "Arial, sans-serif", boxSizing: "border-box" }}>
       <RCHeader payload={payload} title="Converted Marks Report" theme={theme} session={payload.session} classLabel={classLabel} />
       <RCStudentGrid payload={payload} student={student} theme={theme} />
       {conv.enabled ? (

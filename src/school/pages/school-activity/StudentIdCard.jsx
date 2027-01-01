@@ -304,7 +304,7 @@ function StudentIdCard() {
         @page{size:A4 portrait;margin:10mm}
         body{margin:0;padding:12px;font-family:"Trebuchet MS","Segoe UI",Arial,sans-serif;background:#f1f5f9;color:#0f172a}
         .grid{display:grid;grid-template-columns:repeat(3,60mm);gap:4mm;justify-content:center}
-        .card{display:flex;flex-direction:column;align-items:center;width:60mm;min-height:89mm;border:1.5px solid;border-radius:8px;overflow:hidden;break-inside:avoid;box-shadow:0 2px 8px rgba(15,23,42,.12)}
+        .card{display:flex;flex-direction:column;align-items:center;width:60mm;min-height:89mm;border:2px solid;border-radius:8px;overflow:hidden;break-inside:avoid;box-shadow:0 2px 8px rgba(15,23,42,.12)}
         .hdr{width:100%;padding:7px 6px 6px;border-bottom:3px solid #facc15}
         .brand{display:flex;align-items:center;justify-content:center;gap:7px;text-align:center}
         .logo{width:31px;height:31px;flex:none;object-fit:contain;background:#fff;border:1px solid rgba(255,255,255,.7);border-radius:7px;padding:1px}
@@ -324,7 +324,7 @@ function StudentIdCard() {
         .sign{display:flex;flex-direction:column;align-items:center;min-width:52px}
         .principal-signature{display:block;width:52px;height:24px;object-fit:contain;margin-bottom:1px}
         .sign-label{min-width:50px;padding-top:2px;border-top:1px solid currentColor;text-align:center}
-        @media print{body{padding:0;background:#fff}}
+        @media print{body{padding:2mm !important;background:#fff}}
       </style></head>
       <body><div class="grid">${cardsHtml}</div>
       <script>window.addEventListener("load",function(){window.focus();window.print();});</script>

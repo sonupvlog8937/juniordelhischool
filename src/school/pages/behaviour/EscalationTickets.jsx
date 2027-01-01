@@ -1,5 +1,6 @@
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AuthContext } from "../../../context/AuthContext";
+import { compressStudentPhoto } from "../../../utils/compressImage";
 import MyBehaviourTicketsView from "./MyBehaviourTicketsView";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -532,21 +533,34 @@ function AdminEscalationTickets() {
 
     try {
       const readFiles = await Promise.all(
-        files.map(
-          (file) =>
-            new Promise((resolve, reject) => {
-              const reader = new FileReader();
-              reader.onload = () =>
-                resolve({
-                  name: file.name,
-                  size: file.size,
-                  type: file.type,
-                  url: String(reader.result || ""),
-                });
-              reader.onerror = reject;
-              reader.readAsDataURL(file);
-            })
-        )
+        files.map(async (file) => {
+          if (String(file.type || "").startsWith("image/")) {
+            const { dataUrl, sizeBytes } = await compressStudentPhoto(file, {
+              targetMinKB: 100,
+              targetMaxKB: 200,
+              maxDimension: 1200,
+              maxInputMB: 25,
+            });
+            return {
+              name: file.name,
+              size: sizeBytes,
+              type: "image/jpeg",
+              url: dataUrl,
+            };
+          }
+          return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () =>
+              resolve({
+                name: file.name,
+                size: file.size,
+                type: file.type,
+                url: String(reader.result || ""),
+              });
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+        })
       );
       setLocalError("");
       setForm((prev) => ({

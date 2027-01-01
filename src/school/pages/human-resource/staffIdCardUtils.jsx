@@ -804,7 +804,7 @@ export function buildStaffIdCardHtml({
     : `<div style="height:12px;border-bottom:1px solid ${colors.principalColor};width:48px;margin:0 auto 2px;opacity:0.6;"></div>`;
 
   return `
-    <div class="staff-id-card" style="position:relative;width:${CARD_W}px;height:${CARD_H}px;border-radius:6px;overflow:hidden;border:1px solid #cbd5e1;background:#fff;font-family:'Segoe UI',Arial,sans-serif;box-sizing:border-box;page-break-inside:avoid;">
+    <div class="staff-id-card" style="position:relative;width:${CARD_W}px;height:${CARD_H}px;border-radius:6px;overflow:hidden;border:2px solid #334155;background:#fff;font-family:'Segoe UI',Arial,sans-serif;box-sizing:border-box;page-break-inside:avoid;">
       ${bgLayer}
       <div style="position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;box-sizing:border-box;">
         <div style="min-height:14px;padding:4px 10px 0;text-align:right;font-size:${colors.affiliationSize}px;font-weight:700;color:${colors.affiliationColor};line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
@@ -882,7 +882,7 @@ export function printStaffIdCards({
           .sheet { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-start; }
           .staff-id-card { transform-origin: top left; }
           @media print {
-            body { padding: 0; }
+            body { padding: 2mm !important; }
             .sheet { gap: 4mm; }
             .staff-id-card { width: 54mm !important; height: 85mm !important; }
           }

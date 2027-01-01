@@ -177,7 +177,7 @@ const StudentDemandBillPrint = () => {
           radial-gradient(circle at 95% 10%, ${alpha(C.sky, 0.1)} 0, transparent 38%),
           radial-gradient(circle at 90% 95%, ${alpha(C.pink, 0.08)} 0, transparent 40%),
           #FBFAFF`,
-        '@media print': { p: 0, background: '#fff', minHeight: 'auto' },
+        '@media print': { p: '2mm', background: '#fff', minHeight: 'auto' },
       }}
     >
       {/* Action Buttons (hidden when printing) */}
@@ -238,7 +238,7 @@ const StudentDemandBillPrint = () => {
           border: `1px solid ${alpha(C.violet, 0.14)}`,
           boxShadow: `0 2px 4px ${alpha(C.ink, 0.05)}, 0 12px 32px ${alpha(C.ink, 0.07)}`,
           animation: `${fadeUp} .5s cubic-bezier(.2,.8,.2,1)`,
-          '@media print': { boxShadow: 'none', border: 'none', borderRadius: 0 },
+          '@media print': { boxShadow: 'none', border: '2px solid #334155', borderTop: '4px solid #0B8A3E', borderRadius: '4px', p: '12px' },
           ...exactColors,
         }}
       >

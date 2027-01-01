@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { compressStudentPhoto } from "../../../utils/compressImage";
 import {
   Alert,
   Autocomplete,
@@ -184,9 +185,28 @@ export default function EventCollections() {
     setViewMode("list");
   };
 
-  const handlePosterUpload = (e) => {
+  const handlePosterUpload = async (e) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
+    if (String(file.type || "").startsWith("image/")) {
+      try {
+        const { dataUrl } = await compressStudentPhoto(file, {
+          targetMinKB: 100,
+          targetMaxKB: 200,
+          maxDimension: 1200,
+          maxInputMB: 25,
+        });
+        setForm((prev) => ({
+          ...prev,
+          posterImage: dataUrl,
+          posterName: file.name,
+        }));
+      } catch (err) {
+        console.error("Poster compression error:", err);
+      }
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       setForm((prev) => ({

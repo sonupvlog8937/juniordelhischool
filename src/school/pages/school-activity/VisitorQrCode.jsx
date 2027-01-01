@@ -76,15 +76,19 @@ function VisitorQrCode() {
         <head>
           <title>${schoolName} - Visitor Check-in QR Code</title>
           <style>
-            @page { size: A4 portrait; margin: 24mm; }
+            @page { size: A4 portrait; margin: 14mm; }
+            * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
             body {
               font-family: Arial, Helvetica, sans-serif;
               display: flex;
               flex-direction: column;
               align-items: center;
               justify-content: center;
-              min-height: 90vh;
-              margin: 0;
+              min-height: 88vh;
+              margin: 2mm;
+              padding: 20px;
+              border: 2px solid #334155;
+              border-radius: 6px;
               color: #0f172a;
               text-align: center;
             }
@@ -92,11 +96,12 @@ function VisitorQrCode() {
             .sub { font-size: 13px; letter-spacing: 3px; color: #64748b; margin-bottom: 32px; }
             .qr-box {
               padding: 24px;
-              border: 2px solid #e2e8f0;
+              border: 2px solid #475569;
               border-radius: 18px;
               display: inline-block;
               background: #ffffff;
             }
+            @media print { body { width: auto !important; margin: 2mm !important; padding: 20px !important; border: 2px solid #334155 !important; } }
             .scan { font-size: 22px; font-weight: 700; margin-top: 28px; }
             .hint { font-size: 14px; color: #64748b; margin-top: 6px; }
             .url {

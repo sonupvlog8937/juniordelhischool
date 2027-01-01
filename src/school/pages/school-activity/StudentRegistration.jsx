@@ -626,7 +626,7 @@ function StudentRegistration() {
         *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
         body{margin:0;padding:16px;background:#e5e7eb;color:#111827;font:12px "Segoe UI","Helvetica Neue",Arial,sans-serif}
         ${getSchoolPrintHeaderCss()}
-        .sheet{display:flex;flex-direction:column;max-width:820px;min-height:277mm;margin:0 auto 16px;padding:24px;background:#fff;border-top:4px solid #0B8A3E;break-after:page;page-break-after:always}
+        .sheet{display:flex;flex-direction:column;max-width:820px;min-height:277mm;margin:0 auto 16px;padding:24px;background:#fff;border:2px solid #334155;border-top:4px solid #0B8A3E;border-radius:4px;break-after:page;page-break-after:always}
         .sheet:last-child{break-after:auto;page-break-after:auto}
         .school-header{display:grid;grid-template-columns:62px 1fr 62px;align-items:center;gap:10px;text-align:center}
         .school-logo{width:54px;height:54px;object-fit:contain}
@@ -637,7 +637,7 @@ function StudentRegistration() {
         .title{margin:8px 0 12px;color:#142d57;text-align:center;font-size:14px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
         .details-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
         .details-column{min-width:0}
-        .detail-row{display:grid;grid-template-columns:minmax(105px,39%) 12px minmax(0,1fr);align-items:start;gap:4px;padding:5px 0;border-bottom:1px solid #edf1f5;line-height:1.4;break-inside:avoid}
+        .detail-row{display:grid;grid-template-columns:minmax(105px,39%) 12px minmax(0,1fr);align-items:start;gap:4px;padding:5px 0;border-bottom:1px solid #cbd5e1;line-height:1.4;break-inside:avoid}
         .detail-row .label{color:#334155;font-size:10.5px;font-weight:700;letter-spacing:.1px}
         .detail-row .colon{color:#334155;text-align:center}
         .detail-row .value{color:#1e293b;font-size:11px;font-weight:500;letter-spacing:.05px;overflow-wrap:anywhere;white-space:pre-wrap}
@@ -645,7 +645,7 @@ function StudentRegistration() {
         .signature-row span{padding-top:7px;border-top:1px solid #475569;color:#334155;font-size:10.5px;font-weight:600;line-height:1.4}
         .footer{margin-top:15px;color:#64748b;text-align:center;font-size:8.5px;letter-spacing:.15px}
         @page{size:A4 portrait;margin:8mm}
-        @media print{body{padding:0;background:#fff}.sheet{width:100% !important;max-width:100% !important;height:auto !important;min-height:auto !important;margin:0 !important;padding:8px 10px !important}}
+        @media print{body{background:#fff}.sheet{width:100% !important;max-width:100% !important;height:auto !important;min-height:auto !important;margin:0 !important;padding:10px 12px !important;border:2px solid #334155 !important;border-top:4px solid #0B8A3E !important;border-radius:4px !important}}
         @media screen and (max-width:650px){body{padding:8px}.sheet{min-height:0;padding:16px}.school-header{grid-template-columns:48px 1fr 48px}.school-logo{width:42px;height:42px}.school-copy h1{font-size:16px}.details-grid{grid-template-columns:1fr;gap:0}.signature-row{padding-top:35px}}
       </style></head><body>${pages}<script>window.addEventListener("load",function(){window.focus();window.print();});</script></body></html>`);
     printWindow.document.close();
