@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import * as XLSX from "xlsx";
+import { compareStudentsByRoll } from "../../../utils/studentRollSort";
 import {
   Alert,
   Box,
@@ -219,9 +220,7 @@ export default function BackDues() {
     const mul = sortDir === "asc" ? 1 : -1;
     list.sort((a, b) => {
       if (sortBy === "rollNo") {
-        const na = parseInt(a.rollNo, 10);
-        const nb = parseInt(b.rollNo, 10);
-        if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return (na - nb) * mul;
+        return compareStudentsByRoll(a, b, mul);
       }
       if (sortBy === "backDueAmount") {
         return ((Number(a.backDueAmount) || 0) - (Number(b.backDueAmount) || 0)) * mul;

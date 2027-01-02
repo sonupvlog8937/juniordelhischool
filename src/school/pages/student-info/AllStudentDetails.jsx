@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import axios from 'axios';
+import { sortStudentsByRoll } from '../../../utils/studentRollSort';
 import {
   Alert, Autocomplete, Box, Button, Chip, CircularProgress, IconButton, InputAdornment,
   LinearProgress, Paper, Slide, Snackbar, Stack, Table, TableBody, TableCell, TableHead,
@@ -370,10 +371,10 @@ export default function AllStudentDetails() {
   const loadStudents = useCallback(async () => {
     setLoading(true);
     try {
-      const raw = { ...appliedFilters, statusMode, page: 1, limit: 5000, sortBy: 'admissionNo', sortOrder: 'asc' };
+      const raw = { ...appliedFilters, statusMode, page: 1, limit: 5000, sortBy: 'rollNumber', sortOrder: 'asc' };
       const params = Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== '' && v !== null && v !== undefined));
       const res = await axios.get('/api/students/all', { params });
-      const list = sortStudentsByAdmissionNoAsc(res.data?.data || []);
+      const list = sortStudentsByRoll(res.data?.data || []);
       setStudents(list);
       setTotalCount(res.data?.pagination?.total || list.length);
       setSavedIds(new Set());

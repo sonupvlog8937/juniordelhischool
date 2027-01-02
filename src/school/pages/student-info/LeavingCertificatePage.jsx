@@ -320,7 +320,7 @@ export default function LeavingCertificatePage() {
   const loadStudentsForPicker = useCallback(async () => {
     if (studentList.length) return;
     try {
-      const res = await axios.get('/api/students/all', { params: { page: 1, limit: 1000, sortBy: 'firstName', sortOrder: 'asc' } });
+      const res = await axios.get('/api/students/all', { params: { page: 1, limit: 1000, sortBy: 'rollNumber', sortOrder: 'asc' } });
       setStudentList(res.data?.data || []);
     } catch {
       // ignore

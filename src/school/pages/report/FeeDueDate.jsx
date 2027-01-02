@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { compareRollValues } from "../../../utils/studentRollSort";
 import {
   Alert,
   Box,
@@ -193,6 +194,9 @@ export default function FeeDueDate() {
     const list = [...records];
     const mult = sortDir === "asc" ? 1 : -1;
     list.sort((a, b) => {
+      if (sortBy === "rollNo") {
+        return compareRollValues(a.rollNo, b.rollNo, mult);
+      }
       if (["totalFee", "paidFee", "adjustment", "balance"].includes(sortBy)) {
         return (Number(a[sortBy] || 0) - Number(b[sortBy] || 0)) * mult;
       }

@@ -114,8 +114,8 @@ export default function PromotePage() {
   const [toClass, setToClass] = useState('');
   const [toSection, setToSection] = useState('');
 
-  const [sortBy, setSortBy] = useState('createdAt');
-  const [sortOrder, setSortOrder] = useState('desc');
+  const [sortBy, setSortBy] = useState('rollNumber');
+  const [sortOrder, setSortOrder] = useState('asc');
 
   const [students, setStudents] = useState([]);
   const [hasSearched, setHasSearched] = useState(false);

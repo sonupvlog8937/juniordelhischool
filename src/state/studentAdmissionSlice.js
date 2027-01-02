@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
+import { sortStudentsByRoll } from "../utils/studentRollSort";
 
 // ─── Async Thunks ─────────────────────────────────────────────────────────────
 
@@ -298,7 +299,10 @@ const studentAdmissionSlice = createSlice({
       .addCase(addStudent.fulfilled, (state, action) => {
         state.submitLoading = false;
         state.successMsg = action.payload.message || "Student added successfully";
-        if (action.payload.data) state.students.unshift(action.payload.data);
+        if (action.payload.data) {
+          state.students.push(action.payload.data);
+          state.students = sortStudentsByRoll(state.students);
+        }
         if (action.payload.loginCredentials) {
           state.loginCredentials = {
             ...action.payload.loginCredentials,

@@ -204,7 +204,7 @@ export default function Students() {
 
   const fetchStudents = () => {
     axios
-      .get(`${baseUrl}/student/fetch-with-query`, { params: params })
+      .get(`${baseUrl}/student/fetch-with-query`, { params: { ...params, sortBy: "roll" } })
       .then((resp) => {
         console.log("Fetching data in  Casting Calls  admin.", resp);
         setStudents(resp.data.data);

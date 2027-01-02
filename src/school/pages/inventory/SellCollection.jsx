@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { compareRollValues } from "../../../utils/studentRollSort";
 import {
   Alert,
   Box,
@@ -173,8 +174,11 @@ export default function SellCollection() {
     const list = [...(sellCollectionRecords || [])];
     if (!sortConfig.key) return list;
 
-    const numericKeys = new Set(["billNo", "totalAmount", "paidAmount", "balance", "rollNumber"]);
+    const numericKeys = new Set(["billNo", "totalAmount", "paidAmount", "balance"]);
     list.sort((a, b) => {
+      if (sortConfig.key === "rollNumber") {
+        return compareRollValues(a.rollNumber, b.rollNumber, sortConfig.direction === "asc" ? 1 : -1);
+      }
       const av = a[sortConfig.key];
       const bv = b[sortConfig.key];
       if (numericKeys.has(sortConfig.key)) {

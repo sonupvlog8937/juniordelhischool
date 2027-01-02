@@ -164,8 +164,8 @@ export default function DropoutPage() {
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(INITIAL_FILTERS);
   const [statusMode, setStatusMode] = useState('active');
-  const [sortBy, setSortBy] = useState('createdAt');
-  const [sortOrder, setSortOrder] = useState('desc');
+  const [sortBy, setSortBy] = useState('rollNumber');
+  const [sortOrder, setSortOrder] = useState('asc');
 
   const [students, setStudents] = useState([]);
   const [totalCount, setTotalCount] = useState(0);

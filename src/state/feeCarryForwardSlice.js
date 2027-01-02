@@ -31,8 +31,8 @@ const initialState = {
     status: '',
     fromSession: '',
     toSession: '',
-    sortBy: 'createdAt',
-    sortOrder: 'desc'
+    sortBy: 'rollNumber',
+    sortOrder: 'asc'
   }
 };
 

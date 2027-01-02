@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { compareStudentsByRoll } from "../../../utils/studentRollSort";
 import {
   Alert,
   Box,
@@ -129,6 +130,9 @@ export default function AssignFee() {
     if (!hasSearched) return [];
     if (!sortBy) return assignFeeStudents;
     return [...assignFeeStudents].sort((a, b) => {
+      if (sortBy === "rollNo") {
+        return compareStudentsByRoll(a, b, sortDir === "desc" ? -1 : 1);
+      }
       const valA = String(a[sortBy] || "").toLowerCase();
       const valB = String(b[sortBy] || "").toLowerCase();
       if (valA < valB) return sortDir === "asc" ? -1 : 1;

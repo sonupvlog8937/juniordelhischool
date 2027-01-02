@@ -110,8 +110,8 @@ export default function DropoutPassoutPage() {
 
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(INITIAL_FILTERS);
-  const [sortBy, setSortBy] = useState('createdAt');
-  const [sortOrder, setSortOrder] = useState('desc');
+  const [sortBy, setSortBy] = useState('rollNumber');
+  const [sortOrder, setSortOrder] = useState('asc');
 
   const [students, setStudents] = useState([]);
   const [hasSearched, setHasSearched] = useState(false);

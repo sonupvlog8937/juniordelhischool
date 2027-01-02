@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { compareRollValues } from "../../../utils/studentRollSort";
 import {
   Alert,
   Autocomplete,
@@ -187,15 +188,11 @@ export default function AttendanceWorkingDays() {
     if (!orderBy) return items;
     const copy = [...items];
     copy.sort((a, b) => {
+      if (orderBy === "rollNo") {
+        return compareRollValues(a.rollNo, b.rollNo, order === "asc" ? 1 : -1);
+      }
       const valA = String(a[orderBy] ?? "").toLowerCase();
       const valB = String(b[orderBy] ?? "").toLowerCase();
-      if (orderBy === "rollNo") {
-        const numA = Number(valA);
-        const numB = Number(valB);
-        if (!Number.isNaN(numA) && !Number.isNaN(numB)) {
-          return order === "asc" ? numA - numB : numB - numA;
-        }
-      }
       if (valA < valB) return order === "asc" ? -1 : 1;
       if (valA > valB) return order === "asc" ? 1 : -1;
       return 0;

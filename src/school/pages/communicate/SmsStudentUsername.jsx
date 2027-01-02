@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { compareRollValues } from "../../../utils/studentRollSort";
 import {
   Alert,
   Box,
@@ -167,7 +168,7 @@ export default function SmsStudentUsername() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [searchApplied, setSearchApplied] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
-  const [sort, setSort] = useState({ field: "username", direction: "asc" });
+  const [sort, setSort] = useState({ field: "rollNumber", direction: "asc" });
   const [localMessage, setLocalMessage] = useState("");
 
   useEffect(() => {
@@ -182,6 +183,9 @@ export default function SmsStudentUsername() {
   const students = useMemo(() => {
     if (!searchApplied) return [];
     return [...smsStudentUsernameRecords].sort((a, b) => {
+      if (sort.field === "rollNumber") {
+        return compareRollValues(a.rollNumber, b.rollNumber, sort.direction === "asc" ? 1 : -1);
+      }
       const left = String(a[sort.field] || "");
       const right = String(b[sort.field] || "");
       const result = left.localeCompare(right, undefined, { numeric: true, sensitivity: "base" });

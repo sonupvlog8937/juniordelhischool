@@ -1,6 +1,7 @@
 import React, { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate, useParams } from "react-router-dom";
+import { compareStudentsByRoll } from "../../../utils/studentRollSort";
 import {
   Alert, Autocomplete, Avatar, Box, Button, Card, Checkbox, Chip, CircularProgress,
   Collapse, GlobalStyles, Grid, IconButton, InputAdornment, MenuItem, Pagination, Snackbar, Stack,
@@ -399,13 +400,11 @@ export default function FeePayment() {
     const arr = [...(paymentSearchResults || [])];
     const { key, dir } = studentSort;
     arr.sort((a, b) => {
+      if (key === "rollNo") {
+        return compareStudentsByRoll(a, b, dir === "asc" ? 1 : -1);
+      }
       const av = a?.[key] ?? "";
       const bv = b?.[key] ?? "";
-      if (key === "rollNo") {
-        const na = Number(av);
-        const nb = Number(bv);
-        if (Number.isFinite(na) && Number.isFinite(nb)) return dir === "asc" ? na - nb : nb - na;
-      }
       return dir === "asc"
         ? String(av).localeCompare(String(bv))
         : String(bv).localeCompare(String(av));

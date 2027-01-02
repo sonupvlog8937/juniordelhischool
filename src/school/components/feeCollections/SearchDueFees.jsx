@@ -1,6 +1,7 @@
 import React, { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
+import { compareStudentsByRoll } from "../../../utils/studentRollSort";
 import {
   Alert, Autocomplete, Avatar, Badge, Box, Button, Card, Checkbox, Chip, CircularProgress,
   Collapse, Dialog, DialogActions, DialogContent, DialogTitle, Grid, IconButton,
@@ -381,7 +382,7 @@ export default function SearchDueFees() {
   const [filtersOpen, setFiltersOpen] = useState(true);
   const [expandedRows, setExpandedRows] = useState({});
   const [selectedIds, setSelectedIds] = useState([]);
-  const [sortState, setSortState] = useState({ key: "balance", dir: "desc" });
+  const [sortState, setSortState] = useState({ key: "rollNo", dir: "asc" });
 
   const feeGroupOptions = useMemo(() => {
     if (studentDuesReport?.meta?.feeGroups?.length) return studentDuesReport.meta.feeGroups;
@@ -508,6 +509,9 @@ export default function SearchDueFees() {
     const { key, dir } = sortState;
     const numericKeys = new Set(["totalFee", "totalPaid", "discountAmount", "fineAmount", "balance", "maxDaysOverdue"]);
     arr.sort((a, b) => {
+      if (key === "rollNo") {
+        return compareStudentsByRoll(a, b, dir === "asc" ? 1 : -1);
+      }
       const av = a?.[key] ?? "";
       const bv = b?.[key] ?? "";
       if (numericKeys.has(key)) {

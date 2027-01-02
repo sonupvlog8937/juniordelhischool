@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { compareRollValues } from "../../../utils/studentRollSort";
 import {
   Alert,
   Box,
@@ -193,9 +194,11 @@ export default function FeeRebate() {
     const list = [...records];
     const mult = sortDir === "asc" ? 1 : -1;
     list.sort((a, b) =>
-      String(a[sortBy] || "").localeCompare(String(b[sortBy] || ""), undefined, {
-        numeric: true,
-      }) * mult
+      sortBy === "rollNo"
+        ? compareRollValues(a.rollNo, b.rollNo, mult)
+        : String(a[sortBy] || "").localeCompare(String(b[sortBy] || ""), undefined, {
+            numeric: true,
+          }) * mult
     );
     return list;
   }, [records, sortBy, sortDir]);

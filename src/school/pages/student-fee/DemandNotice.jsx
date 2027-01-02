@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import PropTypes from "prop-types";
 import { useNavigate } from "react-router-dom";
+import { compareStudentsByRoll } from "../../../utils/studentRollSort";
 import {
   Alert, Autocomplete, Avatar, Badge, Box, Button, Card, Checkbox, Chip, CircularProgress,
   Collapse, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, Grid,
@@ -497,8 +498,11 @@ export default function DemandNotice() {
         .includes(q);
     });
     const { key, dir } = sortState;
-    const numericKeys = new Set(["rollNo", "totalFee", "adjustmentFee", "totalPaid", "balance"]);
+    const numericKeys = new Set(["totalFee", "adjustmentFee", "totalPaid", "balance"]);
     arr.sort((a, b) => {
+      if (key === "rollNo") {
+        return compareStudentsByRoll(a, b, dir === "asc" ? 1 : -1);
+      }
       const av = a?.[key] ?? "";
       const bv = b?.[key] ?? "";
       if (numericKeys.has(key)) {

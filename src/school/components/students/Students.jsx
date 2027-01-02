@@ -316,7 +316,7 @@ export default function Students() {
 
   const fetchStudents = useCallback(() => {
     setLoading(true);
-    axios.get(`${baseUrl}/student/fetch-with-query`, { params: { ...params, page: pagination.page, limit: pagination.limit } })
+    axios.get(`${baseUrl}/student/fetch-with-query`, { params: { ...params, sortBy: "roll", page: pagination.page, limit: pagination.limit } })
       .then((r) => {
         setStudents(r.data.data || []);
         if (r.data.pagination) setPagination((p) => ({ ...p, total: r.data.pagination.total, totalPages: r.data.pagination.totalPages }));

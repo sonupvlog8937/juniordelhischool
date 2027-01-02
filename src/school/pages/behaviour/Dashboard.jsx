@@ -26,7 +26,7 @@ const TABS = [
 const C = { purple: "#7c3aed", green: "#16a34a", red: "#dc2626", amber: "#d97706", blue: "#2563eb", pink: "#db2777", teal: "#0891b2" };
 const EMPTY_FILTERS = { classId: "", section: "", rollNo: "", admissionNo: "", search: "", behaviourStatus: "" };
 const COLUMNS = [
-  ["S.No"], ["Photo"], ["Name", "name"], ["Class", "class"], ["Section"], ["Roll No"],
+  ["S.No"], ["Photo"], ["Name", "name"], ["Class", "class"], ["Section"], ["Roll No", "rollNumber"],
   ["Admission No."], ["Entries", "entries"], ["Positive"], ["Negative"],
   ["Net Score", "netScore"], ["Escalation", "escalation"],
 ];
@@ -107,7 +107,7 @@ function AdminBehaviourDashboard() {
   const [period, setPeriod] = useState("week");
   const [tab, setTab] = useState(0);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
-  const [sortBy, setSortBy] = useState("name");
+  const [sortBy, setSortBy] = useState("rollNumber");
   const [sortDir, setSortDir] = useState("asc");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
